@@ -40,11 +40,30 @@
 
     <style>
         html { scroll-behavior: smooth; }
+        /* ═══ CADRE DE PAGE — le site vit dans #page-shell, le conteneur qui scroll.
+           Quand un panneau (menu / recherche / réservation) s'ouvre, la page entière recule
+           (scale + coins arrondis) et « flotte » sous le panneau. ═══ */
+        html, body { height: 100%; }
         body {
-            background-color: #131313;
+            height: 100vh; height: 100dvh;
+            overflow: hidden;
+            background-color: #101013;
             color: #FFFFFF;
             font-family: 'Inter', sans-serif;
             font-weight: 300;
+        }
+        #page-shell {
+            height: 100%; overflow-y: auto; overflow-x: clip;
+            background: #131313;
+            scroll-behavior: smooth;
+            transform-origin: 50% 36%;
+            transition: transform .65s cubic-bezier(.3,1,.32,1), border-radius .65s ease, filter .65s ease;
+        }
+        body.panel-open #page-shell {
+            transform: scale(.92) translateY(-1.5vh);
+            border-radius: 30px;
+            overflow: hidden;
+            filter: brightness(.92) saturate(.88);
         }
         ::selection { background: #FF4D00; color: #131313; }
 
@@ -553,145 +572,184 @@
         .reveal { opacity: 0; transform: translateY(48px); transition: opacity .9s ease, transform .9s cubic-bezier(.16,1,.3,1); }
         .reveal.visible { opacity: 1; transform: none; }
 
-        /* ═══ OVERLAY MENU (bouton MENU du hero) ═══ */
-        #menu-overlay {
+        /* ═══ PANNEAUX SUPERPOSÉS (menu · recherche · réservation) — carte blanche ≈ demi-page.
+           Elle jaillit de l'icône cliquée : transform-origin est posé en JS sur le point exact
+           de l'icône, pendant que la page entière (dans #page-shell) recule et flotte derrière. ═══ */
+        .panel-layer {
             position: fixed; inset: 0; z-index: 90;
-            background: rgba(10,10,11,.97);
-            -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-            opacity: 0; pointer-events: none;
-            transition: opacity .35s ease;
+            visibility: hidden;
+            transition: visibility 0s linear .72s;
         }
-        #menu-overlay.open { opacity: 1; pointer-events: auto; }
-        #menu-overlay .menu-link {
-            opacity: 0; transform: translateY(26px);
-            transition: opacity .55s ease, transform .55s cubic-bezier(.16,1,.3,1), color .2s ease;
+        .panel-layer.open { visibility: visible; transition-delay: 0s; }
+        .panel-backdrop {
+            position: absolute; inset: 0;
+            background: rgba(12,12,14,.42);
+            -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+            opacity: 0; transition: opacity .5s ease;
+            cursor: pointer;
         }
-        #menu-overlay.open .menu-link { opacity: 1; transform: none; }
-        #menu-overlay.open .menu-link:nth-child(1) { transition-delay: .08s; }
-        #menu-overlay.open .menu-link:nth-child(2) { transition-delay: .14s; }
-        #menu-overlay.open .menu-link:nth-child(3) { transition-delay: .20s; }
-        #menu-overlay.open .menu-link:nth-child(4) { transition-delay: .26s; }
-        #menu-overlay.open .menu-link:nth-child(5) { transition-delay: .32s; }
+        .panel-layer.open .panel-backdrop { opacity: 1; }
+        .panel-card {
+            position: absolute; left: 50%; top: 50%;
+            width: min(720px, 92vw); height: min(580px, 80vh);
+            display: flex; flex-direction: column;
+            padding: 26px 34px;
+            background: #ffffff; color: #131313;
+            border-radius: 28px;
+            box-shadow: 0 70px 140px -45px rgba(0,0,0,.55);
+            overflow: hidden;
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0);
+            transition: transform .7s cubic-bezier(.3,1.06,.35,1), opacity .32s ease;
+            will-change: transform;
+        }
+        .panel-layer.open .panel-card { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        .panel-card .p-anim { opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .55s cubic-bezier(.16,1,.3,1); }
+        .panel-layer.open .panel-card .p-anim { opacity: 1; transform: none; transition-delay: var(--pd, .18s); }
 
-        /* ═══ OVERLAY RECHERCHE (icône loupe du hero) — liste plate, aucune boîte ═══ */
-        #search-overlay {
-            position: fixed; inset: 0; z-index: 90;
-            background: rgba(12,12,13,.96);
-            -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-            opacity: 0; pointer-events: none;
-            transition: opacity .3s ease;
+        .panel-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+        .panel-brand { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 26px; line-height: 1; color: #131313; }
+        .panel-brand .star-spin { font-style: normal; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 16px; color: #FF4D00; margin-left: 2px; }
+        .panel-close {
+            width: 38px; height: 38px; flex: none; border-radius: 999px;
+            border: 1px solid rgba(19,19,19,.18); background: none;
+            color: rgba(19,19,19,.55); font-family: 'Inter', sans-serif; font-size: 13px;
+            cursor: pointer;
+            transition: background-color .25s ease, color .25s ease, border-color .25s ease;
         }
-        #search-overlay.open { opacity: 1; pointer-events: auto; }
-        #search-overlay .search-panel { transform: translateY(14px); transition: transform .35s cubic-bezier(.16,1,.3,1); }
-        #search-overlay.open .search-panel { transform: none; }
+        .panel-close:hover { background: #131313; color: #ffffff; border-color: #131313; }
+        .panel-close:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+        .panel-foot {
+            display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 18px;
+            padding-top: 20px; border-top: 1px solid rgba(19,19,19,.08);
+            font-family: 'Inter', sans-serif; font-weight: 300; font-size: 11px; color: rgba(19,19,19,.35);
+        }
+        .panel-foot-links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+        .panel-foot-links a { color: rgba(19,19,19,.6); text-decoration: none; transition: color .25s ease; }
+        .panel-foot-links a:hover { color: #131313; }
+        .panel-foot-links a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
+        @media (max-width: 639px) {
+            .panel-card { padding: 20px 22px; border-radius: 24px; }
+        }
+
+        /* ── Contenu du panneau MENU ── */
+        .menu-links { flex: 1; display: flex; flex-direction: column; justify-content: center; margin: 8px 0; }
+        .menu-link {
+            display: flex; align-items: baseline; gap: 20px;
+            padding: 16px 2px;
+            border-bottom: 1px solid rgba(19,19,19,.07);
+            text-decoration: none;
+        }
+        .menu-link:last-child { border-bottom: 0; }
+        .menu-num { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 11px; color: rgba(19,19,19,.3); flex: none; }
+        .menu-word {
+            font-family: 'Instrument Serif', serif; font-style: italic;
+            font-size: clamp(30px, 5.2vw, 46px); line-height: 1.05;
+            color: #131313;
+            transition: color .25s ease, transform .35s cubic-bezier(.16,1,.3,1);
+        }
+        .menu-link .arr { margin-left: auto; color: rgba(19,19,19,.3); transition: color .25s ease, transform .3s ease; }
+        .menu-link:hover .menu-word, .menu-link:focus-visible .menu-word { color: #FF4D00; transform: translateX(8px); }
+        .menu-link:hover .arr, .menu-link:focus-visible .arr { color: #FF4D00; transform: translate(3px, -3px); }
+        .menu-link:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; border-radius: 8px; }
+
+        /* ── Contenu du panneau RECHERCHE ── */
+        .search-bar { display: flex; align-items: center; gap: 16px; padding: 18px 0 16px; border-bottom: 1px solid rgba(19,19,19,.14); }
+        .search-bar svg { color: rgba(19,19,19,.4); flex: none; }
+        #search-input {
+            width: 100%; background: transparent; border: 0; outline: none;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: clamp(18px, 2.4vw, 22px);
+            letter-spacing: -0.02em; color: #131313;
+        }
+        #search-input::placeholder { color: rgba(19,19,19,.28); }
         .search-esc {
-            border: 1px solid rgba(255,255,255,.18); border-radius: 999px;
-            background: none; color: rgba(255,255,255,.4);
+            border: 1px solid rgba(19,19,19,.18); border-radius: 999px;
+            background: none; color: rgba(19,19,19,.45);
             font-family: 'Inter', sans-serif; font-size: 11px; letter-spacing: .04em;
             padding: 4px 13px; cursor: pointer; flex: none;
             transition: border-color .25s ease, color .25s ease;
         }
-        .search-esc:hover { border-color: rgba(255,255,255,.6); color: #fff; }
+        .search-esc:hover { border-color: #131313; color: #131313; }
         .search-esc:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+        .search-list { flex: 1; overflow-y: auto; overflow-x: hidden; margin: 2px 0 10px; }
         .search-row {
             display: flex; align-items: center; justify-content: space-between; gap: 16px;
-            padding: 15px 4px;
-            border-bottom: 1px solid rgba(255,255,255,.07);
+            padding: 14px 2px;
+            border-bottom: 1px solid rgba(19,19,19,.06);
             text-decoration: none;
         }
         .search-row .sr-t {
             display: block; font-family: 'Inter', sans-serif; font-weight: 400;
-            font-size: 14.5px; letter-spacing: -0.2px; color: rgba(255,255,255,.82);
+            font-size: 14.5px; letter-spacing: -0.2px; color: rgba(19,19,19,.72);
             transition: color .2s ease;
         }
         .search-row .sr-d {
             display: block; margin-top: 3px;
             font-family: 'Inter', sans-serif; font-weight: 300;
-            font-size: 12px; letter-spacing: -0.1px; color: rgba(255,255,255,.38);
+            font-size: 12px; color: rgba(19,19,19,.4);
         }
-        .search-row .arr { color: rgba(255,255,255,.3); flex: none; transition: transform .3s ease, color .2s ease; }
-        .search-row:hover .sr-t, .search-row.is-cursor .sr-t { color: #FFFFFF; }
+        .search-row .arr { color: rgba(19,19,19,.3); flex: none; transition: transform .3s ease, color .2s ease; }
+        .search-row:hover .sr-t, .search-row.is-cursor .sr-t { color: #131313; }
         .search-row:hover .arr, .search-row.is-cursor .arr { color: #FF4D00; transform: translate(3px, -3px); }
         .search-row:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; }
-        .search-empty {
-            padding: 26px 4px 6px;
-            font-family: 'Inter', sans-serif; font-weight: 300;
-            font-size: 13px; color: rgba(255,255,255,.38);
-        }
+        .search-empty { padding: 24px 2px 6px; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 13px; color: rgba(19,19,19,.4); }
         .search-hint {
-            margin-top: 26px; text-align: center;
+            padding-top: 16px; border-top: 1px solid rgba(19,19,19,.07); text-align: center;
             font-family: 'Inter', sans-serif; font-weight: 300;
-            font-size: 11px; letter-spacing: .06em; color: rgba(255,255,255,.28);
+            font-size: 11px; letter-spacing: .05em; color: rgba(19,19,19,.32);
         }
 
-        /* ═══ DRAWER RÉSERVATION — formulaire minimal : champs à filet bas, typo Inter,
-           pilule blanche pour l'envoi (miroir de la mini-pill de la page) ═══ */
-        .drawer-brand { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 26px; color: #FFFFFF; }
-        .drawer-eyebrow { margin-top: 7px; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 11.5px; letter-spacing: .02em; color: rgba(255,255,255,.4); }
-        .drawer-close {
-            width: 38px; height: 38px; flex: none; border-radius: 999px;
-            border: 1px solid rgba(255,255,255,.22); background: none;
-            color: rgba(255,255,255,.65); font-family: 'Inter', sans-serif; font-size: 13px;
-            cursor: pointer; transition: border-color .25s ease, color .25s ease;
-        }
-        .drawer-close:hover { border-color: #FFFFFF; color: #FFFFFF; }
-        .drawer-close:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
-        .drawer-form { display: flex; flex-direction: column; gap: 30px; }
+        /* ── Contenu du panneau RÉSERVATION (blanc, filets bas, pilule noire) ── */
+        .booking-card { height: min(640px, 84vh); }
+        .drawer-eyebrow { margin-top: 8px; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 11.5px; color: rgba(19,19,19,.4); }
+        .drawer-form { display: flex; flex-direction: column; gap: 24px; margin: 24px 0 6px; }
         .drawer-form label {
-            display: block; margin-bottom: 9px;
+            display: block; margin-bottom: 8px;
             font-family: 'Inter', sans-serif; font-weight: 500; font-size: 10.5px;
             letter-spacing: .18em; text-transform: uppercase;
-            color: rgba(255,255,255,.35);
+            color: rgba(19,19,19,.38);
         }
         .drawer-form input, .drawer-form select, .drawer-form textarea {
             width: 100%; background: transparent; border: 0;
-            border-bottom: 1px solid rgba(255,255,255,.16);
-            border-radius: 0; padding: 8px 0 12px; outline: none;
+            border-bottom: 1px solid rgba(19,19,19,.15);
+            border-radius: 0; padding: 6px 0 11px; outline: none;
             font-family: 'Inter', sans-serif; font-weight: 300; font-size: 15px;
-            color: #FFFFFF; transition: border-color .25s ease;
+            color: #131313; transition: border-color .25s ease;
         }
-        .drawer-form input::placeholder, .drawer-form textarea::placeholder { color: rgba(255,255,255,.26); }
-        .drawer-form input:focus, .drawer-form select:focus, .drawer-form textarea:focus { border-bottom-color: rgba(255,255,255,.75); }
+        .drawer-form input::placeholder, .drawer-form textarea::placeholder { color: rgba(19,19,19,.28); }
+        .drawer-form input:focus, .drawer-form select:focus, .drawer-form textarea:focus { border-bottom-color: rgba(19,19,19,.7); }
         .drawer-form textarea { resize: none; line-height: 1.6; }
         .drawer-form select { appearance: none; -webkit-appearance: none; cursor: pointer; }
-        .drawer-form select option { background: #131313; color: #FFFFFF; }
+        .drawer-form select option { background: #ffffff; color: #131313; }
         .field-select { position: relative; }
         .field-select::after {
-            content: "↓"; position: absolute; right: 2px; top: 10px;
+            content: "↓"; position: absolute; right: 2px; top: 8px;
             font-family: 'Inter', sans-serif; font-size: 12px;
-            color: rgba(255,255,255,.35); pointer-events: none;
+            color: rgba(19,19,19,.4); pointer-events: none;
         }
-        .drawer-submit {
-            margin-top: 10px; align-self: flex-start;
-            border: 0; cursor: pointer;
-            background: #FFFFFF; color: #131313;
-            border-radius: 999px; padding: 13px 30px;
-            font-family: 'Inter', sans-serif; font-weight: 500; font-size: 14px; letter-spacing: -0.28px;
-            transition: background-color .3s ease;
+        .drawer-form .mini-pill { margin-top: 4px; align-self: flex-start; border: 0; cursor: pointer; }
+        .drawer-success { text-align: center; margin: 26px 0 8px; }
+        .drawer-success-t { margin-top: 16px; font-family: 'Inter', sans-serif; font-weight: 400; font-size: 15px; letter-spacing: -0.2px; color: rgba(19,19,19,.85); }
+        .drawer-success-s { margin-top: 8px; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 12px; color: rgba(19,19,19,.4); }
+        .drawer-foot {
+            margin-top: auto; padding-top: 18px;
+            border-top: 1px solid rgba(19,19,19,.08);
+            display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 18px;
         }
-        .drawer-submit:hover { background: #FF4D00; }
-        .drawer-submit:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
-        .drawer-success { text-align: center; padding: 26px 0 8px; }
-        .drawer-success-t { margin-top: 16px; font-family: 'Inter', sans-serif; font-weight: 400; font-size: 15px; letter-spacing: -0.2px; color: rgba(255,255,255,.9); }
-        .drawer-success-s { margin-top: 8px; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 12px; color: rgba(255,255,255,.4); }
-        .drawer-foot { padding: 26px 8px 8px; border-top: 1px solid rgba(255,255,255,.08); }
-        .drawer-foot-links { display: flex; flex-direction: column; gap: 10px; }
-        .drawer-foot-links a {
-            font-family: 'Inter', sans-serif; font-weight: 300; font-size: 13px;
-            color: rgba(255,255,255,.65); text-decoration: none;
-            transition: color .25s ease; width: fit-content;
-        }
-        .drawer-foot-links a:hover { color: #FFFFFF; }
-        .drawer-foot-meta {
-            margin-top: 22px; display: flex; justify-content: space-between;
-            font-family: 'Inter', sans-serif; font-weight: 300; font-size: 11px;
-            color: rgba(255,255,255,.3);
+        .drawer-foot-links { display: flex; flex-direction: column; gap: 6px; }
+        .drawer-foot-links a { font-family: 'Inter', sans-serif; font-weight: 300; font-size: 12.5px; color: rgba(19,19,19,.6); text-decoration: none; transition: color .25s ease; width: fit-content; }
+        .drawer-foot-links a:hover { color: #131313; }
+        .drawer-foot-meta { display: flex; gap: 18px; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 11px; color: rgba(19,19,19,.35); }
+        @media (max-width: 639px) {
+            .drawer-form input, .drawer-form select, .drawer-form textarea { font-size: 16px; }
+            #search-input { font-size: 17px; }
         }
 
-        /* Scrollbar fine sombre */
+        /* Scrollbar fine (celle du conteneur de page) */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #131313; }
-        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(127,127,127,.4); border-radius: 999px; }
 
         /* Respect du reduced-motion */
         @media (prefers-reduced-motion: reduce) {
@@ -703,12 +761,16 @@
             #top .hero-logo, #top .hero-nav, #top .hero-actions,
             #top .hero-title, #top .hero-sub, #top .hero-cta { opacity: 1 !important; transform: none !important; }
             .intro-section .intro-flood { display: none !important; }
+            #page-shell, .panel-layer, .panel-backdrop, .panel-card, .panel-card .p-anim { transition: none !important; }
+            body.panel-open #page-shell { transform: none; border-radius: 0; }
         }
     </style>
 </head>
-<body class="bg-ink text-white antialiased min-h-screen flex flex-col">
+<body class="antialiased">
 
     <a href="#main" class="skip">Aller au contenu principal</a>
+
+    <div id="page-shell">
 
     <!-- ═══════════════ HEADER — invisible tant que le hero (qui porte sa propre nav dans l'image) est à l'écran.
          Une fois le hero dépassé, il n'affiche que le logo : liens et bulles (menu / loupe) restent
@@ -744,12 +806,12 @@
                     </a>
 
                     <div class="hero-actions">
-                        <button type="button" class="h-search" onclick="toggleSearch()" aria-label="Rechercher sur le site">
+                        <button type="button" class="h-search" onclick="toggleSearch(event)" aria-label="Rechercher sur le site">
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
                                 <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line>
                             </svg>
                         </button>
-                        <button type="button" class="h-menu" onclick="toggleMenu()">MENU</button>
+                        <button type="button" class="h-menu" onclick="toggleMenu(event)">MENU</button>
                     </div>
                 </div>
 
@@ -890,7 +952,7 @@
                 <div class="reveal" style="transition-delay:.24s">
                     <p class="faq-num">05.</p>
                     <p class="faq-q">Comment réserver ?</p>
-                    <p class="faq-a">Un premier échange via le <button type="button" onclick="openDrawer()" class="link-btn">formulaire de réservation</button>,
+                    <p class="faq-a">Un premier échange via le <button type="button" onclick="openDrawer(event)" class="link-btn">formulaire de réservation</button>,
                     un brief détaillé sous 24h, puis une proposition de calendrier et de devis. Tout se valide en ligne.</p>
                 </div>
 
@@ -918,127 +980,9 @@
         </div>
     </footer>
 
-    <!-- ═══════════════ OVERLAY MENU (bouton MENU) ═══════════════ -->
-    <div id="menu-overlay" role="dialog" aria-modal="true" aria-label="Menu de navigation" aria-hidden="true">
-        <div class="h-full flex flex-col max-w-[1400px] mx-auto px-4 sm:px-8 pt-6 pb-10">
-
-            <div class="flex items-center justify-between h-16">
-                <span class="font-serif italic text-2xl">Anima<span class="text-star">✦</span></span>
-                <button onclick="toggleMenu()" aria-label="Fermer le menu" class="w-10 h-10 rounded-full border border-white/30 hover:bg-white hover:text-ink transition-colors grid place-items-center font-mono">✕</button>
-            </div>
-
-            <nav class="flex-1 flex flex-col justify-center gap-1 sm:gap-2" aria-label="Menu">
-                <a href="index.html" class="menu-link group flex items-baseline gap-5 sm:gap-8 py-2 border-b border-white/10">
-                    <span class="font-mono text-[11px] text-tint flex-none">01</span>
-                    <span class="font-serif italic text-[clamp(2.2rem,7vw,4.5rem)] leading-none group-hover:text-star group-hover:translate-x-3 transition-all duration-300">Accueil</span>
-                    <span class="arr ml-auto text-tint group-hover:text-star transition-colors">→</span>
-                </a>
-                <a href="services.html" class="menu-link group flex items-baseline gap-5 sm:gap-8 py-2 border-b border-white/10">
-                    <span class="font-mono text-[11px] text-tint flex-none">02</span>
-                    <span class="font-serif italic text-[clamp(2.2rem,7vw,4.5rem)] leading-none group-hover:text-star group-hover:translate-x-3 transition-all duration-300">Services</span>
-                    <span class="arr ml-auto text-tint group-hover:text-star transition-colors">→</span>
-                </a>
-                <a href="portfolio.html" class="menu-link group flex items-baseline gap-5 sm:gap-8 py-2">
-                    <span class="font-mono text-[11px] text-tint flex-none">03</span>
-                    <span class="font-serif italic text-[clamp(2.2rem,7vw,4.5rem)] leading-none group-hover:text-star group-hover:translate-x-3 transition-all duration-300">Portfolio</span>
-                    <span class="arr ml-auto text-tint group-hover:text-star transition-colors">→</span>
-                </a>
-            </nav>
-
-            <div class="pt-8 flex flex-col sm:flex-row justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.18em] text-tint">
-                <div class="flex flex-wrap gap-x-8 gap-y-3">
-                    <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="hover:text-star transition-colors">Instagram ↗</a>
-                    <a href="mailto:contact@anima.studio.ch" class="hover:text-star transition-colors">contact@anima.studio.ch</a>
-                </div>
-                <span>Lausanne — Genève — Suisse</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- ═══════════════ OVERLAY RECHERCHE (icône loupe) — liste plate, sans boîte ═══════════════ -->
-    <div id="search-overlay" role="dialog" aria-modal="true" aria-label="Recherche sur le site" aria-hidden="true">
-        <button onclick="toggleSearch()" class="absolute inset-0 cursor-default" aria-label="Fermer la recherche" tabindex="-1"></button>
-        <div class="search-panel relative max-w-xl mx-auto px-6 sm:px-8 pt-[18vh]">
-            <div class="flex items-center gap-4 border-b border-white/20 pb-5">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="text-white/40 flex-none" aria-hidden="true">
-                    <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line>
-                </svg>
-                <input id="search-input" type="text" placeholder="Rechercher un service, une page…" autocomplete="off"
-                       class="w-full bg-transparent outline-none text-xl sm:text-[22px] font-light tracking-[-0.02em] placeholder:text-white/30 text-white" aria-label="Champ de recherche">
-                <button onclick="toggleSearch()" aria-label="Fermer" class="search-esc">Esc</button>
-            </div>
-            <div id="search-results" class="mt-2 max-h-[46vh] overflow-y-auto" role="listbox" aria-label="Résultats de recherche"></div>
-            <p class="search-hint">↑↓ naviguer · ↵ ouvrir · / rechercher depuis n'importe quelle page</p>
-        </div>
-    </div>
-
-    <!-- ═══════════════ DRAWER RÉSERVATION — minimal : filets bas, typo Inter, pilule blanche ═══════════════ -->
-    <div id="booking-drawer" class="fixed inset-0 z-[60] pointer-events-none opacity-0 transition-opacity duration-300" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Formulaire de réservation">
-        <div id="drawer-backdrop" onclick="toggleDrawer()" class="absolute inset-0 bg-black/70"></div>
-        <div id="drawer-panel" class="absolute top-0 right-0 h-full w-full max-w-md bg-ink overflow-y-auto transform translate-x-full transition-transform duration-300 pointer-events-auto flex flex-col justify-between">
-            <div class="px-7 pt-10 sm:px-10 sm:pt-12">
-                <div class="flex items-start justify-between gap-4">
-                    <div>
-                        <p class="drawer-brand">Anima<span class="text-star">✦</span></p>
-                        <p class="drawer-eyebrow">Réservation — réponse sous 24h</p>
-                    </div>
-                    <button onclick="toggleDrawer()" aria-label="Fermer" class="drawer-close">✕</button>
-                </div>
-
-                <form id="contact-form" onsubmit="handleFormSubmit(event)" class="drawer-form mt-12">
-                    <div>
-                        <label for="f-name">Nom / Enseigne *</label>
-                        <input id="f-name" name="name" type="text" required placeholder="Maison Noir — Lausanne">
-                    </div>
-                    <div>
-                        <label for="f-email">Email de contact *</label>
-                        <input id="f-email" name="email" type="email" required placeholder="contact@votre-marque.ch">
-                    </div>
-                    <div>
-                        <label for="f-service">Service souhaité</label>
-                        <div class="field-select">
-                            <select id="f-service" name="service">
-                                <option>Photoshoots &amp; Direction Artistique</option>
-                                <option>Gestion des Réseaux Sociaux</option>
-                                <option>Création de Contenu</option>
-                                <option>Contenu Événementiel</option>
-                                <option>Pack Global Sur-Mesure</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div>
-                        <label for="f-msg">Détails du projet</label>
-                        <textarea id="f-msg" name="message" rows="4" placeholder="Attentes, dates, objectifs visuels…"></textarea>
-                    </div>
-                    <button type="submit" class="drawer-submit">Envoyer la demande</button>
-                </form>
-
-                <div id="form-success" class="hidden drawer-success">
-                    <span class="text-star text-2xl block"><span class="star-spin inline-block">✦</span></span>
-                    <p class="drawer-success-t">Merci — votre demande est transmise.</p>
-                    <p class="drawer-success-s">Réponse sous 24h</p>
-                </div>
-            </div>
-
-            <div class="px-7 sm:px-10 pb-10 pt-10">
-                <div class="drawer-foot">
-                    <div class="drawer-foot-links">
-                        <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer">Instagram ↗ @anima.studio.ch</a>
-                        <a href="mailto:contact@anima.studio.ch">contact@anima.studio.ch</a>
-                    </div>
-                    <div class="drawer-foot-meta">
-                        <span>Switzerland — CH</span>
-                        <span>2026</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- ═══════════════ DOCK FLOTTANT — actions rapides en bas d'écran (chorégraphie portée de tekiyo.eu) ═══════════════
          WhatsApp · Caméra (rendez-vous) · Contact (pilule centrale) · Recherche · Menu.
-         Apparaît avec l'animation uniquement quand la barre du haut du hero (liens, loupe, MENU)
-         n'est plus visible à l'écran ; disparaît de nouveau si on remonte dessus. -->
+         Dans le shell : il recule et flotte avec la page quand un panneau s'ouvre. -->
     <nav id="float-dock" aria-label="Actions rapides">
         <a class="dock-btn" href="https://wa.me/41790000000" target="_blank" rel="noopener noreferrer"
            aria-label="WhatsApp" style="--bx:120px; --br:90deg; --d:1.15s">
@@ -1046,28 +990,157 @@
                 <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/>
             </svg>
         </a>
-        <button type="button" class="dock-btn" onclick="openDrawer()" aria-label="Prendre rendez-vous" style="--bx:80px; --br:90deg; --d:0.95s">
+        <button type="button" class="dock-btn" onclick="openDrawer(event)" aria-label="Prendre rendez-vous" style="--bx:80px; --br:90deg; --d:0.95s">
             <svg width="18" height="12" viewBox="0 0 35 24" fill="currentColor" aria-hidden="true">
                 <path d="M5.60547 23.4805C2.67969 23.4805 0.984375 21.9082 0.984375 19.0234V5.50195C0.984375 2.63086 2.77539 0.976562 5.60547 0.976562H20.125C23.0508 0.976562 24.6367 2.63086 24.6367 5.50195V18.9551C24.6367 21.8262 22.9414 23.4805 20.0156 23.4805H5.60547ZM26.6328 16.5898V7.92188L31.3359 3.875C31.8965 3.38281 32.4844 3.08203 33.0449 3.08203C34.1523 3.08203 34.9043 3.875 34.9043 5.06445V19.4473C34.9043 20.6367 34.1523 21.4297 33.0449 21.4297C32.4844 21.4297 31.8965 21.1289 31.3359 20.6504L26.6328 16.5898Z"/>
             </svg>
         </button>
-        <button type="button" class="dock-pill" onclick="openDrawer()">
+        <button type="button" class="dock-pill" onclick="openDrawer(event)">
             <span class="dock-pill-label">Contact</span>
         </button>
-        <button type="button" class="dock-btn" onclick="toggleSearch()" aria-label="Rechercher sur le site" style="--bx:-80px; --br:-90deg; --d:1s">
+        <button type="button" class="dock-btn" onclick="toggleSearch(event)" aria-label="Rechercher sur le site" style="--bx:-80px; --br:-90deg; --d:1s">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line>
             </svg>
         </button>
-        <button type="button" class="dock-btn" onclick="toggleMenu()" aria-label="Ouvrir le menu" style="--bx:-120px; --br:-90deg; --d:1.2s">
+        <button type="button" class="dock-btn" onclick="toggleMenu(event)" aria-label="Ouvrir le menu" style="--bx:-120px; --br:-90deg; --d:1.2s">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
                 <line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line>
             </svg>
         </button>
     </nav>
 
+    </div><!-- /#page-shell -->
+
+    <!-- ═══════════════ PANNEAU MENU — carte blanche ≈ demi-page, jaillit de l'icône cliquée ═══════════════ -->
+    <div id="menu-overlay" class="panel-layer" role="dialog" aria-modal="true" aria-label="Menu de navigation" aria-hidden="true">
+        <div class="panel-backdrop" onclick="toggleMenu(false)" aria-hidden="true"></div>
+        <div class="panel-card">
+            <div class="panel-top p-anim" style="--pd:.14s">
+                <span class="panel-brand">Anima<span class="star-spin" aria-hidden="true">✦</span></span>
+                <button type="button" onclick="toggleMenu(false)" aria-label="Fermer le menu" class="panel-close">✕</button>
+            </div>
+            <nav class="menu-links" aria-label="Menu">
+                <a href="index.html" class="menu-link p-anim" style="--pd:.2s">
+                    <span class="menu-num">01</span><span class="menu-word">Accueil</span><span class="arr">→</span>
+                </a>
+                <a href="services.html" class="menu-link p-anim" style="--pd:.26s">
+                    <span class="menu-num">02</span><span class="menu-word">Services</span><span class="arr">→</span>
+                </a>
+                <a href="portfolio.html" class="menu-link p-anim" style="--pd:.32s">
+                    <span class="menu-num">03</span><span class="menu-word">Portfolio</span><span class="arr">→</span>
+                </a>
+            </nav>
+            <div class="panel-foot p-anim" style="--pd:.38s">
+                <div class="panel-foot-links">
+                    <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+                    <a href="mailto:contact@anima.studio.ch">contact@anima.studio.ch</a>
+                </div>
+                <span>Lausanne — Genève — Suisse</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ PANNEAU RECHERCHE — carte blanche ≈ demi-page, jaillit de l'icône cliquée ═══════════════ -->
+    <div id="search-overlay" class="panel-layer" role="dialog" aria-modal="true" aria-label="Recherche sur le site" aria-hidden="true">
+        <div class="panel-backdrop" onclick="toggleSearch(false)" aria-hidden="true"></div>
+        <div class="panel-card">
+            <div class="panel-top p-anim" style="--pd:.14s">
+                <span class="panel-brand">Anima<span class="star-spin" aria-hidden="true">✦</span></span>
+                <button type="button" onclick="toggleSearch(false)" aria-label="Fermer" class="panel-close">✕</button>
+            </div>
+            <div class="search-bar p-anim" style="--pd:.2s">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line>
+                </svg>
+                <input id="search-input" type="text" placeholder="Rechercher un service, une page…" autocomplete="off" aria-label="Champ de recherche">
+                <button type="button" onclick="toggleSearch(false)" aria-label="Fermer" class="search-esc">Esc</button>
+            </div>
+            <div id="search-results" class="search-list" role="listbox" aria-label="Résultats de recherche"></div>
+            <p class="search-hint p-anim" style="--pd:.26s">↑↓ naviguer · ↵ ouvrir · / rechercher depuis n'importe quelle page</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ PANNEAU RÉSERVATION — carte blanche ≈ demi-page, jaillit de l'icône cliquée ═══════════════ -->
+    <div id="booking-drawer" class="panel-layer" role="dialog" aria-modal="true" aria-label="Formulaire de réservation" aria-hidden="true">
+        <div class="panel-backdrop" onclick="toggleDrawer(false)" aria-hidden="true"></div>
+        <div class="panel-card booking-card">
+            <div class="panel-top p-anim" style="--pd:.14s">
+                <div>
+                    <p class="panel-brand">Anima<span class="star-spin" aria-hidden="true">✦</span></p>
+                    <p class="drawer-eyebrow">Réservation — réponse sous 24h</p>
+                </div>
+                <button type="button" onclick="toggleDrawer(false)" aria-label="Fermer" class="panel-close">✕</button>
+            </div>
+
+            <form id="contact-form" onsubmit="handleFormSubmit(event)" class="drawer-form">
+                <div class="p-anim" style="--pd:.2s">
+                    <label for="f-name">Nom / Enseigne *</label>
+                    <input id="f-name" name="name" type="text" required placeholder="Maison Noir — Lausanne">
+                </div>
+                <div class="p-anim" style="--pd:.26s">
+                    <label for="f-email">Email de contact *</label>
+                    <input id="f-email" name="email" type="email" required placeholder="contact@votre-marque.ch">
+                </div>
+                <div class="p-anim" style="--pd:.32s">
+                    <label for="f-service">Service souhaité</label>
+                    <div class="field-select">
+                        <select id="f-service" name="service">
+                            <option>Photoshoots &amp; Direction Artistique</option>
+                            <option>Gestion des Réseaux Sociaux</option>
+                            <option>Création de Contenu</option>
+                            <option>Contenu Événementiel</option>
+                            <option>Pack Global Sur-Mesure</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="p-anim" style="--pd:.38s">
+                    <label for="f-msg">Détails du projet</label>
+                    <textarea id="f-msg" name="message" rows="3" placeholder="Attentes, dates, objectifs visuels…"></textarea>
+                </div>
+                <div class="p-anim" style="--pd:.44s">
+                    <button type="submit" class="mini-pill">Envoyer la demande</button>
+                </div>
+            </form>
+
+            <div id="form-success" class="hidden drawer-success">
+                <span class="text-star text-2xl block"><span class="star-spin inline-block">✦</span></span>
+                <p class="drawer-success-t">Merci — votre demande est transmise.</p>
+                <p class="drawer-success-s">Réponse sous 24h</p>
+            </div>
+
+            <div class="drawer-foot p-anim" style="--pd:.5s">
+                <div class="drawer-foot-links">
+                    <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer">Instagram ↗ @anima.studio.ch</a>
+                    <a href="mailto:contact@anima.studio.ch">contact@anima.studio.ch</a>
+                </div>
+                <div class="drawer-foot-meta">
+                    <span>Switzerland — CH</span>
+                    <span>2026</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ═══════════════ LOGIQUE JS ═══════════════ -->
     <script>
+        // ── Conteneur de page : tout le site scrolle dedans ; un panneau ouvert le fait reculer ──
+        const pageShell = document.getElementById('page-shell');
+
+        function syncPanelOpen() {
+            document.body.classList.toggle('panel-open', !!document.querySelector('.panel-layer.open'));
+        }
+
+        // Origine de l'animation : le panneau jaillit depuis le point exact de l'icône cliquée
+        function aimPanelAt(layer, e) {
+            const card = layer.querySelector('.panel-card');
+            if (!card) return;
+            if (!e || typeof e.clientX !== 'number') { card.style.transformOrigin = '50% 50%'; return; }
+            const x = Math.round(e.clientX - (window.innerWidth - card.offsetWidth) / 2);
+            const y = Math.round(e.clientY - (window.innerHeight - card.offsetHeight) / 2);
+            card.style.transformOrigin = x + 'px ' + y + 'px';
+        }
+
         // ── Header : fantôme tant que le hero est visible (sa nav est dans l'image) ──
         const header = document.getElementById('site-header');
         const heroSection = document.getElementById('top');
@@ -1111,7 +1184,7 @@
                     requestAnimationFrame(() => { syncTicking = false; sync(); });
                 }
             }
-            window.addEventListener('scroll', requestSync, { passive: true });
+            pageShell.addEventListener('scroll', requestSync, { passive: true });
             window.addEventListener('resize', requestSync);
             sync();
 
@@ -1124,8 +1197,8 @@
                 let light = false;
                 if (flood && parseFloat(flood.style.width) > 0) {
                     const sec = introSec.getBoundingClientRect();
-                    const dockDocY = window.scrollY + window.innerHeight - 52; // centre approx. de la pilule
-                    const dy = dockDocY - (window.scrollY + sec.top); // le flood naît au coin haut-gauche de la section et ne s'étend que vers le bas
+                    const dockDocY = pageShell.scrollTop + window.innerHeight - 52; // centre approx. de la pilule
+                    const dy = dockDocY - (pageShell.scrollTop + sec.top); // le flood naît au coin haut-gauche de la section et ne s'étend que vers le bas
                     const d = Math.hypot(window.innerWidth / 2, dy);
                     light = dy >= 0 && parseFloat(flood.style.width) >= d;
                 }
@@ -1137,7 +1210,7 @@
                 }
                 dock.classList.toggle('dock-light', light);
             }
-            window.addEventListener('scroll', () => {
+            pageShell.addEventListener('scroll', () => {
                 if (!ticking) { ticking = true; requestAnimationFrame(updateDockZone); }
             }, { passive: true });
             window.addEventListener('resize', updateDockZone);
@@ -1207,7 +1280,7 @@
                 target = clamp01(-section.getBoundingClientRect().top / runway);
             }
 
-            window.addEventListener('scroll', readScroll, { passive: true });
+            pageShell.addEventListener('scroll', readScroll, { passive: true });
             window.addEventListener('resize', function () { measure(); readScroll(); });
             if (finePointer) {
                 window.addEventListener('pointermove', function (e) {
@@ -1274,7 +1347,7 @@
                 if (el.getBoundingClientRect().top < innerHeight * 0.9) el.classList.add('visible');
             });
         };
-        addEventListener('scroll', revealPassed, { passive: true });
+        pageShell.addEventListener('scroll', revealPassed, { passive: true });
 
         // ── « Soyons honnêtes, » : séquence sticky au scroll (port vanilla de karam-v6.webflow.io) ──
         // Pile de 4 phrases glissant dans la fenêtre sticky + cercle blanc qui inonde la section :
@@ -1323,7 +1396,7 @@
                 stack.style.color = 'rgb(' + c + ',' + c + ',' + c + ')';
             }
 
-            window.addEventListener('scroll', readScroll, { passive: true });
+            pageShell.addEventListener('scroll', readScroll, { passive: true });
             window.addEventListener('resize', function () { measure(); readScroll(); });
             measure(); readScroll(); apply();
 
@@ -1375,37 +1448,37 @@
                 // logo : le coin haut-gauche est recouvert dès les premiers pixels du carré blanc
                 headerEl.classList.toggle('header-logo-dark', p > 0.27 || lightReached);
             }
-            window.addEventListener('scroll', function () {
+            pageShell.addEventListener('scroll', function () {
                 if (!ticking) { ticking = true; requestAnimationFrame(updateHeaderZone); }
             }, { passive: true });
             updateHeaderZone();
         })();
 
-        // ── Drawer réservation ───────────────────────────────────────────
+        // ── Panneau réservation — carte blanche qui jaillit de l'icône ──
         const drawer = document.getElementById('booking-drawer');
-        const drawerPanel = document.getElementById('drawer-panel');
 
-        function drawerIsOpen() { return !drawer.classList.contains('pointer-events-none'); }
+        function drawerIsOpen() { return drawer.classList.contains('open'); }
 
-        function openDrawer() {
-            drawer.classList.remove('pointer-events-none', 'opacity-0');
-            drawer.classList.add('pointer-events-auto', 'opacity-100');
-            drawerPanel.classList.remove('translate-x-full');
+        function openDrawer(e) {
+            aimPanelAt(drawer, e);
+            drawer.classList.add('open');
             drawer.setAttribute('aria-hidden', 'false');
-            document.body.style.overflow = 'hidden';
-            const first = drawerPanel.querySelector('button, input, select, textarea');
+            syncPanelOpen();
+            const first = drawer.querySelector('button, input, select, textarea');
             if (first) first.focus();
         }
 
         function closeDrawer() {
-            drawer.classList.add('pointer-events-none', 'opacity-0');
-            drawer.classList.remove('pointer-events-auto', 'opacity-100');
-            drawerPanel.classList.add('translate-x-full');
+            drawer.classList.remove('open');
             drawer.setAttribute('aria-hidden', 'true');
-            document.body.style.overflow = '';
+            syncPanelOpen();
         }
 
-        function toggleDrawer() { drawerIsOpen() ? closeDrawer() : openDrawer(); }
+        function toggleDrawer(x) {
+            const open = typeof x === 'boolean' ? x : !drawerIsOpen();
+            if (open) openDrawer(typeof x === 'object' ? x : undefined);
+            else closeDrawer();
+        }
 
         // Lien entrant « ?service=xxx » (ex-pages services) : préselection du service + ouverture du drawer
         (function () {
@@ -1418,14 +1491,15 @@
             history.replaceState(null, '', location.pathname);
         })();
 
-        // ── Overlay MENU ─────────────────────────────────────────────────
+        // ── Panneau MENU ─────────────────────────────────────────────────
         const menuOverlay = document.getElementById('menu-overlay');
         function menuIsOpen() { return menuOverlay.classList.contains('open'); }
-        function toggleMenu(force) {
-            const open = typeof force === 'boolean' ? force : !menuIsOpen();
+        function toggleMenu(x) {
+            const open = typeof x === 'boolean' ? x : !menuIsOpen();
+            aimPanelAt(menuOverlay, (x && typeof x === 'object') ? x : null);
             menuOverlay.classList.toggle('open', open);
             menuOverlay.setAttribute('aria-hidden', String(!open));
-            document.body.style.overflow = open ? 'hidden' : '';
+            syncPanelOpen();
             if (open) menuOverlay.querySelector('button').focus();
         }
 
@@ -1468,18 +1542,19 @@
             }).join('');
         }
 
-        function toggleSearch(force) {
-            const open = typeof force === 'boolean' ? force : !searchIsOpen();
+        function toggleSearch(x) {
+            const open = typeof x === 'boolean' ? x : !searchIsOpen();
+            aimPanelAt(searchOverlay, (x && typeof x === 'object') ? x : null);
             searchOverlay.classList.toggle('open', open);
             searchOverlay.setAttribute('aria-hidden', String(!open));
-            document.body.style.overflow = open ? 'hidden' : '';
-            if (open) { renderResults(''); setTimeout(() => searchInput.focus(), 60); }
+            syncPanelOpen();
+            if (open) { renderResults(''); setTimeout(() => searchInput.focus(), 80); }
         }
 
         searchInput.addEventListener('input', () => renderResults(searchInput.value));
 
         searchInput.addEventListener('keydown', (e) => {
-            const items = [...searchResults.querySelectorAll('.search-result')];
+            const items = [...searchResults.querySelectorAll('.search-row')];
             if (!items.length) return;
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
                 e.preventDefault();

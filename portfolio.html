@@ -35,8 +35,31 @@
 
     <style>
         html { scroll-behavior: smooth; }
-        /* Page entière en zone claire, même grammaire que l'accueil après « Soyons honnêtes, » */
-        body { background-color: #ffffff; color: #131313; font-family: 'Inter', sans-serif; font-weight: 300; }
+        /* Page entière en zone claire, même grammaire que l'accueil après « Soyons honnêtes, ».
+           Cadre : le site vit dans #page-shell, le conteneur qui scroll — un panneau ouvert
+           fait reculer la page entière (scale + coins arrondis) qui « flotte » sous le panneau. */
+        html, body { height: 100%; }
+        body {
+            height: 100vh; height: 100dvh;
+            overflow: hidden;
+            background-color: #101013;
+            color: #131313;
+            font-family: 'Inter', sans-serif;
+            font-weight: 300;
+        }
+        #page-shell {
+            height: 100%; overflow-y: auto; overflow-x: clip;
+            background: #ffffff;
+            scroll-behavior: smooth;
+            transform-origin: 50% 36%;
+            transition: transform .65s cubic-bezier(.3,1,.32,1), border-radius .65s ease, filter .65s ease;
+        }
+        body.panel-open #page-shell {
+            transform: scale(.92) translateY(-1.5vh);
+            border-radius: 30px;
+            overflow: hidden;
+            filter: brightness(.94) saturate(.92);
+        }
         ::selection { background: #FF4D00; color: #131313; }
 
         .skip { position: absolute; left: -9999px; top: 0; z-index: 100; }
@@ -235,78 +258,138 @@
         }
         @media (min-width: 640px) { .footer-meta { flex-direction: row; justify-content: space-between; } }
 
-        /* Overlay MENU */
-        #menu-overlay {
+        /* ═══ PANNEAUX SUPERPOSÉS (menu · recherche) — carte blanche ≈ demi-page.
+           Elle jaillit de l'icône cliquée : transform-origin est posé en JS sur le point exact
+           de l'icône, pendant que la page entière (dans #page-shell) recule et flotte derrière. ═══ */
+        .panel-layer {
             position: fixed; inset: 0; z-index: 90;
-            background: rgba(10,10,11,.97);
-            -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-            opacity: 0; pointer-events: none; transition: opacity .35s ease;
+            visibility: hidden;
+            transition: visibility 0s linear .72s;
         }
-        #menu-overlay.open { opacity: 1; pointer-events: auto; }
-        #menu-overlay .menu-link {
-            opacity: 0; transform: translateY(26px);
-            transition: opacity .55s ease, transform .55s cubic-bezier(.16,1,.3,1), color .2s ease;
+        .panel-layer.open { visibility: visible; transition-delay: 0s; }
+        .panel-backdrop {
+            position: absolute; inset: 0;
+            background: rgba(12,12,14,.42);
+            -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+            opacity: 0; transition: opacity .5s ease;
+            cursor: pointer;
         }
-        #menu-overlay.open .menu-link { opacity: 1; transform: none; }
-        #menu-overlay.open .menu-link:nth-child(1) { transition-delay: .08s; }
-        #menu-overlay.open .menu-link:nth-child(2) { transition-delay: .14s; }
-        #menu-overlay.open .menu-link:nth-child(3) { transition-delay: .20s; }
-        #menu-overlay.open .menu-link:nth-child(4) { transition-delay: .26s; }
-        #menu-overlay.open .menu-link:nth-child(5) { transition-delay: .32s; }
+        .panel-layer.open .panel-backdrop { opacity: 1; }
+        .panel-card {
+            position: absolute; left: 50%; top: 50%;
+            width: min(720px, 92vw); height: min(580px, 80vh);
+            display: flex; flex-direction: column;
+            padding: 26px 34px;
+            background: #ffffff; color: #131313;
+            border-radius: 28px;
+            box-shadow: 0 70px 140px -45px rgba(0,0,0,.55);
+            overflow: hidden;
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0);
+            transition: transform .7s cubic-bezier(.3,1.06,.35,1), opacity .32s ease;
+            will-change: transform;
+        }
+        .panel-layer.open .panel-card { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        .panel-card .p-anim { opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .55s cubic-bezier(.16,1,.3,1); }
+        .panel-layer.open .panel-card .p-anim { opacity: 1; transform: none; transition-delay: var(--pd, .18s); }
 
-        /* Overlay RECHERCHE — liste plate, aucune boîte */
-        #search-overlay {
-            position: fixed; inset: 0; z-index: 90;
-            background: rgba(12,12,13,.96);
-            -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-            opacity: 0; pointer-events: none; transition: opacity .3s ease;
+        .panel-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+        .panel-brand { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 26px; line-height: 1; color: #131313; }
+        .panel-brand .star-spin { font-style: normal; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 16px; color: #FF4D00; margin-left: 2px; }
+        .panel-close {
+            width: 38px; height: 38px; flex: none; border-radius: 999px;
+            border: 1px solid rgba(19,19,19,.18); background: none;
+            color: rgba(19,19,19,.55); font-family: 'Inter', sans-serif; font-size: 13px;
+            cursor: pointer;
+            transition: background-color .25s ease, color .25s ease, border-color .25s ease;
         }
-        #search-overlay.open { opacity: 1; pointer-events: auto; }
-        #search-overlay .search-panel { transform: translateY(14px); transition: transform .35s cubic-bezier(.16,1,.3,1); }
-        #search-overlay.open .search-panel { transform: none; }
+        .panel-close:hover { background: #131313; color: #ffffff; border-color: #131313; }
+        .panel-close:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+        .panel-foot {
+            display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 18px;
+            padding-top: 20px; border-top: 1px solid rgba(19,19,19,.08);
+            font-family: 'Inter', sans-serif; font-weight: 300; font-size: 11px; color: rgba(19,19,19,.35);
+        }
+        .panel-foot-links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+        .panel-foot-links a { color: rgba(19,19,19,.6); text-decoration: none; transition: color .25s ease; }
+        .panel-foot-links a:hover { color: #131313; }
+        .panel-foot-links a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
+
+        /* ── Contenu du panneau MENU ── */
+        .menu-links { flex: 1; display: flex; flex-direction: column; justify-content: center; margin: 8px 0; }
+        .menu-link {
+            display: flex; align-items: baseline; gap: 20px;
+            padding: 16px 2px;
+            border-bottom: 1px solid rgba(19,19,19,.07);
+            text-decoration: none;
+        }
+        .menu-link:last-child { border-bottom: 0; }
+        .menu-num { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 11px; color: rgba(19,19,19,.3); flex: none; }
+        .menu-word {
+            font-family: 'Instrument Serif', serif; font-style: italic;
+            font-size: clamp(30px, 5.2vw, 46px); line-height: 1.05;
+            color: #131313;
+            transition: color .25s ease, transform .35s cubic-bezier(.16,1,.3,1);
+        }
+        .menu-link .arr { margin-left: auto; color: rgba(19,19,19,.3); transition: color .25s ease, transform .3s ease; }
+        .menu-link:hover .menu-word, .menu-link:focus-visible .menu-word { color: #FF4D00; transform: translateX(8px); }
+        .menu-link:hover .arr, .menu-link:focus-visible .arr { color: #FF4D00; transform: translate(3px, -3px); }
+        .menu-link:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; border-radius: 8px; }
+
+        /* ── Contenu du panneau RECHERCHE ── */
+        .search-bar { display: flex; align-items: center; gap: 16px; padding: 18px 0 16px; border-bottom: 1px solid rgba(19,19,19,.14); }
+        .search-bar svg { color: rgba(19,19,19,.4); flex: none; }
+        #search-input {
+            width: 100%; background: transparent; border: 0; outline: none;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: clamp(18px, 2.4vw, 22px);
+            letter-spacing: -0.02em; color: #131313;
+        }
+        #search-input::placeholder { color: rgba(19,19,19,.28); }
         .search-esc {
-            border: 1px solid rgba(255,255,255,.18); border-radius: 999px;
-            background: none; color: rgba(255,255,255,.4);
+            border: 1px solid rgba(19,19,19,.18); border-radius: 999px;
+            background: none; color: rgba(19,19,19,.45);
             font-family: 'Inter', sans-serif; font-size: 11px; letter-spacing: .04em;
             padding: 4px 13px; cursor: pointer; flex: none;
             transition: border-color .25s ease, color .25s ease;
         }
-        .search-esc:hover { border-color: rgba(255,255,255,.6); color: #fff; }
+        .search-esc:hover { border-color: #131313; color: #131313; }
         .search-esc:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+        .search-list { flex: 1; overflow-y: auto; overflow-x: hidden; margin: 2px 0 10px; }
         .search-row {
             display: flex; align-items: center; justify-content: space-between; gap: 16px;
-            padding: 15px 4px;
-            border-bottom: 1px solid rgba(255,255,255,.07);
+            padding: 14px 2px;
+            border-bottom: 1px solid rgba(19,19,19,.06);
             text-decoration: none;
         }
         .search-row .sr-t {
             display: block; font-family: 'Inter', sans-serif; font-weight: 400;
-            font-size: 14.5px; letter-spacing: -0.2px; color: rgba(255,255,255,.82);
+            font-size: 14.5px; letter-spacing: -0.2px; color: rgba(19,19,19,.72);
             transition: color .2s ease;
         }
         .search-row .sr-d {
             display: block; margin-top: 3px;
             font-family: 'Inter', sans-serif; font-weight: 300;
-            font-size: 12px; letter-spacing: -0.1px; color: rgba(255,255,255,.38);
+            font-size: 12px; color: rgba(19,19,19,.4);
         }
-        .search-row .arr { color: rgba(255,255,255,.3); flex: none; transition: transform .3s ease, color .2s ease; }
-        .search-row:hover .sr-t, .search-row.is-cursor .sr-t { color: #FFFFFF; }
+        .search-row .arr { color: rgba(19,19,19,.3); flex: none; transition: transform .3s ease, color .2s ease; }
+        .search-row:hover .sr-t, .search-row.is-cursor .sr-t { color: #131313; }
         .search-row:hover .arr, .search-row.is-cursor .arr { color: #FF4D00; transform: translate(3px, -3px); }
         .search-row:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; }
-        .search-empty {
-            padding: 26px 4px 6px;
-            font-family: 'Inter', sans-serif; font-weight: 300;
-            font-size: 13px; color: rgba(255,255,255,.38);
-        }
+        .search-empty { padding: 24px 2px 6px; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 13px; color: rgba(19,19,19,.4); }
         .search-hint {
-            margin-top: 26px; text-align: center;
+            padding-top: 16px; border-top: 1px solid rgba(19,19,19,.07); text-align: center;
             font-family: 'Inter', sans-serif; font-weight: 300;
-            font-size: 11px; letter-spacing: .06em; color: rgba(255,255,255,.28);
+            font-size: 11px; letter-spacing: .05em; color: rgba(19,19,19,.32);
+        }
+        @media (max-width: 639px) {
+            .panel-card { padding: 20px 22px; border-radius: 24px; }
+            #search-input { font-size: 17px; }
         }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #ffffff; }
-        ::-webkit-scrollbar-thumb { background: rgba(0,0,0,.18); }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(19,19,19,.22); border-radius: 999px; }
 
         @media (max-width: 639px) {
             .page-head { padding-top: 56px; }
@@ -318,12 +401,16 @@
             *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
             .reveal { opacity: 1; transform: none; }
             #site-header { animation: none; }
+            #page-shell, .panel-layer, .panel-backdrop, .panel-card, .panel-card .p-anim { transition: none !important; }
+            body.panel-open #page-shell { transform: none; border-radius: 0; }
         }
     </style>
 </head>
-<body class="antialiased min-h-screen flex flex-col bg-white">
+<body class="antialiased">
 
     <a href="#main" class="skip">Aller au contenu principal</a>
+
+    <div id="page-shell">
 
     <!-- ═══════════════ HEADER (fond clair : logo noir) ═══════════════ -->
     <header id="site-header" class="sticky top-0 z-50 w-full">
@@ -342,12 +429,12 @@
             </a>
 
             <div class="header-actions flex items-center gap-3 justify-self-end col-start-3">
-                <button onclick="toggleSearch()" aria-label="Rechercher sur le site" class="header-search-btn w-10 h-10 rounded-full transition-colors grid place-items-center">
+                <button onclick="toggleSearch(event)" aria-label="Rechercher sur le site" class="header-search-btn w-10 h-10 rounded-full transition-colors grid place-items-center">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                         <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line>
                     </svg>
                 </button>
-                <button onclick="toggleMenu()" class="header-menu-btn rounded-full px-5 py-2.5 transition-colors">
+                <button onclick="toggleMenu(event)" class="header-menu-btn rounded-full px-5 py-2.5 transition-colors">
                     Menu
                 </button>
             </div>
@@ -499,66 +586,83 @@
         </div>
     </footer>
 
-    <!-- ═══════════════ OVERLAY MENU ═══════════════ -->
-    <div id="menu-overlay" role="dialog" aria-modal="true" aria-label="Menu de navigation" aria-hidden="true">
-        <div class="h-full flex flex-col max-w-[1400px] mx-auto px-4 sm:px-8 pt-6 pb-10">
-            <div class="flex items-center justify-between h-16">
-                <span class="font-serif italic text-2xl text-white">Anima<span class="text-star">✦</span></span>
-                <button onclick="toggleMenu()" aria-label="Fermer le menu" class="w-10 h-10 rounded-full border border-white/30 hover:bg-white hover:text-ink transition-colors grid place-items-center font-mono text-white">✕</button>
+    </div><!-- /#page-shell -->
+
+    <!-- ═══════════════ PANNEAU MENU — carte blanche ≈ demi-page, jaillit de l'icône cliquée ═══════════════ -->
+    <div id="menu-overlay" class="panel-layer" role="dialog" aria-modal="true" aria-label="Menu de navigation" aria-hidden="true">
+        <div class="panel-backdrop" onclick="toggleMenu(false)" aria-hidden="true"></div>
+        <div class="panel-card">
+            <div class="panel-top p-anim" style="--pd:.14s">
+                <span class="panel-brand">Anima<span class="star-spin" aria-hidden="true">✦</span></span>
+                <button type="button" onclick="toggleMenu(false)" aria-label="Fermer le menu" class="panel-close">✕</button>
             </div>
-            <nav class="flex-1 flex flex-col justify-center gap-1 sm:gap-2" aria-label="Menu">
-                <a href="index.html" class="menu-link group flex items-baseline gap-5 sm:gap-8 py-2 border-b border-white/10">
-                    <span class="font-mono text-[11px] text-tint flex-none">01</span>
-                    <span class="font-serif italic text-[clamp(2.2rem,7vw,4.5rem)] leading-none text-white group-hover:text-star group-hover:translate-x-3 transition-all duration-300">Accueil</span>
-                    <span class="arr ml-auto text-tint group-hover:text-star transition-colors">→</span>
+            <nav class="menu-links" aria-label="Menu">
+                <a href="index.html" class="menu-link p-anim" style="--pd:.2s">
+                    <span class="menu-num">01</span><span class="menu-word">Accueil</span><span class="arr">→</span>
                 </a>
-                <a href="services.html" class="menu-link group flex items-baseline gap-5 sm:gap-8 py-2 border-b border-white/10">
-                    <span class="font-mono text-[11px] text-tint flex-none">02</span>
-                    <span class="font-serif italic text-[clamp(2.2rem,7vw,4.5rem)] leading-none text-white group-hover:text-star group-hover:translate-x-3 transition-all duration-300">Services</span>
-                    <span class="arr ml-auto text-tint group-hover:text-star transition-colors">→</span>
+                <a href="services.html" class="menu-link p-anim" style="--pd:.26s">
+                    <span class="menu-num">02</span><span class="menu-word">Services</span><span class="arr">→</span>
                 </a>
-                <a href="portfolio.html" class="menu-link group flex items-baseline gap-5 sm:gap-8 py-2">
-                    <span class="font-mono text-[11px] text-tint flex-none">03</span>
-                    <span class="font-serif italic text-[clamp(2.2rem,7vw,4.5rem)] leading-none text-white group-hover:text-star group-hover:translate-x-3 transition-all duration-300">Portfolio</span>
-                    <span class="arr ml-auto text-tint group-hover:text-star transition-colors">→</span>
+                <a href="portfolio.html" class="menu-link p-anim" style="--pd:.32s">
+                    <span class="menu-num">03</span><span class="menu-word">Portfolio</span><span class="arr">→</span>
                 </a>
             </nav>
-            <div class="pt-8 flex flex-col sm:flex-row justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.18em] text-tint">
-                <div class="flex flex-wrap gap-x-8 gap-y-3">
-                    <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="hover:text-star transition-colors">Instagram ↗</a>
-                    <a href="mailto:contact@anima.studio.ch" class="hover:text-star transition-colors">contact@anima.studio.ch</a>
+            <div class="panel-foot p-anim" style="--pd:.38s">
+                <div class="panel-foot-links">
+                    <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+                    <a href="mailto:contact@anima.studio.ch">contact@anima.studio.ch</a>
                 </div>
                 <span>Lausanne — Genève — Suisse</span>
             </div>
         </div>
     </div>
 
-    <!-- ═══════════════ OVERLAY RECHERCHE — liste plate, sans boîte ═══════════════ -->
-    <div id="search-overlay" role="dialog" aria-modal="true" aria-label="Recherche sur le site" aria-hidden="true">
-        <button onclick="toggleSearch()" class="absolute inset-0 cursor-default" aria-label="Fermer la recherche" tabindex="-1"></button>
-        <div class="search-panel relative max-w-xl mx-auto px-6 sm:px-8 pt-[18vh]">
-            <div class="flex items-center gap-4 border-b border-white/20 pb-5">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="text-white/40 flex-none" aria-hidden="true">
+    <!-- ═══════════════ PANNEAU RECHERCHE — carte blanche ≈ demi-page, jaillit de l'icône cliquée ═══════════════ -->
+    <div id="search-overlay" class="panel-layer" role="dialog" aria-modal="true" aria-label="Recherche sur le site" aria-hidden="true">
+        <div class="panel-backdrop" onclick="toggleSearch(false)" aria-hidden="true"></div>
+        <div class="panel-card">
+            <div class="panel-top p-anim" style="--pd:.14s">
+                <span class="panel-brand">Anima<span class="star-spin" aria-hidden="true">✦</span></span>
+                <button type="button" onclick="toggleSearch(false)" aria-label="Fermer" class="panel-close">✕</button>
+            </div>
+            <div class="search-bar p-anim" style="--pd:.2s">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                     <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line>
                 </svg>
-                <input id="search-input" type="text" placeholder="Rechercher un service, une page…" autocomplete="off"
-                       class="w-full bg-transparent outline-none text-xl sm:text-[22px] font-light tracking-[-0.02em] placeholder:text-white/30 text-white" aria-label="Champ de recherche">
-                <button onclick="toggleSearch()" aria-label="Fermer" class="search-esc">Esc</button>
+                <input id="search-input" type="text" placeholder="Rechercher un service, une page…" autocomplete="off" aria-label="Champ de recherche">
+                <button type="button" onclick="toggleSearch(false)" aria-label="Fermer" class="search-esc">Esc</button>
             </div>
-            <div id="search-results" class="mt-2 max-h-[46vh] overflow-y-auto" role="listbox" aria-label="Résultats de recherche"></div>
-            <p class="search-hint">↑↓ naviguer · ↵ ouvrir · / rechercher depuis n'importe quelle page</p>
+            <div id="search-results" class="search-list" role="listbox" aria-label="Résultats de recherche"></div>
+            <p class="search-hint p-anim" style="--pd:.26s">↑↓ naviguer · ↵ ouvrir · / rechercher depuis n'importe quelle page</p>
         </div>
     </div>
 
     <!-- ═══════════════ LOGIQUE JS ═══════════════ -->
     <script>
+        // ── Conteneur de page : tout le site scrolle dedans ; un panneau ouvert le fait reculer ──
+        const pageShell = document.getElementById('page-shell');
+
+        function syncPanelOpen() {
+            document.body.classList.toggle('panel-open', !!document.querySelector('.panel-layer.open'));
+        }
+
+        // Origine de l'animation : le panneau jaillit depuis le point exact de l'icône cliquée
+        function aimPanelAt(layer, e) {
+            const card = layer.querySelector('.panel-card');
+            if (!card) return;
+            if (!e || typeof e.clientX !== 'number') { card.style.transformOrigin = '50% 50%'; return; }
+            const x = Math.round(e.clientX - (window.innerWidth - card.offsetWidth) / 2);
+            const y = Math.round(e.clientY - (window.innerHeight - card.offsetHeight) / 2);
+            card.style.transformOrigin = x + 'px ' + y + 'px';
+        }
+
         const io = new IntersectionObserver((entries) => {
             entries.forEach(e => {
                 if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
             });
         }, { threshold: 0.12 });
         document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-        addEventListener('scroll', () => {
+        pageShell.addEventListener('scroll', () => {
             document.querySelectorAll('.reveal:not(.visible)').forEach(el => {
                 if (el.getBoundingClientRect().top < innerHeight * 0.9) el.classList.add('visible');
             });
@@ -571,9 +675,9 @@
             let ticking = false;
             function update() {
                 ticking = false;
-                headerEl.classList.toggle('header-min', window.scrollY > 60);
+                headerEl.classList.toggle('header-min', pageShell.scrollTop > 60);
             }
-            window.addEventListener('scroll', function () {
+            pageShell.addEventListener('scroll', function () {
                 if (!ticking) { ticking = true; requestAnimationFrame(update); }
             }, { passive: true });
             update();
@@ -592,14 +696,15 @@
             document.getElementById('empty-state').classList.toggle('hidden', shown > 0);
         }
 
-        // ── Overlay MENU ─────────────────────────────────────────────────
+        // ── Panneau MENU ─────────────────────────────────────────────────
         const menuOverlay = document.getElementById('menu-overlay');
         function menuIsOpen() { return menuOverlay.classList.contains('open'); }
-        function toggleMenu(force) {
-            const open = typeof force === 'boolean' ? force : !menuIsOpen();
+        function toggleMenu(x) {
+            const open = typeof x === 'boolean' ? x : !menuIsOpen();
+            aimPanelAt(menuOverlay, (x && typeof x === 'object') ? x : null);
             menuOverlay.classList.toggle('open', open);
             menuOverlay.setAttribute('aria-hidden', String(!open));
-            document.body.style.overflow = open ? 'hidden' : '';
+            syncPanelOpen();
             if (open) menuOverlay.querySelector('button').focus();
         }
 
@@ -642,12 +747,13 @@
             }).join('');
         }
 
-        function toggleSearch(force) {
-            const open = typeof force === 'boolean' ? force : !searchIsOpen();
+        function toggleSearch(x) {
+            const open = typeof x === 'boolean' ? x : !searchIsOpen();
+            aimPanelAt(searchOverlay, (x && typeof x === 'object') ? x : null);
             searchOverlay.classList.toggle('open', open);
             searchOverlay.setAttribute('aria-hidden', String(!open));
-            document.body.style.overflow = open ? 'hidden' : '';
-            if (open) { renderResults(''); setTimeout(() => searchInput.focus(), 60); }
+            syncPanelOpen();
+            if (open) { renderResults(''); setTimeout(() => searchInput.focus(), 80); }
         }
 
         searchInput.addEventListener('input', () => renderResults(searchInput.value));
