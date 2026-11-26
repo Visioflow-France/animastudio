@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Services — ANIMA Studio | Création de contenu, réseaux sociaux, événements, photoshoots</title>
     <meta name="description" content="Les services ANIMA Studio : création de contenu, gestion des réseaux sociaux, contenu événementiel et photoshoots. Des contenus qui racontent votre histoire. Lausanne · Genève · Suisse.">
-    <meta name="theme-color" content="#f5f5f7">
+    <meta name="theme-color" content="#ffffff">
     <meta property="og:title" content="Services — ANIMA Studio">
     <meta property="og:description" content="Création de contenu, réseaux sociaux, événements & photoshoots.">
     <meta property="og:type" content="website">
@@ -13,10 +13,10 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Google Fonts : Instrument Serif (wordmark), Inter (base), IBM Plex Mono (labels overlays), Sora + DM Sans (cartes bento) -->
+    <!-- Google Fonts : Inter (base), Instrument Serif (wordmark), IBM Plex Mono (labels overlays) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@300;400;500&family=Sora:wght@400;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@200;300;400;500;600&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
@@ -35,26 +35,35 @@
 
     <style>
         html { scroll-behavior: smooth; }
-        /* Page entière en zone claire bento : fond blanc, encre sombre */
+        /* Page entière en zone claire, même grammaire que l'accueil après « Soyons honnêtes, » */
         body { background-color: #ffffff; color: #131313; font-family: 'Inter', sans-serif; font-weight: 300; }
         ::selection { background: #FF4D00; color: #131313; }
 
         .skip { position: absolute; left: -9999px; top: 0; z-index: 100; }
         .skip:focus { left: 16px; top: 16px; padding: 8px 16px; background: #131313; color: #fff; font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .15em; }
 
-        /* Nav du header — posée sur fond clair : liens et séparateurs sombres */
+        /* ── Header — même grammaire que la nav du hero de l'accueil : liens pilules, bulles fines ── */
         .pill-nav a {
-            position: relative; padding: .45rem .85rem;
-            font-size: 12.5px; letter-spacing: .08em; color: rgba(19,19,19,.62);
-            transition: color .25s ease; white-space: nowrap;
+            position: relative; padding: 8px 14px; border-radius: 999px;
+            font-family: 'Inter', sans-serif; font-weight: 500; font-size: 14px;
+            letter-spacing: -0.1px; color: rgba(19,19,19,.6);
+            text-decoration: none; white-space: nowrap;
+            transition: color .25s ease, background-color .25s ease;
         }
-        .pill-nav a:hover { color: #131313; }
+        .pill-nav a:hover { color: #131313; background: rgba(19,19,19,.05); }
         .pill-nav a[aria-current="page"] { color: #131313; }
-        .pill-nav .sep { width: 1px; height: 12px; background: rgba(19,19,19,.16); flex: none; }
-        .header-search-btn { color: #131313; border-color: rgba(19,19,19,.28); }
-        .header-search-btn:hover { border-color: #131313; background: rgba(19,19,19,.08); }
-        .header-menu-btn { color: #131313; border-color: rgba(19,19,19,.32); }
-        .header-menu-btn:hover { background: #131313; color: #ffffff; }
+        .pill-nav .sep { width: 1px; height: 14px; background: rgba(19,19,19,.14); flex: none; }
+        .header-search-btn { color: #131313; border: 1.5px solid rgba(19,19,19,.25); }
+        .header-search-btn:hover { border-color: #131313; background: rgba(19,19,19,.05); }
+        .header-menu-btn {
+            font-family: 'Inter', sans-serif; font-weight: 500; font-size: 12px;
+            letter-spacing: .22em; text-indent: .22em; text-transform: uppercase;
+            color: #131313; border: 1.5px solid rgba(19,19,19,.35);
+        }
+        .header-menu-btn:hover { background: #131313; color: #ffffff; border-color: #131313; }
+        .pill-nav a:focus-visible, .header-search-btn:focus-visible, .header-menu-btn:focus-visible {
+            outline: 2px solid #FF4D00; outline-offset: 3px;
+        }
 
         #site-header { animation: headerIn .8s cubic-bezier(.16,1,.3,1) both; background: transparent; }
         @keyframes headerIn { from { transform: translateY(-100%); } }
@@ -80,91 +89,151 @@
         .star-spin { display: inline-block; transform-origin: 50% 54%; animation: spin 18s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* ═══ BENTO GRID — design system « apple-bento-grid » (thème clair, adapté web) ═══
-           Règles zero-gap du skill : gap de 6px exactement, jamais align-items:start (les cartes
-           remplissent leur cellule), aucune cellule vide. Tokens : fond #f5f5f7, cartes #ffffff,
-           texte #1d1d1f/#86868b/#aeaeb2, pills #f0f0f2. Accents (3 max) : #FF4D00 (marque),
-           #00b4d8, #34d399. Typo cartes : Sora (titres, nombres) · DM Sans (corps). */
-        .bento-section { background: #f5f5f7; }
-        .bento-outer { max-width: 1280px; margin: 0 auto; padding: 76px 24px; }
-        .bento {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            grid-auto-rows: minmax(190px, auto);
-            gap: 6px;                                  /* 6px — jamais 8px */
+        /* ═══ PAGE — une idée par écran (calqué sur les mini-sections de l'accueil) :
+           titre court, une ou deux phrases en dessous, un petit visuel. Typographie Inter,
+           chasses négatives serrées, l'espace blanc fait le reste. ═══ */
+        .page-head {
+            background: #ffffff; color: #131313;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            text-align: center; padding: 74px 24px 26px;
         }
-        .bento .card {
-            background: #ffffff; border-radius: 18px;
-            box-shadow: 0 1px 8px rgba(0,0,0,.05);
-            padding: 20px 22px;
-            display: flex; flex-direction: column; justify-content: center;
-            position: relative; overflow: hidden; min-width: 0; text-align: left;
+        .page-eyebrow { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 12px; color: rgba(0,0,0,.30); }
+        .page-title {
+            margin: 16px 0 0;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: clamp(30px, 4.6vw, 54px);
+            line-height: 1.18; letter-spacing: -0.03em;
+            color: #131313; text-wrap: balance;
         }
-        a.card { color: inherit; text-decoration: none; }
-        a.card:hover { box-shadow: 0 8px 24px rgba(0,0,0,.09); }
-        .bento .c2 { grid-column: span 2; }
-        .bento .c3 { grid-column: span 3; }
-        .bento .c4 { grid-column: 1 / -1; }
-        .bento .r2 { grid-row: span 2; }
-        .bento .num   { font-family:'Sora',sans-serif; font-weight:800; letter-spacing:-.03em; line-height:1; }
-        .bento .label { font-family:'DM Sans',sans-serif; font-weight:500; color:#86868b; line-height:1.3; }
-        .bento .label strong { color:#1d1d1f; font-weight:600; }
-        /* HERO */
-        .bento .b-hero { padding: 26px; }
-        .b-hero::before {
-            content:''; position:absolute; top:0; left:0; right:0; height:4px;
-            background: linear-gradient(90deg, #FF4D00, #ff9a6b, #FF4D00);
-            border-radius: 18px 18px 0 0;
+        .page-sub {
+            margin: 20px auto 0; max-width: 52ch;
+            font-family: 'Inter', sans-serif; font-weight: 400;
+            font-size: clamp(13.5px, 1.05vw, 15px);
+            line-height: 1.7; letter-spacing: -0.02em;
+            color: rgba(19,19,19,.45); text-wrap: balance;
         }
-        .b-eyebrow { font-family:'DM Sans',sans-serif; font-size:12px; font-weight:600; color:#FF4D00; text-transform:uppercase; letter-spacing:.09em; margin-bottom:12px; }
-        .b-tagline, .b-subtag { font-family:'Sora',sans-serif; font-weight:700; letter-spacing:-.03em; line-height:1.14; font-size:clamp(23px,2.3vw,33px); color:#1d1d1f; }
-        .b-subtag { color:#86868b; }
-        .b-desc { font-family:'DM Sans',sans-serif; font-size:14px; color:#86868b; line-height:1.55; margin-top:12px; max-width:48ch; }
-        .b-date { font-family:'DM Sans',sans-serif; font-size:12px; font-weight:500; color:#aeaeb2; margin-top:14px; }
-        .b-date .arr { color:#FF4D00; }
-        /* CATEGORY */
-        .b-cat-num { font-family:'DM Sans',sans-serif; font-size:11px; font-weight:600; color:#aeaeb2; margin-bottom:8px; }
-        .category-name { font-family:'Sora',sans-serif; font-size:17px; font-weight:700; letter-spacing:-.01em; margin-bottom:5px; color:#1d1d1f; }
-        .category-focus { font-family:'DM Sans',sans-serif; font-size:12.5px; font-weight:500; color:#86868b; margin-bottom:12px; }
-        .pills-wrap { display:flex; flex-wrap:wrap; }
-        .pill { display:inline-block; font-family:'DM Sans',sans-serif; font-size:10px; font-weight:600; color:#6e6e73; background:#f0f0f2; border-radius:100px; padding:3px 9px; margin:2px 2px 2px 0; white-space:nowrap; }
-        /* BADGE */
-        .badge-pill { display:inline-flex; align-items:center; gap:6px; background:#f0f0f2; border-radius:100px; padding:4px 12px; margin-bottom:10px; width:fit-content; }
-        .badge-pill span { font-family:'DM Sans',sans-serif; font-size:11px; font-weight:600; color:#6e6e73; }
-        .badge-num { font-family:'Sora',sans-serif; font-size:34px; font-weight:800; letter-spacing:-.03em; color:#FF4D00; }
-        .badge-lbl { font-family:'DM Sans',sans-serif; font-size:11px; color:#86868b; margin-top:4px; }
-        /* QUOTE */
-        .bento .b-quote { background:#1d1d1f; padding:24px 28px; }
-        .quote-text { font-family:'Sora',sans-serif; font-size:clamp(16px,1.6vw,21px); font-weight:600; color:#fff; letter-spacing:-.01em; line-height:1.4; }
-        .quote-text em { color:#00b4d8; font-style:normal; }
-        /* IMAGE */
-        .bento .b-img { padding:0; }
-        .b-img-fill { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .6s cubic-bezier(.16,1,.3,1); }
-        .b-img::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg,rgba(8,8,10,0) 46%,rgba(8,8,10,.74) 100%); }
-        .b-img-cap { position:absolute; z-index:2; left:20px; right:20px; bottom:16px; display:flex; flex-direction:column; gap:3px; }
-        .b-cap-title { font-family:'Sora',sans-serif; font-size:15px; font-weight:600; color:#fff; letter-spacing:-.01em; }
-        .b-cap-link { font-family:'DM Sans',sans-serif; font-size:12px; font-weight:600; color:rgba(255,255,255,.85); }
-        .b-cap-link .arr { color:#FF4D00; }
-        a.b-img:hover .b-img-fill { transform:scale(1.045); }
-        /* Boutons pilule */
-        .b-btn { display:inline-flex; justify-content:center; align-items:center; gap:8px; background:#1d1d1f; color:#fff; border:0; border-radius:100px; padding:12px 22px; cursor:pointer; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:700; text-decoration:none; margin-top:16px; width:fit-content; transition:transform .2s ease, box-shadow .2s ease; }
-        .b-btn:hover { transform:translateY(-1px); box-shadow:0 8px 20px rgba(0,0,0,.18); }
-        .b-cta { margin-top:16px; width:100%; display:inline-flex; justify-content:center; align-items:center; gap:8px; background:#fff; color:#1d1d1f; border:0; border-radius:100px; padding:12px 22px; cursor:pointer; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:700; text-decoration:none; transition:transform .2s ease, box-shadow .2s ease; }
-        .b-cta:hover { transform:translateY(-1px); box-shadow:0 8px 20px rgba(0,0,0,.3); }
-        /* Ancres pilule */
-        .b-anchors { display:flex; flex-wrap:wrap; margin-top:14px; }
-        .b-anchor { display:inline-block; font-family:'DM Sans',sans-serif; font-size:11px; font-weight:600; color:#6e6e73; background:#f0f0f2; border-radius:100px; padding:6px 14px; margin:3px 4px 0 0; transition:background .2s ease, color .2s ease; }
-        a.b-anchor:hover { background:#1d1d1f; color:#fff; }
-        @media (max-width:1023px) {
-            .bento { grid-template-columns:repeat(2, minmax(0,1fr)); }
-            .bento .c3, .bento .c4 { grid-column:span 2; }
-            .bento-outer { padding:60px 20px; }
+        .page-anchors { margin-top: 42px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; }
+        .page-anchors a {
+            font-family: 'Inter', sans-serif; font-weight: 400; font-size: 13px;
+            letter-spacing: -0.1px; color: rgba(19,19,19,.5);
+            text-decoration: none; transition: color .25s ease;
         }
-        @media (max-width:639px) {
-            .bento { grid-auto-rows:minmax(168px,auto); }
-            .bento .c2 { grid-column:span 2; }
-            .bento-outer { padding:52px 14px; }
+        .page-anchors a:hover { color: #131313; }
+        .page-anchors a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
+
+        /* ── Section service : numéro pâle (même facture que la FAQ), titre médium, description
+           grise, livrables en une ligne pâle, petit visuel, pied prix + lien ── */
+        .svc-section {
+            background: #ffffff; color: #131313;
+            display: flex; flex-direction: column;
+            align-items: center; text-align: center;
+            padding: 110px 24px;
         }
+        .svc-num { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 12px; color: rgba(0,0,0,.30); }
+        .svc-title {
+            margin-top: 10px;
+            font-family: 'Inter', sans-serif; font-weight: 500;
+            font-size: clamp(21px, 2.4vw, 30px);
+            line-height: 1.3; letter-spacing: -0.045em;
+            color: rgba(19,19,19,.92); text-wrap: balance;
+        }
+        .svc-desc {
+            margin: 14px auto 0; max-width: 52ch;
+            font-family: 'Inter', sans-serif; font-weight: 400;
+            font-size: clamp(13.5px, 1.05vw, 15px);
+            line-height: 1.7; letter-spacing: -0.02em;
+            color: rgba(19,19,19,.45); text-wrap: balance;
+        }
+        .svc-tags {
+            margin: 16px auto 0; max-width: 56ch;
+            font-family: 'Inter', sans-serif; font-weight: 400;
+            font-size: 12.5px; line-height: 1.9; letter-spacing: -0.01em;
+            color: rgba(19,19,19,.35);
+        }
+        .svc-tags i { font-style: normal; padding: 0 9px; opacity: .55; }
+        .svc-visual {
+            margin: 44px auto 0; width: min(440px, 80vw);
+            border: 0; padding: 0; border-radius: 26px; overflow: hidden;
+            box-shadow: 0 30px 70px -35px rgba(19,19,19,.4);
+        }
+        .svc-visual img { display: block; width: 100%; height: auto; }
+        .svc-foot {
+            margin-top: 36px; width: min(440px, 80vw);
+            display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+        }
+        .svc-price { font-family: 'Inter', sans-serif; font-weight: 400; font-size: 12.5px; letter-spacing: -0.01em; color: rgba(19,19,19,.35); }
+        .svc-link {
+            font-family: 'Inter', sans-serif; font-weight: 500; font-size: 13.5px;
+            letter-spacing: -0.1px; color: #131313;
+            text-decoration: none; transition: color .25s ease;
+        }
+        .svc-link:hover { color: #FF4D00; }
+        .svc-link:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; border-radius: 3px; }
+
+        /* ── CTA final ── */
+        .cta-section {
+            background: #ffffff; color: #131313;
+            display: flex; flex-direction: column;
+            align-items: center; text-align: center;
+            padding: 120px 24px 140px;
+        }
+        .cta-title {
+            font-family: 'Inter', sans-serif; font-weight: 500;
+            font-size: clamp(21px, 2.4vw, 30px);
+            line-height: 1.3; letter-spacing: -0.045em;
+            color: rgba(19,19,19,.92); text-wrap: balance;
+        }
+        .cta-sub {
+            margin: 12px auto 0; max-width: 46ch;
+            font-family: 'Inter', sans-serif; font-weight: 400;
+            font-size: clamp(13.5px, 1.05vw, 15px);
+            line-height: 1.7; letter-spacing: -0.02em;
+            color: rgba(19,19,19,.45); text-wrap: balance;
+        }
+        .mini-pill {
+            margin-top: 36px;
+            display: inline-flex; align-items: center; gap: 8px;
+            background: #131313; color: #ffffff;
+            font-family: 'Inter', sans-serif; font-weight: 500; font-size: 14px;
+            letter-spacing: -0.28px;
+            border-radius: 999px; padding: 9px 20px;
+            text-decoration: none;
+            box-shadow: inset 0 4px 4px rgba(255,255,255,.4);
+            transition: transform .2s ease;
+        }
+        .mini-pill:active { transform: scale(.96); }
+        .mini-pill:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+
+        /* ═══ FOOTER MINIMAL — même colonne 520px que la FAQ de l'accueil, tout centré ═══ */
+        .site-footer { background: #ffffff; color: #131313; border-top: 1px solid rgba(19,19,19,.08); padding: 110px 24px 70px; }
+        .footer-inner { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .footer-mark { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 30px; line-height: 1; color: #131313; text-decoration: none; }
+        .footer-mark .star-spin { font-style: normal; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 20px; color: #FF4D00; margin-left: 3px; }
+        .footer-mark:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; border-radius: 4px; }
+        .footer-tagline {
+            margin: 20px auto 0; max-width: 40ch;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: 13.5px; line-height: 1.7; letter-spacing: -0.02em;
+            color: rgba(19,19,19,.45); text-wrap: balance;
+        }
+        .footer-nav { margin-top: 48px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 28px; }
+        .footer-nav a {
+            font-family: 'Inter', sans-serif; font-weight: 400;
+            font-size: 13.5px; letter-spacing: -0.1px;
+            color: rgba(19,19,19,.55); text-decoration: none;
+            transition: color .25s ease;
+        }
+        .footer-nav a:hover { color: #131313; }
+        .footer-nav a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
+        .footer-meta {
+            margin-top: 60px; padding-top: 24px; width: 100%;
+            border-top: 1px solid rgba(19,19,19,.08);
+            display: flex; flex-direction: column; gap: 7px;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: 11.5px; color: rgba(19,19,19,.35);
+        }
+        @media (min-width: 640px) { .footer-meta { flex-direction: row; justify-content: space-between; } }
 
         /* Overlay MENU */
         #menu-overlay {
@@ -185,22 +254,65 @@
         #menu-overlay.open .menu-link:nth-child(4) { transition-delay: .26s; }
         #menu-overlay.open .menu-link:nth-child(5) { transition-delay: .32s; }
 
-        /* Overlay RECHERCHE */
+        /* Overlay RECHERCHE — liste plate, aucune boîte */
         #search-overlay {
             position: fixed; inset: 0; z-index: 90;
-            background: rgba(10,10,11,.94);
-            -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+            background: rgba(12,12,13,.96);
+            -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
             opacity: 0; pointer-events: none; transition: opacity .3s ease;
         }
         #search-overlay.open { opacity: 1; pointer-events: auto; }
         #search-overlay .search-panel { transform: translateY(14px); transition: transform .35s cubic-bezier(.16,1,.3,1); }
         #search-overlay.open .search-panel { transform: none; }
-        .search-result { transition: background .2s ease, border-color .2s ease; }
-        .search-result:hover, .search-result.is-cursor { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.25); }
+        .search-esc {
+            border: 1px solid rgba(255,255,255,.18); border-radius: 999px;
+            background: none; color: rgba(255,255,255,.4);
+            font-family: 'Inter', sans-serif; font-size: 11px; letter-spacing: .04em;
+            padding: 4px 13px; cursor: pointer; flex: none;
+            transition: border-color .25s ease, color .25s ease;
+        }
+        .search-esc:hover { border-color: rgba(255,255,255,.6); color: #fff; }
+        .search-esc:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+        .search-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 16px;
+            padding: 15px 4px;
+            border-bottom: 1px solid rgba(255,255,255,.07);
+            text-decoration: none;
+        }
+        .search-row .sr-t {
+            display: block; font-family: 'Inter', sans-serif; font-weight: 400;
+            font-size: 14.5px; letter-spacing: -0.2px; color: rgba(255,255,255,.82);
+            transition: color .2s ease;
+        }
+        .search-row .sr-d {
+            display: block; margin-top: 3px;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: 12px; letter-spacing: -0.1px; color: rgba(255,255,255,.38);
+        }
+        .search-row .arr { color: rgba(255,255,255,.3); flex: none; transition: transform .3s ease, color .2s ease; }
+        .search-row:hover .sr-t, .search-row.is-cursor .sr-t { color: #FFFFFF; }
+        .search-row:hover .arr, .search-row.is-cursor .arr { color: #FF4D00; transform: translate(3px, -3px); }
+        .search-row:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; }
+        .search-empty {
+            padding: 26px 4px 6px;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: 13px; color: rgba(255,255,255,.38);
+        }
+        .search-hint {
+            margin-top: 26px; text-align: center;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: 11px; letter-spacing: .06em; color: rgba(255,255,255,.28);
+        }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #f5f5f7; }
-        ::-webkit-scrollbar-thumb { background: rgba(0,0,0,.22); }
+        ::-webkit-scrollbar-track { background: #ffffff; }
+        ::-webkit-scrollbar-thumb { background: rgba(0,0,0,.18); }
+
+        @media (max-width: 639px) {
+            .page-head { padding-top: 56px; }
+            .svc-section { padding: 90px 20px; }
+            .svc-foot { flex-direction: column; align-items: center; gap: 10px; }
+        }
 
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
@@ -209,7 +321,7 @@
         }
     </style>
 </head>
-<body class="antialiased min-h-screen flex flex-col">
+<body class="antialiased min-h-screen flex flex-col bg-white">
 
     <a href="#main" class="skip">Aller au contenu principal</a>
 
@@ -230,12 +342,12 @@
             </a>
 
             <div class="header-actions flex items-center gap-3 justify-self-end col-start-3">
-                <button onclick="toggleSearch()" aria-label="Rechercher sur le site" class="header-search-btn w-10 h-10 rounded-full border transition-colors grid place-items-center">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <button onclick="toggleSearch()" aria-label="Rechercher sur le site" class="header-search-btn w-10 h-10 rounded-full transition-colors grid place-items-center">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                         <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line>
                     </svg>
                 </button>
-                <button onclick="toggleMenu()" class="header-menu-btn font-mono text-[11px] uppercase tracking-[0.25em] transition-colors rounded-full px-5 py-2.5">
+                <button onclick="toggleMenu()" class="header-menu-btn rounded-full px-5 py-2.5 transition-colors">
                     Menu
                 </button>
             </div>
@@ -244,248 +356,109 @@
 
     <main id="main" class="flex-grow">
 
-        <!-- ═══════════════ EN-TÊTE DE PAGE — grille bento ═══════════════ -->
-        <section class="bento-section" style="padding-top:64px">
-            <div class="bento-outer" style="padding-top:28px">
-                <div class="bento">
-
-                    <!-- HERO 3 col -->
-                    <div class="card b-hero c3 reveal">
-                        <div class="b-eyebrow">Services</div>
-                        <div class="b-tagline">Des contenus qui donnent vie</div>
-                        <div class="b-subtag">à vos idées.</div>
-                        <div class="b-anchors">
-                            <a href="#creation-contenu" class="b-anchor">01 — Création de Contenu</a>
-                            <a href="#reseaux-sociaux" class="b-anchor">02 — Réseaux Sociaux</a>
-                            <a href="#evenementiel" class="b-anchor">03 — Contenu Événementiel</a>
-                            <a href="#photoshoots" class="b-anchor">04 — Photoshoots</a>
-                        </div>
-                    </div>
-
-                    <!-- STAT -->
-                    <div class="card reveal" style="transition-delay:.08s">
-                        <div class="num" style="font-size:44px;color:#FF4D00;margin-bottom:4px">4</div>
-                        <div class="label" style="font-size:13px">expertises <strong>complémentaires</strong>, une même exigence</div>
-                    </div>
-
-                    <!-- QUOTE -->
-                    <div class="card b-quote c3 reveal" style="transition-delay:.16s">
-                        <p class="quote-text">Chaque marque a une histoire — <em>nous la mettons en images.</em></p>
-                    </div>
-
-                    <!-- BADGE -->
-                    <div class="card reveal" style="transition-delay:.24s">
-                        <div class="badge-pill"><span>Réponse</span></div>
-                        <div class="badge-num" style="color:#00b4d8">24h</div>
-                        <div class="badge-lbl">délai de brief garanti</div>
-                    </div>
-
-                </div>
-            </div>
+        <!-- ═══════════════ EN-TÊTE DE PAGE — une idée par écran ═══════════════ -->
+        <section class="page-head">
+            <p class="page-eyebrow reveal">Services</p>
+            <h1 class="page-title reveal" style="transition-delay:.06s">Des contenus qui donnent vie<br>à vos idées.</h1>
+            <p class="page-sub reveal" style="transition-delay:.12s">Quatre expertises complémentaires, une même exigence — de la direction artistique à la diffusion.</p>
+            <nav class="page-anchors reveal" style="transition-delay:.18s" aria-label="Sommaire des services">
+                <a href="#creation-contenu">01 — Création de contenu</a>
+                <a href="#reseaux-sociaux">02 — Réseaux sociaux</a>
+                <a href="#evenementiel">03 — Événementiel</a>
+                <a href="#photoshoots">04 — Photoshoots</a>
+            </nav>
         </section>
 
         <!-- ═══════════════ 01 — CRÉATION DE CONTENU ═══════════════ -->
-        <section id="creation-contenu" class="bento-section scroll-mt-24">
-            <div class="bento-outer" style="padding-top:0">
-                <div class="bento">
-
-                    <div class="card b-img c2 r2 reveal">
-                        <img class="b-img-fill" src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80" alt="Tournage d'un format court en studio" loading="lazy">
-                        <div class="b-img-cap">
-                            <span class="b-cap-title">/ 01 — Création de contenu</span>
-                            <span class="b-cap-link">Formats courts &amp; contenus de marque</span>
-                        </div>
-                    </div>
-
-                    <div class="card c2 reveal" style="transition-delay:.08s">
-                        <div class="category-name" style="color:#FF4D00;font-size:20px">Création de contenu</div>
-                        <p class="b-desc" style="margin-top:8px">De la plateforme Instagram au site web, nous produisons des contenus qui marquent :
-                        Reels immersifs, photographies de marque, snacks content haute fréquence et brand assets
-                        prêts à diffuser. Chaque format est pensé pour votre audience et votre identité.</p>
-                        <div class="pills-wrap" style="margin-top:12px">
-                            <span class="pill">Reels / TikTok shorts</span><span class="pill">Photographie de marque</span><span class="pill">Brand assets &amp; motion</span><span class="pill">Multi-formats</span>
-                        </div>
-                    </div>
-
-                    <div class="card reveal" style="transition-delay:.16s">
-                        <div class="badge-pill"><span>Pack Reels / vidéos</span></div>
-                        <div class="badge-num">1&#8239;800</div>
-                        <div class="badge-lbl">CHF — dès</div>
-                    </div>
-
-                    <div class="card b-quote reveal" style="transition-delay:.24s">
-                        <p class="quote-text" style="font-size:16px">Des formats pensés <em>pour votre audience.</em></p>
-                        <a href="index.html?service=creation" class="b-cta">Demander un devis <span class="arr">↗</span></a>
-                    </div>
-
-                </div>
+        <section id="creation-contenu" class="svc-section scroll-mt-24">
+            <p class="svc-num reveal">01.</p>
+            <h2 class="svc-title reveal" style="transition-delay:.06s">Création de contenu</h2>
+            <p class="svc-desc reveal" style="transition-delay:.12s">De la plateforme Instagram au site web, nous produisons des contenus qui marquent :
+            Reels immersifs, photographies de marque, snacks content haute fréquence et brand assets prêts à diffuser.
+            Chaque format est pensé pour votre audience et votre identité.</p>
+            <p class="svc-tags reveal" style="transition-delay:.18s">Reels / TikTok shorts<i>·</i>Photographie de marque<i>·</i>Brand assets &amp; motion<i>·</i>Multi-formats</p>
+            <figure class="svc-visual reveal" style="transition-delay:.24s">
+                <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=880&h=620&q=80" alt="Tournage d'un format court en studio" loading="lazy" draggable="false">
+            </figure>
+            <div class="svc-foot reveal" style="transition-delay:.3s">
+                <span class="svc-price">dès 1&#8239;800 CHF</span>
+                <a class="svc-link" href="index.html?service=creation">Demander un devis <span class="arr">↗</span></a>
             </div>
         </section>
 
         <!-- ═══════════════ 02 — RÉSEAUX SOCIAUX ═══════════════ -->
-        <section id="reseaux-sociaux" class="bento-section scroll-mt-24">
-            <div class="bento-outer" style="padding-top:0">
-                <div class="bento">
-
-                    <div class="card b-img c2 r2 reveal">
-                        <img class="b-img-fill" src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80" alt="Direction artistique d'un feed Instagram" loading="lazy">
-                        <div class="b-img-cap">
-                            <span class="b-cap-title">/ 02 — Réseaux sociaux</span>
-                            <span class="b-cap-link">Présence digitale pilotée de A à Z</span>
-                        </div>
-                    </div>
-
-                    <div class="card c2 reveal" style="transition-delay:.08s">
-                        <div class="category-name" style="color:#00b4d8;font-size:20px">Gestion des réseaux sociaux</div>
-                        <p class="b-desc" style="margin-top:8px">Nous pilotons votre présence Instagram &amp; TikTok de A à Z : audit, ligne éditoriale,
-                        curation de feed, copywriting ciblé, planification et analyse de performance.
-                        Vous vous concentrez sur votre métier — votre communauté grandit.</p>
-                        <div class="pills-wrap" style="margin-top:12px">
-                            <span class="pill">Stratégie de contenu</span><span class="pill">Copywriting &amp; hashtags</span><span class="pill">Community management</span><span class="pill">Reporting mensuel</span>
-                        </div>
-                    </div>
-
-                    <div class="card reveal" style="transition-delay:.16s">
-                        <div class="badge-pill"><span>Accompagnement mensuel</span></div>
-                        <div class="badge-num" style="color:#00b4d8">2&#8239;200</div>
-                        <div class="badge-lbl">CHF / mois — dès</div>
-                    </div>
-
-                    <div class="card b-quote reveal" style="transition-delay:.24s">
-                        <p class="quote-text" style="font-size:16px">Votre communauté <em>grandit,</em> votre métier reste le vôtre.</p>
-                        <a href="index.html?service=reseaux" class="b-cta">Demander un devis <span class="arr">↗</span></a>
-                    </div>
-
-                </div>
+        <section id="reseaux-sociaux" class="svc-section scroll-mt-24">
+            <p class="svc-num reveal">02.</p>
+            <h2 class="svc-title reveal" style="transition-delay:.06s">Gestion des réseaux sociaux</h2>
+            <p class="svc-desc reveal" style="transition-delay:.12s">Nous pilotons votre présence Instagram &amp; TikTok de A à Z : audit, ligne éditoriale,
+            curation de feed, copywriting ciblé, planification et analyse de performance.
+            Vous vous concentrez sur votre métier — votre communauté grandit.</p>
+            <p class="svc-tags reveal" style="transition-delay:.18s">Stratégie de contenu<i>·</i>Copywriting &amp; hashtags<i>·</i>Community management<i>·</i>Reporting mensuel</p>
+            <figure class="svc-visual reveal" style="transition-delay:.24s">
+                <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=880&h=620&q=80" alt="Direction artistique d'un feed Instagram" loading="lazy" draggable="false">
+            </figure>
+            <div class="svc-foot reveal" style="transition-delay:.3s">
+                <span class="svc-price">dès 2&#8239;200 CHF / mois</span>
+                <a class="svc-link" href="index.html?service=reseaux">Demander un devis <span class="arr">↗</span></a>
             </div>
         </section>
 
         <!-- ═══════════════ 03 — CONTENU ÉVÉNEMENTIEL ═══════════════ -->
-        <section id="evenementiel" class="bento-section scroll-mt-24">
-            <div class="bento-outer" style="padding-top:0">
-                <div class="bento">
-
-                    <div class="card b-img c2 r2 reveal">
-                        <img class="b-img-fill" src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80" alt="Couverture d'un gala privé" loading="lazy">
-                        <div class="b-img-cap">
-                            <span class="b-cap-title">/ 03 — Contenu événementiel</span>
-                            <span class="b-cap-link">Capturez l'essence de vos événements</span>
-                        </div>
-                    </div>
-
-                    <div class="card c2 reveal" style="transition-delay:.08s">
-                        <div class="category-name" style="color:#34d399;font-size:20px">Contenu événementiel</div>
-                        <p class="b-desc" style="margin-top:8px">Galas, lancements, soirées privées ou festivals : nous couvrons vos événements en
-                        temps réel avec une équipe discrète et un œil éditorial. Photos, Reels « dans le moment »
-                        et aftermovie soigné pour prolonger l'expérience bien après la dernière lumière.</p>
-                        <div class="pills-wrap" style="margin-top:12px">
-                            <span class="pill">Couverture photo &amp; vidéo</span><span class="pill">Reels « live »</span><span class="pill">Aftermovie &amp; film</span><span class="pill">Portraits d'invités</span>
-                        </div>
-                    </div>
-
-                    <div class="card reveal" style="transition-delay:.16s">
-                        <div class="badge-pill"><span>Couverture</span></div>
-                        <div class="badge-num" style="color:#34d399">1&#8239;500</div>
-                        <div class="badge-lbl">CHF — sur devis, dès</div>
-                    </div>
-
-                    <div class="card b-quote reveal" style="transition-delay:.24s">
-                        <p class="quote-text" style="font-size:16px">L'expérience se prolonge <em>bien après la dernière lumière.</em></p>
-                        <a href="index.html?service=evenementiel" class="b-cta">Demander un devis <span class="arr">↗</span></a>
-                    </div>
-
-                </div>
+        <section id="evenementiel" class="svc-section scroll-mt-24">
+            <p class="svc-num reveal">03.</p>
+            <h2 class="svc-title reveal" style="transition-delay:.06s">Contenu événementiel</h2>
+            <p class="svc-desc reveal" style="transition-delay:.12s">Galas, lancements, soirées privées ou festivals : nous couvrons vos événements en
+            temps réel avec une équipe discrète et un œil éditorial. Photos, Reels « dans le moment »
+            et aftermovie soigné pour prolonger l'expérience bien après la dernière lumière.</p>
+            <p class="svc-tags reveal" style="transition-delay:.18s">Couverture photo &amp; vidéo<i>·</i>Reels « live »<i>·</i>Aftermovie &amp; film<i>·</i>Portraits d'invités</p>
+            <figure class="svc-visual reveal" style="transition-delay:.24s">
+                <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=880&h=620&q=80" alt="Couverture d'un gala privé" loading="lazy" draggable="false">
+            </figure>
+            <div class="svc-foot reveal" style="transition-delay:.3s">
+                <span class="svc-price">dès 1&#8239;500 CHF — sur devis</span>
+                <a class="svc-link" href="index.html?service=evenementiel">Demander un devis <span class="arr">↗</span></a>
             </div>
         </section>
 
         <!-- ═══════════════ 04 — PHOTOSHOOTS ═══════════════ -->
-        <section id="photoshoots" class="bento-section scroll-mt-24">
-            <div class="bento-outer" style="padding-top:0">
-                <div class="bento">
-
-                    <div class="card b-img c2 r2 reveal">
-                        <img class="b-img-fill" src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=80" alt="Photoshoot éditorial mode" loading="lazy">
-                        <div class="b-img-cap">
-                            <span class="b-cap-title">/ 04 — Photoshoots</span>
-                            <span class="b-cap-link">Des images qui révèlent votre identité</span>
-                        </div>
-                    </div>
-
-                    <div class="card c2 reveal" style="transition-delay:.08s">
-                        <div class="category-name" style="color:#FF4D00;font-size:20px">Photoshoots &amp; direction artistique</div>
-                        <p class="b-desc" style="margin-top:8px">Lookbooks, portraits, produits, lieux &amp; architecture : chaque shooting est une pièce
-                        de direction artistique. Moodboard, casting, lumière, retouche et color grading —
-                        nous livrons des images qui durent.</p>
-                        <div class="pills-wrap" style="margin-top:12px">
-                            <span class="pill">Lookbook &amp; mode</span><span class="pill">Portraits de marque</span><span class="pill">Lieux &amp; architecture</span><span class="pill">Color grading</span>
-                        </div>
-                    </div>
-
-                    <div class="card reveal" style="transition-delay:.16s">
-                        <div class="badge-pill"><span>Shoot éditorial</span></div>
-                        <div class="badge-num">1&#8239;500</div>
-                        <div class="badge-lbl">CHF — dès</div>
-                    </div>
-
-                    <div class="card b-quote reveal" style="transition-delay:.24s">
-                        <p class="quote-text" style="font-size:16px">Chaque shooting est <em>une pièce de direction artistique.</em></p>
-                        <a href="index.html?service=photoshoots" class="b-cta">Réserver un shoot <span class="arr">↗</span></a>
-                    </div>
-
-                </div>
+        <section id="photoshoots" class="svc-section scroll-mt-24">
+            <p class="svc-num reveal">04.</p>
+            <h2 class="svc-title reveal" style="transition-delay:.06s">Photoshoots &amp; direction artistique</h2>
+            <p class="svc-desc reveal" style="transition-delay:.12s">Lookbooks, portraits, produits, lieux &amp; architecture : chaque shooting est une pièce
+            de direction artistique. Moodboard, casting, lumière, retouche et color grading —
+            nous livrons des images qui durent.</p>
+            <p class="svc-tags reveal" style="transition-delay:.18s">Lookbook &amp; mode<i>·</i>Portraits de marque<i>·</i>Lieux &amp; architecture<i>·</i>Color grading</p>
+            <figure class="svc-visual reveal" style="transition-delay:.24s">
+                <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=880&h=620&q=80" alt="Photoshoot éditorial mode" loading="lazy" draggable="false">
+            </figure>
+            <div class="svc-foot reveal" style="transition-delay:.3s">
+                <span class="svc-price">dès 1&#8239;500 CHF</span>
+                <a class="svc-link" href="index.html?service=photoshoots">Réserver un shoot <span class="arr">↗</span></a>
             </div>
         </section>
 
-        <!-- ═══════════════ RENVOI DEVIS ═══════════════ -->
-        <section class="bento-section" style="padding-bottom:24px">
-            <div class="bento-outer" style="padding-top:0">
-                <div class="bento">
-
-                    <div class="card b-hero c2 reveal">
-                        <div class="b-eyebrow">Devis</div>
-                        <div class="b-tagline">Un devis ferme</div>
-                        <div class="b-subtag">après un brief détaillé.</div>
-                        <a href="index.html?service=global" class="b-btn">Demander un devis <span class="arr">↗</span></a>
-                    </div>
-
-                    <div class="card b-quote c2 reveal" style="transition-delay:.08s">
-                        <p class="quote-text">Un brief détaillé sous <em>24h,</em> une proposition sous 48h.</p>
-                    </div>
-
-                </div>
-            </div>
+        <!-- ═══════════════ CTA FINAL ═══════════════ -->
+        <section class="cta-section">
+            <h2 class="cta-title reveal">Un devis ferme après un brief détaillé.</h2>
+            <p class="cta-sub reveal" style="transition-delay:.08s">Un premier échange, un brief sous 24h, une proposition sous 48h. Sans engagement, sans surprise.</p>
+            <a class="mini-pill reveal" style="transition-delay:.16s" href="index.html?service=global">Demander un devis</a>
         </section>
 
     </main>
 
-    <!-- ═══════════════ FOOTER ═══════════════ -->
-    <footer class="border-t" style="background:#ffffff;border-color:rgba(19,19,19,.08)">
-        <div class="max-w-[1400px] mx-auto px-4 sm:px-8 py-14">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b" style="border-color:rgba(19,19,19,.1)">
-                <div class="md:col-span-6">
-                    <a href="index.html" class="font-serif italic text-4xl inline-block" style="color:#131313">Anima<span class="star-spin not-italic font-sans font-light text-star text-2xl ml-1">✦</span></a>
-                    <p class="mt-5 text-sm font-light leading-relaxed max-w-sm" style="color:rgba(19,19,19,.7)">
-                        Studio de création digitale — pour les marques, les lieux et les événements,
-                        en Suisse et à l'international.
-                    </p>
-                </div>
-                <div class="md:col-span-3">
-                    <p class="font-mono text-[10px] uppercase tracking-[0.2em] mb-5" style="color:#697485">Menu</p>
-                    <div class="flex flex-col gap-3 font-mono text-xs" style="color:rgba(19,19,19,.8)">
-                        <a href="index.html" class="hover:text-star transition-colors w-fit">Accueil</a>
-                        <a href="services.html" class="hover:text-star transition-colors w-fit">Services</a>
-                        <a href="portfolio.html" class="hover:text-star transition-colors w-fit">Portfolio</a>
-                    </div>
-                </div>
-                <div class="md:col-span-3">
-                    <p class="font-mono text-[10px] uppercase tracking-[0.2em] mb-5" style="color:#697485">Suivre</p>
-                    <div class="flex flex-col gap-3 font-mono text-xs" style="color:rgba(19,19,19,.8)">
-                        <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="hover:text-star transition-colors w-fit">Instagram <span class="arr">↗</span> @anima.studio.ch</a>
-                        <a href="mailto:contact@anima.studio.ch" class="hover:text-star transition-colors w-fit">contact@anima.studio.ch</a>
-                    </div>
-                </div>
-            </div>
-            <div class="pt-8 flex flex-col sm:flex-row justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.2em]" style="color:#697485">
+    <!-- ═══════════════ FOOTER MINIMAL ═══════════════ -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <a href="index.html" class="footer-mark" aria-label="ANIMA Studio — Accueil">Anima<span class="star-spin" aria-hidden="true">✦</span></a>
+            <p class="footer-tagline">Création de contenu &amp; communication digitale pour les marques, les lieux et les événements, en Suisse et à l'international.</p>
+            <nav class="footer-nav" aria-label="Pied de page">
+                <a href="index.html">Accueil</a>
+                <a href="services.html">Services</a>
+                <a href="portfolio.html">Portfolio</a>
+                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+                <a href="mailto:contact@anima.studio.ch">contact@anima.studio.ch</a>
+            </nav>
+            <div class="footer-meta">
                 <span>© 2026 Anima Studio CH — Tous droits réservés</span>
                 <span>Lausanne — Genève — Suisse</span>
             </div>
@@ -526,20 +499,20 @@
         </div>
     </div>
 
-    <!-- ═══════════════ OVERLAY RECHERCHE ═══════════════ -->
+    <!-- ═══════════════ OVERLAY RECHERCHE — liste plate, sans boîte ═══════════════ -->
     <div id="search-overlay" role="dialog" aria-modal="true" aria-label="Recherche sur le site" aria-hidden="true">
         <button onclick="toggleSearch()" class="absolute inset-0 cursor-default" aria-label="Fermer la recherche" tabindex="-1"></button>
-        <div class="search-panel relative max-w-2xl mx-auto px-4 sm:px-8 pt-[16vh]">
-            <div class="flex items-center gap-4 border-b border-white/25 pb-4">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="text-white/50 flex-none" aria-hidden="true">
+        <div class="search-panel relative max-w-xl mx-auto px-6 sm:px-8 pt-[18vh]">
+            <div class="flex items-center gap-4 border-b border-white/20 pb-5">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="text-white/40 flex-none" aria-hidden="true">
                     <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line>
                 </svg>
-                <input id="search-input" type="text" placeholder="Rechercher un service, une page, une info…" autocomplete="off"
-                       class="w-full bg-transparent outline-none text-xl sm:text-2xl font-light placeholder:text-white/35 text-white" aria-label="Champ de recherche">
-                <button onclick="toggleSearch()" aria-label="Fermer" class="font-mono text-[10px] uppercase tracking-[0.2em] border border-white/25 rounded-full px-3 py-1.5 hover:bg-white hover:text-ink transition-colors flex-none text-white">Esc</button>
+                <input id="search-input" type="text" placeholder="Rechercher un service, une page…" autocomplete="off"
+                       class="w-full bg-transparent outline-none text-xl sm:text-[22px] font-light tracking-[-0.02em] placeholder:text-white/30 text-white" aria-label="Champ de recherche">
+                <button onclick="toggleSearch()" aria-label="Fermer" class="search-esc">Esc</button>
             </div>
-            <div id="search-results" class="mt-4 divide-y divide-white/8 border border-white/10 bg-[#161619]/90 backdrop-blur-xl rounded-2xl overflow-hidden max-h-[46vh] overflow-y-auto" role="listbox" aria-label="Résultats de recherche"></div>
-            <p class="mt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-tint">↑↓ naviguer · ↵ ouvrir · / rechercher depuis n'importe quelle page</p>
+            <div id="search-results" class="mt-2 max-h-[46vh] overflow-y-auto" role="listbox" aria-label="Résultats de recherche"></div>
+            <p class="search-hint">↑↓ naviguer · ↵ ouvrir · / rechercher depuis n'importe quelle page</p>
         </div>
     </div>
 
@@ -609,15 +582,16 @@
                 : SEARCH_INDEX;
             searchCursor = 0;
             if (!hits.length) {
-                searchResults.innerHTML = '<p class="px-5 py-6 font-mono text-xs text-tint">Aucun résultat — essayez « shoot », « reels », « devis »…</p>';
+                searchResults.innerHTML = '<p class="search-empty">Aucun résultat — essayez « shoot », « reels », « devis »…</p>';
                 return;
             }
             searchResults.innerHTML = hits.slice(0, 8).map((h, i) => {
-                const title = h.t.replace(/[<>&]/g, '');
-                return '<a href="' + h.u + '" class="search-result' + (i === 0 ? ' is-cursor' : '') + ' flex items-center justify-between gap-4 px-5 py-4 border-l-2 border-transparent">' +
-                    '<span class="min-w-0"><span class="block text-sm text-white">' + title + '</span>' +
-                    '<span class="block font-mono text-[10.5px] uppercase tracking-[0.12em] text-tint mt-0.5">' + h.d.replace(/[<>&]/g, '') + '</span></span>' +
-                    '<span class="arr text-tint flex-none">→</span></a>';
+                const t = h.t.replace(/[<>&]/g, '');
+                const d = h.d.replace(/[<>&]/g, '');
+                return '<a href="' + h.u + '" class="search-row' + (i === 0 ? ' is-cursor' : '') + '">' +
+                    '<span class="min-w-0"><span class="sr-t">' + t + '</span>' +
+                    '<span class="sr-d">' + d + '</span></span>' +
+                    '<span class="arr">→</span></a>';
             }).join('');
         }
 
@@ -632,7 +606,7 @@
         searchInput.addEventListener('input', () => renderResults(searchInput.value));
 
         searchInput.addEventListener('keydown', (e) => {
-            const items = [...searchResults.querySelectorAll('.search-result')];
+            const items = [...searchResults.querySelectorAll('.search-row')];
             if (!items.length) return;
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
                 e.preventDefault();

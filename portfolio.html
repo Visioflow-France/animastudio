@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portfolio — ANIMA Studio | Réalisations sélectionnées</title>
     <meta name="description" content="Le portfolio ANIMA Studio : lookbooks éditoriaux, couvertures d'événements, curation Instagram et shootings — Lausanne, Genève, Zurich.">
-    <meta name="theme-color" content="#f5f5f7">
+    <meta name="theme-color" content="#ffffff">
     <meta property="og:title" content="Portfolio — ANIMA Studio">
     <meta property="og:description" content="Réalisations sélectionnées — mode, événementiel, gastronomie, digital.">
     <meta property="og:type" content="website">
@@ -13,10 +13,10 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Google Fonts : Instrument Serif (wordmark), Inter (base), IBM Plex Mono (labels overlays), Sora + DM Sans (cartes bento) -->
+    <!-- Google Fonts : Inter (base), Instrument Serif (wordmark), IBM Plex Mono (labels overlays) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@300;400;500&family=Sora:wght@400;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@200;300;400;500;600&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
@@ -35,26 +35,35 @@
 
     <style>
         html { scroll-behavior: smooth; }
-        /* Page entière en zone claire bento : fond blanc, encre sombre */
+        /* Page entière en zone claire, même grammaire que l'accueil après « Soyons honnêtes, » */
         body { background-color: #ffffff; color: #131313; font-family: 'Inter', sans-serif; font-weight: 300; }
         ::selection { background: #FF4D00; color: #131313; }
 
         .skip { position: absolute; left: -9999px; top: 0; z-index: 100; }
         .skip:focus { left: 16px; top: 16px; padding: 8px 16px; background: #131313; color: #fff; font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .15em; }
 
-        /* Nav du header — posée sur fond clair : liens et séparateurs sombres */
+        /* ── Header — même grammaire que la nav du hero de l'accueil : liens pilules, bulles fines ── */
         .pill-nav a {
-            position: relative; padding: .45rem .85rem;
-            font-size: 12.5px; letter-spacing: .08em; color: rgba(19,19,19,.62);
-            transition: color .25s ease; white-space: nowrap;
+            position: relative; padding: 8px 14px; border-radius: 999px;
+            font-family: 'Inter', sans-serif; font-weight: 500; font-size: 14px;
+            letter-spacing: -0.1px; color: rgba(19,19,19,.6);
+            text-decoration: none; white-space: nowrap;
+            transition: color .25s ease, background-color .25s ease;
         }
-        .pill-nav a:hover { color: #131313; }
+        .pill-nav a:hover { color: #131313; background: rgba(19,19,19,.05); }
         .pill-nav a[aria-current="page"] { color: #131313; }
-        .pill-nav .sep { width: 1px; height: 12px; background: rgba(19,19,19,.16); flex: none; }
-        .header-search-btn { color: #131313; border-color: rgba(19,19,19,.28); }
-        .header-search-btn:hover { border-color: #131313; background: rgba(19,19,19,.08); }
-        .header-menu-btn { color: #131313; border-color: rgba(19,19,19,.32); }
-        .header-menu-btn:hover { background: #131313; color: #ffffff; }
+        .pill-nav .sep { width: 1px; height: 14px; background: rgba(19,19,19,.14); flex: none; }
+        .header-search-btn { color: #131313; border: 1.5px solid rgba(19,19,19,.25); }
+        .header-search-btn:hover { border-color: #131313; background: rgba(19,19,19,.05); }
+        .header-menu-btn {
+            font-family: 'Inter', sans-serif; font-weight: 500; font-size: 12px;
+            letter-spacing: .22em; text-indent: .22em; text-transform: uppercase;
+            color: #131313; border: 1.5px solid rgba(19,19,19,.35);
+        }
+        .header-menu-btn:hover { background: #131313; color: #ffffff; border-color: #131313; }
+        .pill-nav a:focus-visible, .header-search-btn:focus-visible, .header-menu-btn:focus-visible {
+            outline: 2px solid #FF4D00; outline-offset: 3px;
+        }
 
         #site-header { animation: headerIn .8s cubic-bezier(.16,1,.3,1) both; background: transparent; }
         @keyframes headerIn { from { transform: translateY(-100%); } }
@@ -80,85 +89,151 @@
         .star-spin { display: inline-block; transform-origin: 50% 54%; animation: spin 18s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* ═══ BENTO GRID — design system « apple-bento-grid » (thème clair, adapté web) ═══
-           Règles zero-gap du skill : gap de 6px exactement, jamais align-items:start (les cartes
-           remplissent leur cellule), aucune cellule vide. Tokens : fond #f5f5f7, cartes #ffffff,
-           texte #1d1d1f/#86868b/#aeaeb2, pills #f0f0f2. Accents (3 max) : #FF4D00 (marque),
-           #00b4d8, #34d399. Typo cartes : Sora (titres, nombres) · DM Sans (corps). */
-        .bento-section { background: #f5f5f7; }
-        .bento-outer { max-width: 1280px; margin: 0 auto; padding: 76px 24px; }
-        .bento {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            grid-auto-rows: minmax(190px, auto);
-            gap: 6px;                                  /* 6px — jamais 8px */
+        /* ═══ PAGE — une idée par écran (calqué sur les mini-sections de l'accueil) ═══ */
+        .page-head {
+            background: #ffffff; color: #131313;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            text-align: center; padding: 74px 24px 26px;
         }
-        .bento .card {
-            background: #ffffff; border-radius: 18px;
-            box-shadow: 0 1px 8px rgba(0,0,0,.05);
-            padding: 20px 22px;
-            display: flex; flex-direction: column; justify-content: center;
-            position: relative; overflow: hidden; min-width: 0; text-align: left;
+        .page-eyebrow { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 12px; color: rgba(0,0,0,.30); }
+        .page-title {
+            margin: 16px 0 0;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: clamp(30px, 4.6vw, 54px);
+            line-height: 1.18; letter-spacing: -0.03em;
+            color: #131313; text-wrap: balance;
         }
-        a.card { color: inherit; text-decoration: none; }
-        a.card:hover { box-shadow: 0 8px 24px rgba(0,0,0,.09); }
-        .bento .c2 { grid-column: span 2; }
-        .bento .c3 { grid-column: span 3; }
-        .bento .c4 { grid-column: 1 / -1; }
-        .bento .r2 { grid-row: span 2; }
-        .bento .num   { font-family:'Sora',sans-serif; font-weight:800; letter-spacing:-.03em; line-height:1; }
-        .bento .label { font-family:'DM Sans',sans-serif; font-weight:500; color:#86868b; line-height:1.3; }
-        .bento .label strong { color:#1d1d1f; font-weight:600; }
-        /* HERO */
-        .bento .b-hero { padding: 26px; }
-        .b-hero::before {
-            content:''; position:absolute; top:0; left:0; right:0; height:4px;
-            background: linear-gradient(90deg, #FF4D00, #ff9a6b, #FF4D00);
-            border-radius: 18px 18px 0 0;
+        .page-sub {
+            margin: 20px auto 0; max-width: 52ch;
+            font-family: 'Inter', sans-serif; font-weight: 400;
+            font-size: clamp(13.5px, 1.05vw, 15px);
+            line-height: 1.7; letter-spacing: -0.02em;
+            color: rgba(19,19,19,.45); text-wrap: balance;
         }
-        .b-eyebrow { font-family:'DM Sans',sans-serif; font-size:12px; font-weight:600; color:#FF4D00; text-transform:uppercase; letter-spacing:.09em; margin-bottom:12px; }
-        .b-tagline, .b-subtag { font-family:'Sora',sans-serif; font-weight:700; letter-spacing:-.03em; line-height:1.14; font-size:clamp(23px,2.3vw,33px); color:#1d1d1f; }
-        .b-subtag { color:#86868b; }
-        .b-desc { font-family:'DM Sans',sans-serif; font-size:14px; color:#86868b; line-height:1.55; margin-top:12px; max-width:48ch; }
-        .b-date { font-family:'DM Sans',sans-serif; font-size:12px; font-weight:500; color:#aeaeb2; margin-top:14px; }
-        .b-date .arr { color:#FF4D00; }
-        /* QUOTE */
-        .bento .b-quote { background:#1d1d1f; padding:24px 28px; }
-        .quote-text { font-family:'Sora',sans-serif; font-size:clamp(16px,1.6vw,21px); font-weight:600; color:#fff; letter-spacing:-.01em; line-height:1.4; }
-        .quote-text em { color:#00b4d8; font-style:normal; }
-        /* IMAGE */
-        .bento .b-img { padding:0; }
-        .b-img-fill { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .6s cubic-bezier(.16,1,.3,1); }
-        .b-img::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg,rgba(8,8,10,0) 46%,rgba(8,8,10,.74) 100%); }
-        .b-img-cap { position:absolute; z-index:2; left:20px; right:20px; bottom:16px; display:flex; flex-direction:column; gap:3px; }
-        .b-cap-title { font-family:'Sora',sans-serif; font-size:15px; font-weight:600; color:#fff; letter-spacing:-.01em; }
-        .b-cap-cat { font-family:'DM Sans',sans-serif; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:rgba(255,255,255,.75); }
-        .b-cap-link { font-family:'DM Sans',sans-serif; font-size:12px; font-weight:600; color:rgba(255,255,255,.85); }
-        .b-cap-link .arr { color:#FF4D00; }
-        a.b-img:hover .b-img-fill { transform:scale(1.045); }
-        /* Tuiles projets : rangées plus basses */
-        .bento-projects { grid-auto-rows:226px; }
-        /* Filtres pilule */
-        .filter-btn { font-family:'DM Sans',sans-serif; font-size:12px; font-weight:600; color:#6e6e73; background:#ffffff; border:1px solid #e3e3e8; border-radius:100px; padding:9px 18px; cursor:pointer; transition:background .25s ease, color .25s ease, border-color .25s ease; }
-        .filter-btn:hover { border-color:#1d1d1f; color:#1d1d1f; }
-        .filter-btn.is-active { background:#1d1d1f; color:#ffffff; border-color:#1d1d1f; }
-        /* Cartes projet : apparition / disparition au filtrage */
-        .project { transition: opacity .45s ease, transform .45s cubic-bezier(.16,1,.3,1); }
-        .project.is-hidden { opacity: 0; transform: scale(.96); pointer-events: none; position: absolute; visibility: hidden; }
-        /* Boutons pilule */
-        .b-btn { display:inline-flex; justify-content:center; align-items:center; gap:8px; background:#1d1d1f; color:#fff; border:0; border-radius:100px; padding:12px 22px; cursor:pointer; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:700; text-decoration:none; margin-top:16px; width:fit-content; transition:transform .2s ease, box-shadow .2s ease; }
-        .b-btn:hover { transform:translateY(-1px); box-shadow:0 8px 20px rgba(0,0,0,.18); }
-        @media (max-width:1023px) {
-            .bento { grid-template-columns:repeat(2, minmax(0,1fr)); }
-            .bento .c3, .bento .c4 { grid-column:span 2; }
-            .bento-outer { padding:60px 20px; }
+        .page-ig {
+            margin-top: 14px;
+            font-family: 'Inter', sans-serif; font-weight: 400; font-size: 12.5px;
+            color: rgba(19,19,19,.4); text-decoration: none;
+            transition: color .25s ease;
         }
-        @media (max-width:639px) {
-            .bento { grid-auto-rows:minmax(168px,auto); }
-            .bento .c2 { grid-column:span 2; }
-            .bento-outer { padding:52px 14px; }
-            .bento-projects { grid-auto-rows:180px; }
+        .page-ig:hover { color: #131313; }
+        .page-ig:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
+        .page-ig .arr { color: #FF4D00; }
+
+        /* ── Filtres — liens texte, actif souligné d'un filet encre ── */
+        .filter-row { margin-top: 44px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 28px; }
+        .filter-btn {
+            background: none; border: 0; padding: 6px 1px; cursor: pointer;
+            font-family: 'Inter', sans-serif; font-weight: 400; font-size: 13px;
+            letter-spacing: -0.1px; color: rgba(19,19,19,.42);
+            border-bottom: 1px solid transparent;
+            transition: color .25s ease, border-color .25s ease;
         }
+        .filter-btn:hover { color: #131313; }
+        .filter-btn.is-active { color: #131313; font-weight: 500; border-bottom-color: #131313; }
+        .filter-btn:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+
+        /* ── Grille projets — images rondes et légères, légendes SOUS l'image (pas de
+           dégradé ni de texte posé sur la photo) ; même vocabulaire que la mini-visual ── */
+        .proj-section { background: #ffffff; padding: 40px 24px 120px; }
+        .proj-grid {
+            position: relative;
+            max-width: 980px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 44px 30px;
+        }
+        .project {
+            display: block; color: inherit; text-decoration: none;
+            transition: opacity .45s ease, transform .45s cubic-bezier(.16,1,.3,1);
+        }
+        .project.is-hidden { opacity: 0; transform: scale(.97); pointer-events: none; position: absolute; visibility: hidden; }
+        .project--wide { grid-column: 1 / -1; }
+        .proj-fig {
+            margin: 0; border-radius: 22px; overflow: hidden;
+            aspect-ratio: 4 / 5; background: #f4f4f4;
+            box-shadow: 0 26px 60px -34px rgba(19,19,19,.35);
+            transition: transform .55s cubic-bezier(.16,1,.3,1);
+        }
+        .project--wide .proj-fig { aspect-ratio: 16 / 10; }
+        .proj-fig img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.16,1,.3,1); }
+        .project:hover .proj-fig { transform: translateY(-4px); }
+        .project:hover .proj-fig img { transform: scale(1.03); }
+        .project:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; border-radius: 22px; }
+        .proj-cap { margin-top: 16px; }
+        .proj-cat { display: block; font-family: 'Inter', sans-serif; font-weight: 400; font-size: 11.5px; color: rgba(0,0,0,.32); }
+        .proj-title {
+            display: block; margin-top: 4px;
+            font-family: 'Inter', sans-serif; font-weight: 500; font-size: 14.5px;
+            letter-spacing: -0.3px; color: rgba(0,0,0,.8);
+            transition: color .25s ease;
+        }
+        .project:hover .proj-title { color: #131313; }
+        .empty-note { margin: 44px auto 0; text-align: center; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 13px; color: rgba(19,19,19,.4); }
+
+        /* ── CTA final ── */
+        .cta-section {
+            background: #ffffff; color: #131313;
+            display: flex; flex-direction: column;
+            align-items: center; text-align: center;
+            padding: 120px 24px 140px;
+        }
+        .cta-title {
+            font-family: 'Inter', sans-serif; font-weight: 500;
+            font-size: clamp(21px, 2.4vw, 30px);
+            line-height: 1.3; letter-spacing: -0.045em;
+            color: rgba(19,19,19,.92); text-wrap: balance;
+        }
+        .cta-sub {
+            margin: 12px auto 0; max-width: 46ch;
+            font-family: 'Inter', sans-serif; font-weight: 400;
+            font-size: clamp(13.5px, 1.05vw, 15px);
+            line-height: 1.7; letter-spacing: -0.02em;
+            color: rgba(19,19,19,.45); text-wrap: balance;
+        }
+        .mini-pill {
+            margin-top: 36px;
+            display: inline-flex; align-items: center; gap: 8px;
+            background: #131313; color: #ffffff;
+            font-family: 'Inter', sans-serif; font-weight: 500; font-size: 14px;
+            letter-spacing: -0.28px;
+            border-radius: 999px; padding: 9px 20px;
+            text-decoration: none;
+            box-shadow: inset 0 4px 4px rgba(255,255,255,.4);
+            transition: transform .2s ease;
+        }
+        .mini-pill:active { transform: scale(.96); }
+        .mini-pill:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+
+        /* ═══ FOOTER MINIMAL — même colonne 520px que la FAQ de l'accueil, tout centré ═══ */
+        .site-footer { background: #ffffff; color: #131313; border-top: 1px solid rgba(19,19,19,.08); padding: 110px 24px 70px; }
+        .footer-inner { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .footer-mark { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 30px; line-height: 1; color: #131313; text-decoration: none; }
+        .footer-mark .star-spin { font-style: normal; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 20px; color: #FF4D00; margin-left: 3px; }
+        .footer-mark:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; border-radius: 4px; }
+        .footer-tagline {
+            margin: 20px auto 0; max-width: 40ch;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: 13.5px; line-height: 1.7; letter-spacing: -0.02em;
+            color: rgba(19,19,19,.45); text-wrap: balance;
+        }
+        .footer-nav { margin-top: 48px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 28px; }
+        .footer-nav a {
+            font-family: 'Inter', sans-serif; font-weight: 400;
+            font-size: 13.5px; letter-spacing: -0.1px;
+            color: rgba(19,19,19,.55); text-decoration: none;
+            transition: color .25s ease;
+        }
+        .footer-nav a:hover { color: #131313; }
+        .footer-nav a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
+        .footer-meta {
+            margin-top: 60px; padding-top: 24px; width: 100%;
+            border-top: 1px solid rgba(19,19,19,.08);
+            display: flex; flex-direction: column; gap: 7px;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: 11.5px; color: rgba(19,19,19,.35);
+        }
+        @media (min-width: 640px) { .footer-meta { flex-direction: row; justify-content: space-between; } }
 
         /* Overlay MENU */
         #menu-overlay {
@@ -179,22 +254,65 @@
         #menu-overlay.open .menu-link:nth-child(4) { transition-delay: .26s; }
         #menu-overlay.open .menu-link:nth-child(5) { transition-delay: .32s; }
 
-        /* Overlay RECHERCHE */
+        /* Overlay RECHERCHE — liste plate, aucune boîte */
         #search-overlay {
             position: fixed; inset: 0; z-index: 90;
-            background: rgba(10,10,11,.94);
-            -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+            background: rgba(12,12,13,.96);
+            -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
             opacity: 0; pointer-events: none; transition: opacity .3s ease;
         }
         #search-overlay.open { opacity: 1; pointer-events: auto; }
         #search-overlay .search-panel { transform: translateY(14px); transition: transform .35s cubic-bezier(.16,1,.3,1); }
         #search-overlay.open .search-panel { transform: none; }
-        .search-result { transition: background .2s ease, border-color .2s ease; }
-        .search-result:hover, .search-result.is-cursor { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.25); }
+        .search-esc {
+            border: 1px solid rgba(255,255,255,.18); border-radius: 999px;
+            background: none; color: rgba(255,255,255,.4);
+            font-family: 'Inter', sans-serif; font-size: 11px; letter-spacing: .04em;
+            padding: 4px 13px; cursor: pointer; flex: none;
+            transition: border-color .25s ease, color .25s ease;
+        }
+        .search-esc:hover { border-color: rgba(255,255,255,.6); color: #fff; }
+        .search-esc:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+        .search-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 16px;
+            padding: 15px 4px;
+            border-bottom: 1px solid rgba(255,255,255,.07);
+            text-decoration: none;
+        }
+        .search-row .sr-t {
+            display: block; font-family: 'Inter', sans-serif; font-weight: 400;
+            font-size: 14.5px; letter-spacing: -0.2px; color: rgba(255,255,255,.82);
+            transition: color .2s ease;
+        }
+        .search-row .sr-d {
+            display: block; margin-top: 3px;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: 12px; letter-spacing: -0.1px; color: rgba(255,255,255,.38);
+        }
+        .search-row .arr { color: rgba(255,255,255,.3); flex: none; transition: transform .3s ease, color .2s ease; }
+        .search-row:hover .sr-t, .search-row.is-cursor .sr-t { color: #FFFFFF; }
+        .search-row:hover .arr, .search-row.is-cursor .arr { color: #FF4D00; transform: translate(3px, -3px); }
+        .search-row:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; }
+        .search-empty {
+            padding: 26px 4px 6px;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: 13px; color: rgba(255,255,255,.38);
+        }
+        .search-hint {
+            margin-top: 26px; text-align: center;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: 11px; letter-spacing: .06em; color: rgba(255,255,255,.28);
+        }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #f5f5f7; }
-        ::-webkit-scrollbar-thumb { background: rgba(0,0,0,.22); }
+        ::-webkit-scrollbar-track { background: #ffffff; }
+        ::-webkit-scrollbar-thumb { background: rgba(0,0,0,.18); }
+
+        @media (max-width: 639px) {
+            .page-head { padding-top: 56px; }
+            .proj-section { padding: 30px 20px 100px; }
+            .proj-grid { grid-template-columns: 1fr; gap: 36px; }
+        }
 
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
@@ -203,7 +321,7 @@
         }
     </style>
 </head>
-<body class="antialiased min-h-screen flex flex-col">
+<body class="antialiased min-h-screen flex flex-col bg-white">
 
     <a href="#main" class="skip">Aller au contenu principal</a>
 
@@ -224,12 +342,12 @@
             </a>
 
             <div class="header-actions flex items-center gap-3 justify-self-end col-start-3">
-                <button onclick="toggleSearch()" aria-label="Rechercher sur le site" class="header-search-btn w-10 h-10 rounded-full border transition-colors grid place-items-center">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <button onclick="toggleSearch()" aria-label="Rechercher sur le site" class="header-search-btn w-10 h-10 rounded-full transition-colors grid place-items-center">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                         <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line>
                     </svg>
                 </button>
-                <button onclick="toggleMenu()" class="header-menu-btn font-mono text-[11px] uppercase tracking-[0.25em] transition-colors rounded-full px-5 py-2.5">
+                <button onclick="toggleMenu()" class="header-menu-btn rounded-full px-5 py-2.5 transition-colors">
                     Menu
                 </button>
             </div>
@@ -238,173 +356,143 @@
 
     <main id="main" class="flex-grow">
 
-        <!-- ═══════════════ EN-TÊTE DE PAGE — grille bento + filtres ═══════════════ -->
-        <section class="bento-section" style="padding-top:64px">
-            <div class="bento-outer" style="padding-top:28px;padding-bottom:44px">
-                <div class="bento" style="margin-bottom:26px">
-
-                    <!-- HERO 3 col -->
-                    <div class="card b-hero c3 reveal">
-                        <div class="b-eyebrow">Portfolio</div>
-                        <div class="b-tagline">Réalisations sélectionnées.</div>
-                        <div class="b-date"><a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" style="color:#6e6e73;font-weight:600;text-decoration:none">@anima.studio.ch <span class="arr">↗</span></a> — plus d'images sur Instagram</div>
-                    </div>
-
-                    <!-- STAT -->
-                    <div class="card reveal" style="transition-delay:.08s">
-                        <div class="num" style="font-size:44px;color:#FF4D00;margin-bottom:4px">9</div>
-                        <div class="label" style="font-size:13px">projets présentés — <strong>4 univers</strong></div>
-                    </div>
-
-                </div>
-
-                <!-- Filtres (pilules du design system) -->
-                <div class="flex flex-wrap gap-2.5 reveal" role="group" aria-label="Filtrer les projets">
-                    <button class="filter-btn is-active" data-filter="all" onclick="setFilter('all', this)">Tous</button>
-                    <button class="filter-btn" data-filter="mode" onclick="setFilter('mode', this)">Mode &amp; éditorial</button>
-                    <button class="filter-btn" data-filter="evenement" onclick="setFilter('evenement', this)">Événementiel</button>
-                    <button class="filter-btn" data-filter="gastro" onclick="setFilter('gastro', this)">Gastronomie</button>
-                    <button class="filter-btn" data-filter="digital" onclick="setFilter('digital', this)">Digital</button>
-                </div>
+        <!-- ═══════════════ EN-TÊTE DE PAGE — une idée par écran + filtres ═══════════════ -->
+        <section class="page-head">
+            <p class="page-eyebrow reveal">Portfolio</p>
+            <h1 class="page-title reveal" style="transition-delay:.06s">Réalisations sélectionnées.</h1>
+            <p class="page-sub reveal" style="transition-delay:.12s">Mode, gastronomie, événementiel, digital — chaque projet est construit sur-mesure, de la direction artistique à la diffusion.</p>
+            <a class="page-ig reveal" style="transition-delay:.18s" href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer">Plus d'images sur Instagram — @anima.studio.ch <span class="arr">↗</span></a>
+            <div class="filter-row reveal" style="transition-delay:.24s" role="group" aria-label="Filtrer les projets">
+                <button class="filter-btn is-active" data-filter="all" onclick="setFilter('all', this)">Tous</button>
+                <button class="filter-btn" data-filter="mode" onclick="setFilter('mode', this)">Mode &amp; éditorial</button>
+                <button class="filter-btn" data-filter="evenement" onclick="setFilter('evenement', this)">Événementiel</button>
+                <button class="filter-btn" data-filter="gastro" onclick="setFilter('gastro', this)">Gastronomie</button>
+                <button class="filter-btn" data-filter="digital" onclick="setFilter('digital', this)">Digital</button>
             </div>
         </section>
 
-        <!-- ═══════════════ GRILLE BENTO PROJETS ═══════════════ -->
-        <section class="bento-section">
-            <div class="bento-outer" style="padding-top:0;padding-bottom:64px">
-                <div id="project-grid" class="bento bento-projects relative">
+        <!-- ═══════════════ GRILLE PROJETS ═══════════════ -->
+        <section class="proj-section">
+            <div id="project-grid" class="proj-grid">
 
-                    <!-- VEDETTE 2×2 -->
-                    <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project card b-img c2 r2 reveal" data-cat="mode">
-                        <img class="b-img-fill" src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=80" alt="Lookbook éditorial — mode" loading="lazy">
-                        <div class="b-img-cap">
-                            <span class="b-cap-cat">Mode &amp; éditorial</span>
-                            <span class="b-cap-title" style="font-size:19px">Lookbook éditorial — Genève</span>
-                            <span class="b-cap-link">2026 · Voir sur Instagram <span class="arr">↗</span></span>
-                        </div>
-                    </a>
+                <!-- VEDETTE pleine largeur -->
+                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project project--wide reveal" data-cat="mode">
+                    <figure class="proj-fig">
+                        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1600&h=1000&q=80" alt="Lookbook éditorial — mode" loading="lazy" draggable="false">
+                    </figure>
+                    <p class="proj-cap">
+                        <span class="proj-cat">Mode &amp; éditorial</span>
+                        <span class="proj-title">Lookbook éditorial — Genève</span>
+                    </p>
+                </a>
 
-                    <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project card b-img reveal" data-cat="gastro" style="transition-delay:.05s">
-                        <img class="b-img-fill" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80" alt="Curation Instagram — gastronomie" loading="lazy">
-                        <div class="b-img-cap">
-                            <span class="b-cap-cat">Gastronomie</span>
-                            <span class="b-cap-title">Curation Instagram — Lausanne</span>
-                        </div>
-                    </a>
+                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project reveal" data-cat="gastro">
+                    <figure class="proj-fig">
+                        <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&h=1000&q=80" alt="Curation Instagram — gastronomie" loading="lazy" draggable="false">
+                    </figure>
+                    <p class="proj-cap">
+                        <span class="proj-cat">Gastronomie</span>
+                        <span class="proj-title">Curation Instagram — Lausanne</span>
+                    </p>
+                </a>
 
-                    <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project card b-img reveal" data-cat="evenement" style="transition-delay:.1s">
-                        <img class="b-img-fill" src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&q=80" alt="Gala privé — couverture" loading="lazy">
-                        <div class="b-img-cap">
-                            <span class="b-cap-cat">Événementiel</span>
-                            <span class="b-cap-title">Gala privé — Zurich</span>
-                        </div>
-                    </a>
+                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project reveal" data-cat="evenement" style="transition-delay:.05s">
+                    <figure class="proj-fig">
+                        <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&h=1000&q=80" alt="Gala privé — couverture" loading="lazy" draggable="false">
+                    </figure>
+                    <p class="proj-cap">
+                        <span class="proj-cat">Événementiel</span>
+                        <span class="proj-title">Gala privé — Zurich</span>
+                    </p>
+                </a>
 
-                    <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project card b-img reveal" data-cat="evenement">
-                        <img class="b-img-fill" src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=800&q=80" alt="Festival — aftermovie" loading="lazy">
-                        <div class="b-img-cap">
-                            <span class="b-cap-cat">Événementiel</span>
-                            <span class="b-cap-title">Festival — aftermovie</span>
-                        </div>
-                    </a>
+                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project reveal" data-cat="evenement">
+                    <figure class="proj-fig">
+                        <img src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=800&h=1000&q=80" alt="Festival — aftermovie" loading="lazy" draggable="false">
+                    </figure>
+                    <p class="proj-cap">
+                        <span class="proj-cat">Événementiel</span>
+                        <span class="proj-title">Festival — aftermovie</span>
+                    </p>
+                </a>
 
-                    <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project card b-img reveal" data-cat="gastro" style="transition-delay:.05s">
-                        <img class="b-img-fill" src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=800&q=80" alt="Table gastronomique — shootings menus" loading="lazy">
-                        <div class="b-img-cap">
-                            <span class="b-cap-cat">Gastronomie</span>
-                            <span class="b-cap-title">Maison gastronomique — Lausanne</span>
-                        </div>
-                    </a>
+                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project reveal" data-cat="gastro" style="transition-delay:.05s">
+                    <figure class="proj-fig">
+                        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=800&h=1000&q=80" alt="Table gastronomique — shootings menus" loading="lazy" draggable="false">
+                    </figure>
+                    <p class="proj-cap">
+                        <span class="proj-cat">Gastronomie</span>
+                        <span class="proj-title">Maison gastronomique — Lausanne</span>
+                    </p>
+                </a>
 
-                    <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project card b-img reveal" data-cat="mode" style="transition-delay:.1s">
-                        <img class="b-img-fill" src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=80" alt="Campagne retail — direction artistique" loading="lazy">
-                        <div class="b-img-cap">
-                            <span class="b-cap-cat">Mode &amp; éditorial</span>
-                            <span class="b-cap-title">Campagne retail — Genève</span>
-                        </div>
-                    </a>
+                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project reveal" data-cat="mode">
+                    <figure class="proj-fig">
+                        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&h=1000&q=80" alt="Campagne retail — direction artistique" loading="lazy" draggable="false">
+                    </figure>
+                    <p class="proj-cap">
+                        <span class="proj-cat">Mode &amp; éditorial</span>
+                        <span class="proj-title">Campagne retail — Genève</span>
+                    </p>
+                </a>
 
-                    <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project card b-img reveal" data-cat="evenement">
-                        <img class="b-img-fill" src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=800&q=80" alt="Soirée de lancement — Reels live" loading="lazy">
-                        <div class="b-img-cap">
-                            <span class="b-cap-cat">Événementiel</span>
-                            <span class="b-cap-title">Lancement — Reels live</span>
-                        </div>
-                    </a>
+                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project reveal" data-cat="evenement" style="transition-delay:.05s">
+                    <figure class="proj-fig">
+                        <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=800&h=1000&q=80" alt="Soirée de lancement — Reels live" loading="lazy" draggable="false">
+                    </figure>
+                    <p class="proj-cap">
+                        <span class="proj-cat">Événementiel</span>
+                        <span class="proj-title">Lancement — Reels live</span>
+                    </p>
+                </a>
 
-                    <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project card b-img reveal" data-cat="digital" style="transition-delay:.05s">
-                        <img class="b-img-fill" src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=80" alt="Brand assets — e-commerce" loading="lazy">
-                        <div class="b-img-cap">
-                            <span class="b-cap-cat">Digital</span>
-                            <span class="b-cap-title">Brand assets — e-commerce</span>
-                        </div>
-                    </a>
+                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project reveal" data-cat="digital">
+                    <figure class="proj-fig">
+                        <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&h=1000&q=80" alt="Brand assets — e-commerce" loading="lazy" draggable="false">
+                    </figure>
+                    <p class="proj-cap">
+                        <span class="proj-cat">Digital</span>
+                        <span class="proj-title">Brand assets — e-commerce</span>
+                    </p>
+                </a>
 
-                    <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project card b-img reveal" data-cat="digital" style="transition-delay:.1s">
-                        <img class="b-img-fill" src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80" alt="Café — identité visuelle sociale" loading="lazy">
-                        <div class="b-img-cap">
-                            <span class="b-cap-cat">Digital</span>
-                            <span class="b-cap-title">Identité sociale — Café, Lausanne</span>
-                        </div>
-                    </a>
+                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project reveal" data-cat="digital" style="transition-delay:.05s">
+                    <figure class="proj-fig">
+                        <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&h=1000&q=80" alt="Café — identité visuelle sociale" loading="lazy" draggable="false">
+                    </figure>
+                    <p class="proj-cap">
+                        <span class="proj-cat">Digital</span>
+                        <span class="proj-title">Identité sociale — Café, Lausanne</span>
+                    </p>
+                </a>
 
-                </div>
-
-                <p id="empty-state" class="hidden mt-6 font-mono text-xs" style="color:#86868b">Aucun projet dans cette catégorie pour l'instant.</p>
             </div>
+
+            <p id="empty-state" class="empty-note hidden">Aucun projet dans cette catégorie pour l'instant.</p>
         </section>
 
-        <!-- ═══════════════ CTA ═══════════════ -->
-        <section class="bento-section" style="padding-bottom:24px">
-            <div class="bento-outer" style="padding-top:0">
-                <div class="bento">
-
-                    <div class="card b-hero c2 reveal">
-                        <div class="b-eyebrow">Prochain projet</div>
-                        <div class="b-tagline">Votre projet mérite</div>
-                        <div class="b-subtag">sa place ici.</div>
-                        <a href="index.html" class="b-btn">Démarrer un projet <span class="arr">↗</span></a>
-                    </div>
-
-                    <div class="card b-quote c2 reveal" style="transition-delay:.08s">
-                        <p class="quote-text">Chaque collaboration commence par <em>une conversation.</em></p>
-                        <div class="b-date" style="color:rgba(255,255,255,.5);margin-top:12px">contact@anima.studio.ch — Lausanne · Genève</div>
-                    </div>
-
-                </div>
-            </div>
+        <!-- ═══════════════ CTA FINAL ═══════════════ -->
+        <section class="cta-section">
+            <h2 class="cta-title reveal">Votre projet mérite sa place ici.</h2>
+            <p class="cta-sub reveal" style="transition-delay:.08s">Chaque collaboration commence par une conversation.</p>
+            <a class="mini-pill reveal" style="transition-delay:.16s" href="index.html">Démarrer un projet</a>
         </section>
 
     </main>
 
-    <!-- ═══════════════ FOOTER ═══════════════ -->
-    <footer class="border-t" style="background:#ffffff;border-color:rgba(19,19,19,.08)">
-        <div class="max-w-[1400px] mx-auto px-4 sm:px-8 py-14">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b" style="border-color:rgba(19,19,19,.1)">
-                <div class="md:col-span-6">
-                    <a href="index.html" class="font-serif italic text-4xl inline-block" style="color:#131313">Anima<span class="star-spin not-italic font-sans font-light text-star text-2xl ml-1">✦</span></a>
-                    <p class="mt-5 text-sm font-light leading-relaxed max-w-sm" style="color:rgba(19,19,19,.7)">
-                        Studio de création digitale — pour les marques, les lieux et les événements,
-                        en Suisse et à l'international.
-                    </p>
-                </div>
-                <div class="md:col-span-3">
-                    <p class="font-mono text-[10px] uppercase tracking-[0.2em] mb-5" style="color:#697485">Menu</p>
-                    <div class="flex flex-col gap-3 font-mono text-xs" style="color:rgba(19,19,19,.8)">
-                        <a href="index.html" class="hover:text-star transition-colors w-fit">Accueil</a>
-                        <a href="services.html" class="hover:text-star transition-colors w-fit">Services</a>
-                        <a href="portfolio.html" class="hover:text-star transition-colors w-fit">Portfolio</a>
-                    </div>
-                </div>
-                <div class="md:col-span-3">
-                    <p class="font-mono text-[10px] uppercase tracking-[0.2em] mb-5" style="color:#697485">Suivre</p>
-                    <div class="flex flex-col gap-3 font-mono text-xs" style="color:rgba(19,19,19,.8)">
-                        <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="hover:text-star transition-colors w-fit">Instagram <span class="arr">↗</span> @anima.studio.ch</a>
-                        <a href="mailto:contact@anima.studio.ch" class="hover:text-star transition-colors w-fit">contact@anima.studio.ch</a>
-                    </div>
-                </div>
-            </div>
-            <div class="pt-8 flex flex-col sm:flex-row justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.2em]" style="color:#697485">
+    <!-- ═══════════════ FOOTER MINIMAL ═══════════════ -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <a href="index.html" class="footer-mark" aria-label="ANIMA Studio — Accueil">Anima<span class="star-spin" aria-hidden="true">✦</span></a>
+            <p class="footer-tagline">Création de contenu &amp; communication digitale pour les marques, les lieux et les événements, en Suisse et à l'international.</p>
+            <nav class="footer-nav" aria-label="Pied de page">
+                <a href="index.html">Accueil</a>
+                <a href="services.html">Services</a>
+                <a href="portfolio.html">Portfolio</a>
+                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+                <a href="mailto:contact@anima.studio.ch">contact@anima.studio.ch</a>
+            </nav>
+            <div class="footer-meta">
                 <span>© 2026 Anima Studio CH — Tous droits réservés</span>
                 <span>Lausanne — Genève — Suisse</span>
             </div>
@@ -445,20 +533,20 @@
         </div>
     </div>
 
-    <!-- ═══════════════ OVERLAY RECHERCHE ═══════════════ -->
+    <!-- ═══════════════ OVERLAY RECHERCHE — liste plate, sans boîte ═══════════════ -->
     <div id="search-overlay" role="dialog" aria-modal="true" aria-label="Recherche sur le site" aria-hidden="true">
         <button onclick="toggleSearch()" class="absolute inset-0 cursor-default" aria-label="Fermer la recherche" tabindex="-1"></button>
-        <div class="search-panel relative max-w-2xl mx-auto px-4 sm:px-8 pt-[16vh]">
-            <div class="flex items-center gap-4 border-b border-white/25 pb-4">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="text-white/50 flex-none" aria-hidden="true">
+        <div class="search-panel relative max-w-xl mx-auto px-6 sm:px-8 pt-[18vh]">
+            <div class="flex items-center gap-4 border-b border-white/20 pb-5">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="text-white/40 flex-none" aria-hidden="true">
                     <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line>
                 </svg>
-                <input id="search-input" type="text" placeholder="Rechercher un service, une page, une info…" autocomplete="off"
-                       class="w-full bg-transparent outline-none text-xl sm:text-2xl font-light placeholder:text-white/35 text-white" aria-label="Champ de recherche">
-                <button onclick="toggleSearch()" aria-label="Fermer" class="font-mono text-[10px] uppercase tracking-[0.2em] border border-white/25 rounded-full px-3 py-1.5 hover:bg-white hover:text-ink transition-colors flex-none text-white">Esc</button>
+                <input id="search-input" type="text" placeholder="Rechercher un service, une page…" autocomplete="off"
+                       class="w-full bg-transparent outline-none text-xl sm:text-[22px] font-light tracking-[-0.02em] placeholder:text-white/30 text-white" aria-label="Champ de recherche">
+                <button onclick="toggleSearch()" aria-label="Fermer" class="search-esc">Esc</button>
             </div>
-            <div id="search-results" class="mt-4 divide-y divide-white/8 border border-white/10 bg-[#161619]/90 backdrop-blur-xl rounded-2xl overflow-hidden max-h-[46vh] overflow-y-auto" role="listbox" aria-label="Résultats de recherche"></div>
-            <p class="mt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-tint">↑↓ naviguer · ↵ ouvrir · / rechercher depuis n'importe quelle page</p>
+            <div id="search-results" class="mt-2 max-h-[46vh] overflow-y-auto" role="listbox" aria-label="Résultats de recherche"></div>
+            <p class="search-hint">↑↓ naviguer · ↵ ouvrir · / rechercher depuis n'importe quelle page</p>
         </div>
     </div>
 
@@ -541,15 +629,16 @@
                 : SEARCH_INDEX;
             searchCursor = 0;
             if (!hits.length) {
-                searchResults.innerHTML = '<p class="px-5 py-6 font-mono text-xs text-tint">Aucun résultat — essayez « shoot », « reels », « devis »…</p>';
+                searchResults.innerHTML = '<p class="search-empty">Aucun résultat — essayez « shoot », « reels », « devis »…</p>';
                 return;
             }
             searchResults.innerHTML = hits.slice(0, 8).map((h, i) => {
-                const title = h.t.replace(/[<>&]/g, '');
-                return '<a href="' + h.u + '" class="search-result' + (i === 0 ? ' is-cursor' : '') + ' flex items-center justify-between gap-4 px-5 py-4 border-l-2 border-transparent">' +
-                    '<span class="min-w-0"><span class="block text-sm text-white">' + title + '</span>' +
-                    '<span class="block font-mono text-[10.5px] uppercase tracking-[0.12em] text-tint mt-0.5">' + h.d.replace(/[<>&]/g, '') + '</span></span>' +
-                    '<span class="arr text-tint flex-none">→</span></a>';
+                const t = h.t.replace(/[<>&]/g, '');
+                const d = h.d.replace(/[<>&]/g, '');
+                return '<a href="' + h.u + '" class="search-row' + (i === 0 ? ' is-cursor' : '') + '">' +
+                    '<span class="min-w-0"><span class="sr-t">' + t + '</span>' +
+                    '<span class="sr-d">' + d + '</span></span>' +
+                    '<span class="arr">→</span></a>';
             }).join('');
         }
 
@@ -564,7 +653,7 @@
         searchInput.addEventListener('input', () => renderResults(searchInput.value));
 
         searchInput.addEventListener('keydown', (e) => {
-            const items = [...searchResults.querySelectorAll('.search-result')];
+            const items = [...searchResults.querySelectorAll('.search-row')];
             if (!items.length) return;
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
                 e.preventDefault();
