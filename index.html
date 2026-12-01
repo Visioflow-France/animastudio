@@ -193,26 +193,35 @@
         .hero-cta:hover { border-color: rgba(255,255,255,.65); background: rgba(255,255,255,.1); }
         .hero-cta:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
 
-        /* ── Mobile : le logo est centré en absolu (centrage exact), la loupe + MENU
-           restent à droite ; la nav disparaît ── */
+        /* ── Mobile : logo centré en absolu (centrage exact), nav masquée ; la loupe part
+           à l'extrême gauche et MENU à l'extrême droite — les trois éléments partagent
+           la même ligne, alignés et à la même hauteur que le logo ── */
         @media (max-width: 767px) {
             .hero-bar { grid-template-columns: 1fr; }
             .hero-logo {
                 position: absolute; left: 0; right: 0;
                 margin: 0 auto; width: max-content;
             }
+            .hero-actions { grid-column: 1; justify-self: stretch; width: 100%; justify-content: space-between; }
         }
 
-        /* ── Mobile : mêmes éléments, tailles réduites ── */
+        /* ── Mobile : mêmes éléments, tailles réduites. Les bulles recherche et MENU sont
+           calées sur la hauteur du logo (40px) ; le CTA « Nos services » devient une
+           pastille arrondie, plus discrète et mieux posée ── */
         @media (max-width: 767px) {
             .hero-inner { padding: 14px 18px 0; }
             .hero-logo img { height: 40px; }
-            .h-search { width: 44px; height: 44px; }
-            .h-menu { height: 44px; padding: 0 18px; font-size: 11px; }
+            .h-search { width: 40px; height: 40px; border-width: 2px; }
+            .h-search svg { width: 15px; height: 15px; }
+            .h-menu { height: 40px; padding: 0 16px; border-width: 2px; font-size: 11px; }
             .hero-body { padding: 0 18px 28px; }
             .hero-title { font-size: clamp(30px, 9.5vw, 46px); }
             .hero-sub { font-size: 13.5px; max-width: 92%; }
-            .hero-cta { margin-top: 26px; padding: 13px 26px; font-size: 12px; }
+            .hero-cta {
+                margin-top: 30px; padding: 12px 30px;
+                border-radius: 999px; border-color: rgba(255,255,255,.4);
+                font-size: 11px;
+            }
         }
 
         /* ── Naissance du hero (à l'arrivée sur la page) ── */
@@ -439,36 +448,73 @@
             text-decoration: underline; text-underline-offset: 3px;
         }
 
-        /* ═══ FOOTER MINIMAL — même rythme que la FAQ : colonne 520px centrée, filets pâles,
-           une seule colonne de contenu, tout centré comme les mini-sections ═══ */
-        .site-footer { background: #ffffff; color: #131313; border-top: 1px solid rgba(19,19,19,.08); padding: 110px 24px 70px; }
-        .footer-inner { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; }
-        .footer-mark { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 30px; line-height: 1; color: #131313; text-decoration: none; }
-        .footer-mark .star-spin { font-style: normal; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 20px; color: #FF4D00; margin-left: 3px; }
-        .footer-mark:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; border-radius: 4px; }
-        .footer-tagline {
-            margin: 20px auto 0; max-width: 40ch;
-            font-family: 'Inter', sans-serif; font-weight: 300;
-            font-size: 13.5px; line-height: 1.7; letter-spacing: -0.02em;
-            color: rgba(19,19,19,.45); text-wrap: balance;
+        /* ═══ FOOTER — grille éditoriale de studio sur fond blanc : quatre colonnes d'infos
+           à labels mono, filet de base, puis le mot-symbole ANIMA en très grand caractère
+           qui passe sous le bord bas de la page (geste signature des footers de studios). ═══ */
+        .site-footer {
+            position: relative; overflow: clip;
+            background: #ffffff; color: #131313;
+            border-top: 1px solid rgba(19,19,19,.08);
+            padding-top: 96px;
+            /* Marge basse : le dock flottant du site flotte dans ce blanc, jamais sur les lettres */
+            padding-bottom: 112px;
         }
-        .footer-nav { margin-top: 48px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 28px; }
-        .footer-nav a {
+        .footer-inner { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+        .footer-grid { display: grid; grid-template-columns: 1.45fr 1fr 1.15fr .8fr; gap: 56px; }
+        .footer-col { display: flex; flex-direction: column; align-items: flex-start; }
+        .footer-col > * + * { margin-top: 16px; }
+        .footer-label {
+            font-family: 'IBM Plex Mono', monospace; font-weight: 400;
+            font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase;
+            color: rgba(19,19,19,.32);
+        }
+        .footer-about {
+            max-width: 30ch;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: 13.5px; line-height: 1.75; letter-spacing: -0.02em;
+            color: rgba(19,19,19,.45); text-wrap: pretty;
+        }
+        .footer-cities {
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: 13.5px; line-height: 1.9; letter-spacing: -0.02em;
+            color: rgba(19,19,19,.45);
+        }
+        .footer-col a, .footer-col button {
             font-family: 'Inter', sans-serif; font-weight: 400;
-            font-size: 13.5px; letter-spacing: -0.1px;
-            color: rgba(19,19,19,.55); text-decoration: none;
+            font-size: 14px; letter-spacing: -0.1px;
+            color: rgba(19,19,19,.62); text-decoration: none;
+            background: none; border: 0; padding: 0; cursor: pointer;
             transition: color .25s ease;
         }
-        .footer-nav a:hover { color: #131313; }
-        .footer-nav a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
-        .footer-meta {
-            margin-top: 60px; padding-top: 24px; width: 100%;
+        .footer-col a:hover, .footer-col button:hover { color: #131313; }
+        .footer-col a:focus-visible, .footer-col button:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
+        .footer-base {
+            margin-top: 80px; padding: 22px 0 26px;
             border-top: 1px solid rgba(19,19,19,.08);
-            display: flex; flex-direction: column; gap: 7px;
+            display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 24px;
             font-family: 'Inter', sans-serif; font-weight: 300;
-            font-size: 11.5px; color: rgba(19,19,19,.35);
+            font-size: 11.5px; color: rgba(19,19,19,.38);
         }
-        @media (min-width: 640px) { .footer-meta { flex-direction: row; justify-content: space-between; } }
+        .footer-base a { color: rgba(19,19,19,.38); text-decoration: none; transition: color .25s ease; }
+        .footer-base a:hover { color: #131313; }
+        .footer-base a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
+        /* Mot-symbole géant : Inter fin, quasi pleine largeur, posé au-dessus du dock flottant */
+        .footer-mark {
+            display: block; width: max-content; margin: 72px auto 0;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: clamp(64px, 24vw, 500px);
+            line-height: .9; letter-spacing: -.02em; white-space: nowrap;
+            color: #131313; text-decoration: none;
+        }
+        .footer-mark .star-spin { font-size: .13em; position: relative; top: -3.4em; margin-left: .1em; color: #FF4D00; }
+        .footer-mark:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; border-radius: 8px; }
+        @media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 44px 32px; } }
+        @media (max-width: 539px) {
+            .site-footer { padding-top: 72px; }
+            .footer-inner { padding: 0 22px; }
+            .footer-grid { grid-template-columns: 1fr; gap: 40px; }
+            .footer-base { margin-top: 56px; }
+        }
 
         /* ═══ HEADER en zone claire : logo noir (crossfade) + liens et boutons sombres ═══ */
         .header-logo-img { transition: opacity .4s ease; }
@@ -827,7 +873,34 @@
         </section>
         <noscript><style>#top .hero-logo, #top .hero-nav, #top .hero-actions, #top .hero-title, #top .hero-sub, #top .hero-cta { opacity: 1 !important; transform: none !important; }</style></noscript>
 
-        <!-- ═══════════════ SECTION 01 — TUNNEL IMMERSIF (galerie 3D pilotée au scroll) ═══════════════ -->
+        <!-- ═══════════════ SECTION « AVOUONS-LE, » — séquence sticky au scroll (port de karam-v6.webflow.io) ═══════════════
+             Les 4 phrases glissent dans la fenêtre sticky pendant qu'un cercle blanc inonde la section ;
+             à « Alors ... » le cercle est plein et le tunnel noir prend le relais juste en dessous. -->
+        <section id="soyons-honnetes" class="intro-section" aria-label="Introduction — Avouons-le">
+            <div class="intro-rail">
+                <div class="intro-window">
+                    <div class="intro-stack">
+                        <div class="intro-line"><h2 id="intro-title" class="intro-display">Avouons-le,</h2></div>
+                        <div class="intro-line"><p class="intro-h2">Une belle image ne tient pas qu&rsquo;à un boîtier, mais à <strong>l&rsquo;intention</strong> derrière le cadre.</p></div>
+                        <div class="intro-line"><p class="intro-h2">Une <strong>direction claire et artistique</strong> est donc nécessaire pour donner une bonne image de vous.</p></div>
+                        <div class="intro-line"><p class="intro-display">Alors <strong>...</strong></p></div>
+                    </div>
+                </div>
+            </div>
+            <div class="intro-flood" aria-hidden="true"></div>
+        </section>
+        <noscript><style>
+            .intro-section { background: #ffffff !important; }
+            .intro-rail { height: auto !important; }
+            .intro-window { position: static !important; height: auto !important; overflow: visible !important; padding: 110px 24px 130px; }
+            .intro-stack { color: #131313 !important; gap: 54px; }
+            .intro-line { height: auto !important; -webkit-mask-image: none !important; mask-image: none !important; }
+            .intro-flood { display: none !important; }
+        </style></noscript>
+
+        <!-- ═══════════════ SECTION — TUNNEL IMMERSIF (galerie 3D pilotée au scroll) ═══════════════
+             Prend le relais juste après « Alors ... » : « Traversez nos univers. » répond
+             directement aux points de suspension de la séquence précédente. -->
         <section id="tunnel" class="tunnel-section">
             <div class="tunnel-stage">
 
@@ -869,31 +942,6 @@
 
             </div>
         </section>
-
-        <!-- ═══════════════ SECTION « SOYONS HONNÊTES, » — séquence sticky au scroll (port de karam-v6.webflow.io) ═══════════════
-             Les 4 phrases glissent dans la fenêtre sticky pendant qu'un cercle blanc inonde la section :
-             après cette séquence, tout le reste du site est blanc (et le header passe en logo noir). -->
-        <section id="soyons-honnetes" class="intro-section" aria-label="Introduction — Soyons honnêtes">
-            <div class="intro-rail">
-                <div class="intro-window">
-                    <div class="intro-stack">
-                        <div class="intro-line"><h2 id="intro-title" class="intro-display">Soyons honnêtes,</h2></div>
-                        <div class="intro-line"><p class="intro-h2">Si votre marque devait convaincre en <strong>5 secondes</strong>, y arriverait-elle ?</p></div>
-                        <div class="intro-line"><p class="intro-h2">La plupart des marques ne perdent pas face à la <strong>concurrence,</strong></p></div>
-                        <div class="intro-line"><p class="intro-display">Elles perdent face à <strong>l&rsquo;indifférence.</strong></p></div>
-                    </div>
-                </div>
-            </div>
-            <div class="intro-flood" aria-hidden="true"></div>
-        </section>
-        <noscript><style>
-            .intro-section { background: #ffffff !important; }
-            .intro-rail { height: auto !important; }
-            .intro-window { position: static !important; height: auto !important; overflow: visible !important; padding: 110px 24px 130px; }
-            .intro-stack { color: #131313 !important; gap: 54px; }
-            .intro-line { height: auto !important; -webkit-mask-image: none !important; mask-image: none !important; }
-            .intro-flood { display: none !important; }
-        </style></noscript>
 
         <!-- ═══════════════ SECTION 03 — SERVICES : une idée par écran (titre + 2 phrases + petit visuel) ═══════════════ -->
         <section id="services" class="mini-section scroll-mt-24">
@@ -961,23 +1009,44 @@
 
     </main>
 
-    <!-- ═══════════════ FOOTER MINIMAL — même colonne 520px que la FAQ, tout centré ═══════════════ -->
+    <!-- ═══════════════ FOOTER — grille éditoriale de studio + mot-symbole géant ═══════════════ -->
     <footer class="site-footer">
         <div class="footer-inner">
-            <a href="index.html" class="footer-mark" aria-label="ANIMA Studio — Accueil">Anima<span class="star-spin" aria-hidden="true">✦</span></a>
-            <p class="footer-tagline">Création de contenu &amp; communication digitale pour les marques, les lieux et les événements, en Suisse et à l'international.</p>
-            <nav class="footer-nav" aria-label="Pied de page">
-                <a href="index.html">Accueil</a>
-                <a href="services.html">Services</a>
-                <a href="portfolio.html">Portfolio</a>
-                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
-                <a href="mailto:contact@anima.studio.ch">contact@anima.studio.ch</a>
-            </nav>
-            <div class="footer-meta">
+            <div class="footer-grid">
+
+                <div class="footer-col">
+                    <p class="footer-label">Le studio</p>
+                    <p class="footer-about">Création de contenu &amp; communication digitale pour les marques, les lieux et les événements — en Suisse et à l'international.</p>
+                </div>
+
+                <nav class="footer-col" aria-label="Pied de page — navigation">
+                    <p class="footer-label">Navigation</p>
+                    <a href="index.html">Accueil</a>
+                    <a href="services.html">Services</a>
+                    <a href="portfolio.html">Portfolio</a>
+                </nav>
+
+                <div class="footer-col">
+                    <p class="footer-label">Contact</p>
+                    <a href="mailto:contact@anima.studio.ch">contact@anima.studio.ch</a>
+                    <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+                    <button type="button" onclick="openDrawer(event)">Prendre rendez-vous</button>
+                </div>
+
+                <div class="footer-col">
+                    <p class="footer-label">Basés à</p>
+                    <p class="footer-cities">Lausanne<br>Genève<br>Suisse</p>
+                </div>
+
+            </div>
+
+            <div class="footer-base">
                 <span>© 2026 Anima Studio CH — Tous droits réservés</span>
-                <span>Lausanne — Genève — Suisse</span>
+                <a href="#top">Retour en haut ↑</a>
             </div>
         </div>
+
+        <a href="index.html" class="footer-mark" aria-label="ANIMA Studio — Accueil">ANIMA<span class="star-spin" aria-hidden="true">✦</span></a>
     </footer>
 
     <!-- ═══════════════ DOCK FLOTTANT — actions rapides en bas d'écran (chorégraphie portée de tekiyo.eu) ═══════════════

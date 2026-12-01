@@ -229,34 +229,73 @@
         .mini-pill:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
 
         /* ═══ FOOTER MINIMAL — même colonne 520px que la FAQ de l'accueil, tout centré ═══ */
-        .site-footer { background: #ffffff; color: #131313; border-top: 1px solid rgba(19,19,19,.08); padding: 110px 24px 70px; }
-        .footer-inner { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; }
-        .footer-mark { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 30px; line-height: 1; color: #131313; text-decoration: none; }
-        .footer-mark .star-spin { font-style: normal; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 20px; color: #FF4D00; margin-left: 3px; }
-        .footer-mark:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; border-radius: 4px; }
-        .footer-tagline {
-            margin: 20px auto 0; max-width: 40ch;
-            font-family: 'Inter', sans-serif; font-weight: 300;
-            font-size: 13.5px; line-height: 1.7; letter-spacing: -0.02em;
-            color: rgba(19,19,19,.45); text-wrap: balance;
+        /* ═══ FOOTER — grille éditoriale de studio sur fond blanc : quatre colonnes d'infos
+           à labels mono, filet de base, puis le mot-symbole ANIMA en très grand caractère
+           qui passe sous le bord bas de la page (geste signature des footers de studios). ═══ */
+        .site-footer {
+            position: relative; overflow: clip;
+            background: #ffffff; color: #131313;
+            border-top: 1px solid rgba(19,19,19,.08);
+            padding-top: 96px;
+            /* Marge basse : le dock flottant du site flotte dans ce blanc, jamais sur les lettres */
+            padding-bottom: 112px;
         }
-        .footer-nav { margin-top: 48px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 28px; }
-        .footer-nav a {
+        .footer-inner { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+        .footer-grid { display: grid; grid-template-columns: 1.45fr 1fr 1.15fr .8fr; gap: 56px; }
+        .footer-col { display: flex; flex-direction: column; align-items: flex-start; }
+        .footer-col > * + * { margin-top: 16px; }
+        .footer-label {
+            font-family: 'IBM Plex Mono', monospace; font-weight: 400;
+            font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase;
+            color: rgba(19,19,19,.32);
+        }
+        .footer-about {
+            max-width: 30ch;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: 13.5px; line-height: 1.75; letter-spacing: -0.02em;
+            color: rgba(19,19,19,.45); text-wrap: pretty;
+        }
+        .footer-cities {
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: 13.5px; line-height: 1.9; letter-spacing: -0.02em;
+            color: rgba(19,19,19,.45);
+        }
+        .footer-col a, .footer-col button {
             font-family: 'Inter', sans-serif; font-weight: 400;
-            font-size: 13.5px; letter-spacing: -0.1px;
-            color: rgba(19,19,19,.55); text-decoration: none;
+            font-size: 14px; letter-spacing: -0.1px;
+            color: rgba(19,19,19,.62); text-decoration: none;
+            background: none; border: 0; padding: 0; cursor: pointer;
             transition: color .25s ease;
         }
-        .footer-nav a:hover { color: #131313; }
-        .footer-nav a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
-        .footer-meta {
-            margin-top: 60px; padding-top: 24px; width: 100%;
+        .footer-col a:hover, .footer-col button:hover { color: #131313; }
+        .footer-col a:focus-visible, .footer-col button:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
+        .footer-base {
+            margin-top: 80px; padding: 22px 0 26px;
             border-top: 1px solid rgba(19,19,19,.08);
-            display: flex; flex-direction: column; gap: 7px;
+            display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 24px;
             font-family: 'Inter', sans-serif; font-weight: 300;
-            font-size: 11.5px; color: rgba(19,19,19,.35);
+            font-size: 11.5px; color: rgba(19,19,19,.38);
         }
-        @media (min-width: 640px) { .footer-meta { flex-direction: row; justify-content: space-between; } }
+        .footer-base a { color: rgba(19,19,19,.38); text-decoration: none; transition: color .25s ease; }
+        .footer-base a:hover { color: #131313; }
+        .footer-base a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
+        /* Mot-symbole géant : Inter fin, quasi pleine largeur, posé au-dessus du dock flottant */
+        .footer-mark {
+            display: block; width: max-content; margin: 72px auto 0;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: clamp(64px, 24vw, 500px);
+            line-height: .9; letter-spacing: -.02em; white-space: nowrap;
+            color: #131313; text-decoration: none;
+        }
+        .footer-mark .star-spin { font-size: .13em; position: relative; top: -3.4em; margin-left: .1em; color: #FF4D00; }
+        .footer-mark:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; border-radius: 8px; }
+        @media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 44px 32px; } }
+        @media (max-width: 539px) {
+            .site-footer { padding-top: 72px; }
+            .footer-inner { padding: 0 22px; }
+            .footer-grid { grid-template-columns: 1fr; gap: 40px; }
+            .footer-base { margin-top: 56px; }
+        }
 
         /* ═══ PANNEAUX SUPERPOSÉS (menu · recherche) — carte blanche ≈ demi-page.
            Elle jaillit de l'icône cliquée : transform-origin est posé en JS sur le point exact
@@ -533,23 +572,43 @@
 
     </main>
 
-    <!-- ═══════════════ FOOTER MINIMAL ═══════════════ -->
+    <!-- ═══════════════ FOOTER — grille éditoriale de studio + mot-symbole géant ═══════════════ -->
     <footer class="site-footer">
         <div class="footer-inner">
-            <a href="index.html" class="footer-mark" aria-label="ANIMA Studio — Accueil">Anima<span class="star-spin" aria-hidden="true">✦</span></a>
-            <p class="footer-tagline">Création de contenu &amp; communication digitale pour les marques, les lieux et les événements, en Suisse et à l'international.</p>
-            <nav class="footer-nav" aria-label="Pied de page">
-                <a href="index.html">Accueil</a>
-                <a href="services.html">Services</a>
-                <a href="portfolio.html">Portfolio</a>
-                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
-                <a href="mailto:contact@anima.studio.ch">contact@anima.studio.ch</a>
-            </nav>
-            <div class="footer-meta">
+            <div class="footer-grid">
+
+                <div class="footer-col">
+                    <p class="footer-label">Le studio</p>
+                    <p class="footer-about">Création de contenu &amp; communication digitale pour les marques, les lieux et les événements — en Suisse et à l'international.</p>
+                </div>
+
+                <nav class="footer-col" aria-label="Pied de page — navigation">
+                    <p class="footer-label">Navigation</p>
+                    <a href="index.html">Accueil</a>
+                    <a href="services.html">Services</a>
+                    <a href="portfolio.html">Portfolio</a>
+                </nav>
+
+                <div class="footer-col">
+                    <p class="footer-label">Contact</p>
+                    <a href="mailto:contact@anima.studio.ch">contact@anima.studio.ch</a>
+                    <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+                </div>
+
+                <div class="footer-col">
+                    <p class="footer-label">Basés à</p>
+                    <p class="footer-cities">Lausanne<br>Genève<br>Suisse</p>
+                </div>
+
+            </div>
+
+            <div class="footer-base">
                 <span>© 2026 Anima Studio CH — Tous droits réservés</span>
-                <span>Lausanne — Genève — Suisse</span>
+                <a href="#main">Retour en haut ↑</a>
             </div>
         </div>
+
+        <a href="index.html" class="footer-mark" aria-label="ANIMA Studio — Accueil">ANIMA<span class="star-spin" aria-hidden="true">✦</span></a>
     </footer>
 
     </div><!-- /#page-shell -->
