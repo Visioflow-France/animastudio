@@ -74,8 +74,8 @@
         /* ═══ HERO — version ordinateur : reprise de la maquette Figma « Faites vivre votre image ! ».
            Plein écran (100svh), fond blanc, logo noir à gauche, liens services · portfolio au centre,
            bouton « Planifier un échange » à droite, titre + sous-titre + pilule CTA noire,
-           appareil photo ancré au bas de l'écran. La version mobile (fond photo sombre, logo centré,
-           loupe + MENU) reste conservée telle quelle via la media-query 767px. ═══ */
+           appareil photo ancré au bas de l'écran. La version mobile (≤ 767px) reprend la même
+           maquette en plus dense : logo noir + bouton « Services », même titre, même appareil. ═══ */
         #top.hero-section {
             position: relative;
             overflow: clip;
@@ -138,8 +138,8 @@
         .h-plan:hover { background: #c8c8c8; }
 
         /* Recherche et MENU : sur desktop ils vivent dans le dock flottant une fois le hero
-           dépassé ; sur mobile ils restent dans la barre du hero */
-        .h-search, .h-menu { display: none; }
+           dépassé ; sur mobile ils n'apparaissent que dans le dock flottant */
+        .h-search, .h-menu, .h-services { display: none; }
 
         .h-search {
             width: 52px; height: 52px; border-radius: 999px;
@@ -214,72 +214,54 @@
             pointer-events: none; user-select: none;
         }
 
-        /* ── Mobile : l'ancien hero sombre est conservé — fond photo dédié + voile global,
-           dégradé noir depuis le bas, logo blanc centré en absolu (centrage exact), nav masquée,
-           la loupe part à l'extrême gauche et MENU à l'extrême droite — les trois éléments
-           partagent la même ligne, alignés et à la même hauteur que le logo ── */
+        /* ── Mobile (≤ 767px) : même maquette que l'ordinateur, en plus dense — fond blanc,
+           logo noir à gauche, bouton « Services » à droite, titre + sous-titre + pilule
+           « Planifier un échange » centrés, appareil photo ancré en bas (légèrement plus large
+           que l'écran, comme sur la maquette 9:16). Recherche et MENU restent dans le dock
+           flottant une fois le hero dépassé. ── */
         @media (max-width: 767px) {
-            #top.hero-section {
-                background:
-                    linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.55) 100%),
-                    #000000 url('Studio futuriste bleu aux reflets symétriques.png') center top / cover no-repeat;
+            .hero-inner { padding: 0; }
+            .hero-bar {
+                grid-template-columns: 1fr auto; gap: 12px;
+                padding: clamp(20px, 6.5svh, 64px) clamp(20px, 7.8vw, 44px) 0;
             }
-            #top.hero-section::after {
-                content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-                background: linear-gradient(to top, #000000 0%, transparent 50%);
-            }
-            .hero-visual { display: none; }
-            .hero-logo .logo-dark { display: none; }
-            .hero-logo .logo-light { display: inline-block; }
-            .txt-mobile { display: inline; }
-            .txt-desktop { display: none; }
-            .h-plan { display: none; }
-            .h-search { display: grid; }
-            .h-menu { display: inline-flex; }
+            .hero-logo img { height: clamp(36px, 8.6vw, 48px); }
+            .hero-logo .logo-light { display: none; }
+            .h-plan, .h-search, .h-menu { display: none; }
+            .hero-actions { grid-column: 2; justify-self: end; }
 
-            .hero-bar { grid-template-columns: 1fr; padding: 0; }
-            .hero-logo {
-                position: absolute; left: 0; right: 0;
-                margin: 0 auto; width: max-content;
+            /* Bouton « Services » — pilule noire, renvoie à la page services */
+            #top .h-services {
+                display: inline-flex; align-items: center; justify-content: center;
+                height: clamp(38px, 8.6vw, 48px); padding: 0 clamp(22px, 5.2vw, 30px);
+                border-radius: clamp(8px, 2vw, 12px);
+                background: #1e1e1e;
+                font-family: 'Jost', sans-serif; font-weight: 400;
+                font-size: clamp(13px, 3.05vw, 17px); letter-spacing: 0;
+                color: #FFFFFF; text-decoration: none; white-space: nowrap;
+                transition: background .25s ease;
             }
-            .hero-actions { grid-column: 1; justify-self: stretch; width: 100%; justify-content: space-between; }
-        }
+            #top .h-services:hover { background: #000000; }
 
-        /* ── Mobile : mêmes éléments, tailles réduites. Les bulles recherche et MENU sont
-           calées sur la hauteur du logo (40px) ; le CTA redevient une pastille bordée,
-           plus discrète et mieux posée ── */
-        @media (max-width: 767px) {
-            .hero-inner { padding: 14px 18px 0; }
-            .hero-logo img { height: 40px; }
-            .h-search { width: 40px; height: 40px; border-width: 2px; }
-            .h-search svg { width: 15px; height: 15px; }
-            .h-menu { height: 40px; padding: 0 16px; border-width: 2px; font-size: 11px; }
-            .hero-body { padding: 0 18px 28px; }
-            .hero-title {
-                font-family: 'Inter', sans-serif; font-weight: 200;
-                font-size: clamp(30px, 9.5vw, 46px);
-                line-height: 1.15; letter-spacing: -0.03em;
-                color: #FFFFFF;
-            }
-            .hero-sub {
-                margin-top: 18px;
-                font-family: 'Inter', sans-serif; font-weight: 300;
-                font-size: 13.5px; max-width: 92%;
-                line-height: 1.5; letter-spacing: -0.005em;
-                color: rgba(255,255,255,.8);
-            }
+            /* Corps : centré entre la barre et l'appareil (léger décalage vers le bas,
+               comme sur la maquette). Titre garde la chasse serrée de la version ordinateur ;
+               sous-titre et pilule sont moins serrés pour rester lisibles à cette taille. */
+            .hero-body { justify-content: center; padding: 2.3svh 16px 0; }
+            .hero-title { font-size: clamp(30px, 9.55vw, 52px); line-height: 1.2; letter-spacing: -0.08em; }
+            .hero-sub { margin-top: 3vw; font-size: clamp(14px, 3.41vw, 19px); letter-spacing: -0.035em; }
             .hero-cta {
-                margin-top: 30px; padding: 12px 30px;
-                border: 1px solid rgba(255,255,255,.4);
-                background: rgba(0,0,0,.14);
-                font-family: 'Inter', sans-serif; font-weight: 500; font-size: 11px;
-                letter-spacing: .22em; text-indent: .22em; text-transform: uppercase;
+                margin-top: 6.2vw; padding: 0 20px;
+                height: clamp(44px, 10.5vw, 58px); border-radius: 100px;
+                font-size: clamp(16px, 3.9vw, 22px); letter-spacing: -0.03em;
+            }
+
+            /* Appareil : 108,6 % de la largeur (maquette 9:16), au moins 1/3 de la hauteur
+               d'écran visible avant rognage, bas de l'image légèrement sous le bord */
+            .hero-camera {
+                width: max(108.6vw, 59.8svh); height: auto; max-width: none;
+                margin-bottom: calc(max(108.6vw, 59.8svh) * -0.055);
             }
         }
-
-        /* ── Textes du hero : la version ordinateur porte les textes de la maquette Figma,
-           la version mobile conserve les anciens — on bascule par breakpoint. ── */
-        .txt-mobile { display: none; }
 
         /* ── Naissance du hero (à l'arrivée sur la page) ── */
         #top .hero-logo, #top .hero-nav, #top .hero-actions,
@@ -847,8 +829,8 @@
 
         <!-- ═══════════════ HERO — reprise de la maquette Figma : fond blanc, logo noir à gauche,
              liens services · portfolio au centre, « Planifier un échange » à droite, titre + pilule CTA,
-             appareil photo ancré au bas. La version mobile (fond photo sombre, logo centré,
-             loupe + MENU) reste pilotée par le CSS. ═══════════════ -->
+             appareil photo ancré au bas. En mobile (≤ 767px) le CSS reprend la même maquette :
+             logo noir + bouton « Services », même titre, même appareil. ═══════════════ -->
         <section id="top" class="hero-section">
 
             <div class="hero-inner">
@@ -866,6 +848,7 @@
 
                     <div class="hero-actions">
                         <button type="button" class="h-plan" onclick="openDrawer(event)">Planifier un échange</button>
+                        <a class="h-services" href="services.html">Services</a>
                         <button type="button" class="h-search" onclick="toggleSearch(event)" aria-label="Rechercher sur le site">
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
                                 <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line>
@@ -876,20 +859,11 @@
                 </div>
 
                 <div class="hero-body">
-                    <h1 class="hero-title">
-                        <span class="txt-mobile">Là où votre<br>image prend vie.</span>
-                        <span class="txt-desktop">Faites vivre votre image !</span>
-                    </h1>
+                    <h1 class="hero-title">Faites vivre votre image !</h1>
 
-                    <p class="hero-sub">
-                        <span class="txt-mobile">Création de contenu &amp; communication digitale<br>pour les marques, les lieux et les événements.</span>
-                        <span class="txt-desktop">Chaque visuel pensé pour marquer les esprits</span>
-                    </p>
+                    <p class="hero-sub">Chaque visuel pensé pour marquer les esprits</p>
 
-                    <a class="hero-cta" href="services.html">
-                        <span class="txt-mobile">Nos services</span>
-                        <span class="txt-desktop">Découvrir nos services</span>
-                    </a>
+                    <a class="hero-cta" href="services.html">Découvrir nos services</a>
                 </div>
 
                 <div class="hero-visual" aria-hidden="true">
