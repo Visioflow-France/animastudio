@@ -73,16 +73,10 @@
 
         /* ═══ HERO — maquettes Figma « Faites vivre votre image ! » (ordinateur + mobile).
            Plein écran (100svh), fond blanc, logo noir à gauche, liens services · portfolio au centre,
-<<<<<<< HEAD
            bouton « Planifier un échange » (gris clair) à droite, titre + sous-titres gris + pilule CTA
            noire, appareil photo ancré au bas de l'écran. La version mobile suit la maquette dédiée :
            pilule « Services » noire à droite, CTA « Planifier un échange » qui ouvre le formulaire,
            appareil photo débordant des deux bords. ═══ */
-=======
-           bouton « Planifier un échange » à droite, titre + sous-titre + pilule CTA noire,
-           appareil photo ancré au bas de l'écran. La version mobile (≤ 767px) reprend la même
-           maquette en plus dense : logo noir + bouton « Services », même titre, même appareil. ═══ */
->>>>>>> b3a9822a3e4e214664e3997ff10e8f0681367d57
         #top.hero-section {
             position: relative;
             overflow: clip;
@@ -144,7 +138,6 @@
         }
         .h-plan:hover { background: #c8c8c8; }
 
-<<<<<<< HEAD
         /* Bouton « Services » — pilule noire du hero mobile (le desktop garde les liens textuels) */
         .h-services {
             display: none;
@@ -158,18 +151,6 @@
             letter-spacing: -0.07em;
             color: #FFFFFF; text-decoration: none; white-space: nowrap;
             transition: background .25s ease;
-=======
-        /* Recherche et MENU : sur desktop ils vivent dans le dock flottant une fois le hero
-           dépassé ; sur mobile ils n'apparaissent que dans le dock flottant */
-        .h-search, .h-menu, .h-services { display: none; }
-        .hero-br, .cta-mobile { display: none; }
-
-        .h-search {
-            width: 52px; height: 52px; border-radius: 999px;
-            border: 2.5px solid #FFFFFF; background: rgba(12,10,9,.38);
-            place-items: center; color: #fff; cursor: pointer;
-            transition: background .25s ease, color .25s ease;
->>>>>>> b3a9822a3e4e214664e3997ff10e8f0681367d57
         }
         .h-services:hover { background: #000000; }
         .h-services:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
@@ -234,7 +215,6 @@
             pointer-events: none; user-select: none;
         }
 
-<<<<<<< HEAD
         /* ── Mobile : le hero reprend la maquette mobile — même hero clair que sur ordinateur :
            logo noir en haut à gauche, pilule noire « Services » en haut à droite (à la place des
            liens), titre en Instrument Sans noir, sous-titres gris, CTA « Planifier un échange »
@@ -273,59 +253,6 @@
                 height: auto;
                 width: 123.6%; margin-left: -13.9%;
                 max-width: none;
-=======
-        /* ── Mobile (≤ 767px) : maquette 9:16 — fond blanc, logo noir à gauche, bouton
-           « Services » à droite (pilule #1e1e1e), titre noir, sous-titre gris #8e8e93 sur deux
-           lignes, pilule noire « Planifier un échange », appareil photo collé en bas.
-           Recherche et MENU restent dans le dock flottant une fois le hero dépassé. ── */
-        @media (max-width: 767px) {
-            .hero-inner { padding: 0; }
-            .hero-bar {
-                grid-template-columns: 1fr auto; gap: 12px;
-                padding: clamp(20px, 3.7svh, 48px) clamp(20px, 8vw, 46px) 0;
-            }
-            .hero-logo img { height: clamp(38px, 8.7vw, 54px); }
-            .hero-logo .logo-light { display: none; }
-            .h-plan, .h-search, .h-menu { display: none; }
-            .hero-actions { grid-column: 2; justify-self: end; }
-
-            /* Bouton « Services » — pilule noire, renvoie à la page services */
-            #top .h-services {
-                display: inline-flex; align-items: center; justify-content: center;
-                height: clamp(38px, 8.7vw, 54px); padding: 0 clamp(24px, 5.5vw, 34px);
-                border-radius: clamp(10px, 2.6vw, 16px);
-                background: #1e1e1e;
-                font-family: 'Jost', sans-serif; font-weight: 400;
-                font-size: clamp(13px, 3vw, 18px); letter-spacing: 0;
-                color: #FFFFFF; text-decoration: none; white-space: nowrap;
-                transition: background .25s ease;
-            }
-            #top .h-services:hover { background: #000000; }
-
-            /* Corps : bloc centré entre la barre et l'appareil, décalé vers le bas
-               comme sur la maquette. */
-            .hero-body { justify-content: center; padding: 12.9svh 16px 0; }
-            .hero-title { font-size: clamp(32px, 9.9vw, 56px); line-height: 1.2; letter-spacing: -0.083em; }
-            .hero-sub {
-                margin-top: 1vw; max-width: none;
-                font-size: clamp(15px, 3.67vw, 21px); line-height: 2; letter-spacing: -0.035em;
-                color: #8e8e93;
-            }
-            .hero-br { display: inline; }
-            .cta-desktop { display: none; }
-            .cta-mobile { display: inline; }
-            .hero-cta {
-                margin-top: 7.5vw; padding: 0 27px;
-                height: clamp(48px, 12.1vw, 70px); border-radius: 100px;
-                font-size: clamp(17px, 4vw, 23px); letter-spacing: -0.03em;
-            }
-
-            /* Appareil : 112,5 % de la largeur (maquette 9:16), au moins 35 % de la hauteur
-               d'écran, bas de l'image collé au bord inférieur */
-            .hero-camera {
-                width: max(112.5vw, 35.5svh); height: auto; max-width: none;
-                margin-bottom: 0;
->>>>>>> b3a9822a3e4e214664e3997ff10e8f0681367d57
             }
         }
 
@@ -893,17 +820,10 @@
 
     <main id="main" class="flex-grow">
 
-<<<<<<< HEAD
         <!-- ═══════════════ HERO — reprise des maquettes Figma (ordinateur + mobile) : fond blanc,
              logo noir à gauche, liens services · portfolio au centre, « Planifier un échange » à droite,
              titre + sous-titres gris + pilule CTA. Sur mobile : pilule « Services » noire à droite,
              CTA « Planifier un échange » (ouvre le formulaire) et appareil photo débordant. ═══════════════ -->
-=======
-        <!-- ═══════════════ HERO — reprise de la maquette Figma : fond blanc, logo noir à gauche,
-             liens services · portfolio au centre, « Planifier un échange » à droite, titre + pilule CTA,
-             appareil photo ancré au bas. En mobile (≤ 767px) le CSS reprend la même maquette :
-             logo noir + bouton « Services », même titre, même appareil. ═══════════════ -->
->>>>>>> b3a9822a3e4e214664e3997ff10e8f0681367d57
         <section id="top" class="hero-section">
 
             <div class="hero-inner">
@@ -921,34 +841,16 @@
                     <div class="hero-actions">
                         <button type="button" class="h-plan" onclick="openDrawer(event)">Planifier un échange</button>
                         <a class="h-services" href="services.html">Services</a>
-<<<<<<< HEAD
-=======
-                        <button type="button" class="h-search" onclick="toggleSearch(event)" aria-label="Rechercher sur le site">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-                                <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line>
-                            </svg>
-                        </button>
-                        <button type="button" class="h-menu" onclick="toggleMenu(event)">MENU</button>
->>>>>>> b3a9822a3e4e214664e3997ff10e8f0681367d57
                     </div>
                 </div>
 
                 <div class="hero-body">
                     <h1 class="hero-title">Faites vivre votre image !</h1>
 
-<<<<<<< HEAD
                     <p class="hero-sub">Chaque visuel pensé pour marquer les esprits<br>Du cadrage au rendu final</p>
 
                     <a class="hero-cta hero-cta-link" href="services.html">Découvrir nos services</a>
                     <button type="button" class="hero-cta hero-cta-drawer" onclick="openDrawer(event)">Planifier un échange</button>
-=======
-                    <p class="hero-sub">Chaque visuel pensé pour marquer les esprits <br class="hero-br">Du cadrage au rendu final</p>
-
-                    <a class="hero-cta" href="services.html" onclick="return heroCta(event)">
-                        <span class="cta-desktop">Découvrir nos services</span>
-                        <span class="cta-mobile">Planifier un échange</span>
-                    </a>
->>>>>>> b3a9822a3e4e214664e3997ff10e8f0681367d57
                 </div>
 
                 <div class="hero-visual" aria-hidden="true">
@@ -1558,13 +1460,6 @@
         const drawer = document.getElementById('booking-drawer');
 
         function drawerIsOpen() { return drawer.classList.contains('open'); }
-
-        // Sur mobile la pilule du hero s'appelle « Planifier un échange » : elle ouvre le
-        // formulaire de réservation au lieu de renvoyer aux services.
-        function heroCta(e) {
-            if (window.matchMedia('(max-width: 767px)').matches) { openDrawer(e); return false; }
-            return true;
-        }
 
         function openDrawer(e) {
             aimPanelAt(drawer, e);
