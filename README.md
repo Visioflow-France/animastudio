@@ -17,12 +17,12 @@ Contenu de marque issu du profil Instagram [@anima.studio.ch](https://instagram.
 
 Le hero de l'accueil (refait de zéro) combine :
 
-- **Fond** : `studio_minimaliste_16x9_1920x1080.png` sur ordinateur — affichée **telle quelle** en qualité maximale, image entière jamais rognée, marges fond noir — et `Studio futuriste bleu aux reflets symétriques.png` sur mobile, plein écran centré ;
+- **Fond** : `studio_minimaliste_16x9_1920x1080.png` sur ordinateur — affichée **telle quelle** en qualité maximale, image entière jamais rognée, marges fond noir ;
 - **Logo** : `LOGO BLANC.png` (découpé au pixel : `logo_blanc_web.png`) en haut à gauche ;
 - **Navbar** : pilule **bordure blanche 2,5 px** (Accueil · Services · À propos · Portfolio) + loupe et MENU à droite ;
 - **Titre** : « Là où votre image prend vie. » en **Inter médium** à chasse serrée, centré et ancré en bas de l'écran — bloc de phrases minimal façon affiche : titre, sous-titre fin légèrement transparent, deux pilules bordées (« Nos services », « Portfolio ») et un petit lien « Découvrir le studio → » en dessous ; posé directement sur la photo sans panneau, calqué sur la référence « La confiance au volant. »
 
-Le tout en HTML/CSS fluide (aucun flou nulle part), animé en cascade au chargement, et responsive : colonne à gauche sur ordinateur, empilement natif sur mobile.
+Le tout en HTML/CSS fluide (aucun flou nulle part), animé en cascade au chargement, et responsive : sur mobile (≤ 767px) le hero reprend la même maquette en 9:16 — fond blanc, logo noir à gauche, bouton « Services » à droite, même titre et même sous-titre centrés, appareil photo ancré en bas ; la recherche et le menu y restent accessibles via le dock flottant dès que le hero est dépassé.
 
 | Page | Contenu |
 |---|---|
