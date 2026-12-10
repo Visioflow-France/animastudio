@@ -433,72 +433,62 @@
             text-decoration: underline; text-underline-offset: 3px;
         }
 
-        /* ═══ FOOTER — grille éditoriale de studio sur fond blanc : quatre colonnes d'infos
-           à labels mono, filet de base, puis le mot-symbole ANIMA en très grand caractère
-           qui passe sous le bord bas de la page (geste signature des footers de studios). ═══ */
+        /* ═══ FOOTER — maquette Figma « Page blanche » (1920×1080) : trois colonnes de liens
+           réparties sur toute la largeur (titres en gras, liens en régulier, contenu centré),
+           copyright gris centré, puis le visuel ANIMA en nuages pleine largeur qui ferme la
+           page. Typographie Inter ample, noire sur blanc — les tailles suivent la largeur
+           d'écran (~40px de texte à 1920, comme la maquette). ═══ */
         .site-footer {
             position: relative; overflow: clip;
             background: #ffffff; color: #131313;
-            border-top: 1px solid rgba(19,19,19,.08);
-            padding-top: 96px;
-            /* Marge basse : le dock flottant du site flotte dans ce blanc, jamais sur les lettres */
-            padding-bottom: 112px;
+            padding-top: clamp(96px, 14vw, 268px);
         }
-        .footer-inner { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
-        .footer-grid { display: grid; grid-template-columns: 1.45fr 1fr 1.15fr .8fr; gap: 56px; }
-        .footer-col { display: flex; flex-direction: column; align-items: flex-start; }
-        .footer-col > * + * { margin-top: 16px; }
-        .footer-label {
-            font-family: 'IBM Plex Mono', monospace; font-weight: 400;
-            font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase;
-            color: rgba(19,19,19,.32);
+        .footer-cols {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            justify-items: center; align-items: start;
+            gap: 48px 24px;
+            padding: 0 clamp(20px, 4vw, 80px);
         }
-        .footer-about {
-            max-width: 30ch;
-            font-family: 'Inter', sans-serif; font-weight: 300;
-            font-size: 13.5px; line-height: 1.75; letter-spacing: -0.02em;
-            color: rgba(19,19,19,.45); text-wrap: pretty;
-        }
-        .footer-cities {
-            font-family: 'Inter', sans-serif; font-weight: 300;
-            font-size: 13.5px; line-height: 1.9; letter-spacing: -0.02em;
-            color: rgba(19,19,19,.45);
+        .footer-col { display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .footer-head {
+            margin: 0 0 clamp(24px, 2.9vw, 56px);
+            font-family: 'Inter', sans-serif; font-weight: 600;
+            font-size: clamp(17px, 2.08vw, 40px);
+            letter-spacing: -0.02em;
+            color: #000000;
         }
         .footer-col a, .footer-col button {
             font-family: 'Inter', sans-serif; font-weight: 400;
-            font-size: 14px; letter-spacing: -0.1px;
-            color: rgba(19,19,19,.62); text-decoration: none;
+            font-size: clamp(17px, 2.08vw, 40px);
+            letter-spacing: -0.02em;
+            color: #000000; text-decoration: none;
             background: none; border: 0; padding: 0; cursor: pointer;
-            transition: color .25s ease;
+            transition: opacity .25s ease;
         }
-        .footer-col a:hover, .footer-col button:hover { color: #131313; }
+        .footer-col a + a, .footer-col a + button, .footer-col button + a { margin-top: clamp(20px, 2.1vw, 40px); }
+        .footer-col a:hover, .footer-col button:hover { opacity: .55; }
         .footer-col a:focus-visible, .footer-col button:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
-        .footer-base {
-            margin-top: 80px; padding: 22px 0 26px;
-            border-top: 1px solid rgba(19,19,19,.08);
-            display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 24px;
-            font-family: 'Inter', sans-serif; font-weight: 300;
-            font-size: 11.5px; color: rgba(19,19,19,.38);
+        .footer-copyright {
+            margin: clamp(64px, 7.3vw, 140px) 0 0;
+            text-align: center;
+            font-family: 'Inter', sans-serif; font-weight: 400;
+            font-size: clamp(13px, 1.3vw, 25px);
+            letter-spacing: -0.02em;
+            color: #9a9aa0;
         }
-        .footer-base a { color: rgba(19,19,19,.38); text-decoration: none; transition: color .25s ease; }
-        .footer-base a:hover { color: #131313; }
-        .footer-base a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
-        /* Mot-symbole géant : Inter fin, quasi pleine largeur, posé au-dessus du dock flottant */
-        .footer-mark {
-            display: block; width: max-content; margin: 72px auto 0;
-            font-family: 'Inter', sans-serif; font-weight: 300;
-            font-size: clamp(64px, 24vw, 500px);
-            line-height: .9; letter-spacing: -.02em; white-space: nowrap;
-            color: #131313; text-decoration: none;
+        /* Visuel final : lettres ANIMA en nuages, pleine largeur, collé au bas de la page */
+        .footer-visual {
+            display: block; width: 100%; height: auto;
+            margin-top: clamp(8px, 0.85vw, 16px);
+            pointer-events: none; user-select: none;
         }
-        .footer-mark .star-spin { font-size: .13em; position: relative; top: -3.4em; margin-left: .1em; color: #FF4D00; }
-        .footer-mark:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; border-radius: 8px; }
-        @media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 44px 32px; } }
-        @media (max-width: 539px) {
-            .site-footer { padding-top: 72px; }
-            .footer-inner { padding: 0 22px; }
-            .footer-grid { grid-template-columns: 1fr; gap: 40px; }
-            .footer-base { margin-top: 56px; }
+        /* ── Mobile : les trois colonnes s'empilent, mêmes styles centrés ── */
+        @media (max-width: 767px) {
+            .site-footer { padding-top: 96px; }
+            .footer-cols { grid-template-columns: 1fr; gap: 56px; }
+            .footer-head { margin-bottom: 24px; }
+            .footer-col a + a, .footer-col a + button { margin-top: 20px; }
+            .footer-copyright { margin-top: 72px; }
         }
 
         /* ═══ HEADER en zone claire : logo noir (crossfade) + liens et boutons sombres ═══ */
@@ -952,44 +942,33 @@
 
     </main>
 
-    <!-- ═══════════════ FOOTER — grille éditoriale de studio + mot-symbole géant ═══════════════ -->
+    <!-- ═══════════════ FOOTER — maquette Figma « Page blanche » : trois colonnes de liens centrées,
+         copyright, visuel ANIMA en nuages pleine largeur en bas de page ═══════════════ -->
     <footer class="site-footer">
-        <div class="footer-inner">
-            <div class="footer-grid">
-
-                <div class="footer-col">
-                    <p class="footer-label">Le studio</p>
-                    <p class="footer-about">Création de contenu &amp; communication digitale pour les marques, les lieux et les événements — en Suisse et à l'international.</p>
-                </div>
-
-                <nav class="footer-col" aria-label="Pied de page — navigation">
-                    <p class="footer-label">Navigation</p>
-                    <a href="index.html">Accueil</a>
-                    <a href="services.html">Services</a>
-                    <a href="portfolio.html">Portfolio</a>
-                </nav>
-
-                <div class="footer-col">
-                    <p class="footer-label">Contact</p>
-                    <a href="mailto:contact@anima.studio.ch">contact@anima.studio.ch</a>
-                    <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
-                    <button type="button" onclick="openDrawer(event)">Prendre rendez-vous</button>
-                </div>
-
-                <div class="footer-col">
-                    <p class="footer-label">Basés à</p>
-                    <p class="footer-cities">Lausanne<br>Genève<br>Suisse</p>
-                </div>
-
+        <nav class="footer-cols" aria-label="Pied de page">
+            <div class="footer-col">
+                <p class="footer-head">Le site</p>
+                <a href="services.html">Services</a>
+                <a href="portfolio.html">Portfolio</a>
             </div>
 
-            <div class="footer-base">
-                <span>© 2026 Anima Studio CH — Tous droits réservés</span>
-                <a href="#top">Retour en haut ↑</a>
+            <div class="footer-col">
+                <p class="footer-head">Rendez-vous</p>
+                <button type="button" onclick="openDrawer(event)">Prendre rendez-vous</button>
+                <a href="mailto:contact@anima.studio.ch">Une question ?</a>
             </div>
-        </div>
 
-        <a href="index.html" class="footer-mark" aria-label="ANIMA Studio — Accueil">ANIMA<span class="star-spin" aria-hidden="true">✦</span></a>
+            <div class="footer-col">
+                <p class="footer-head">Légal</p>
+                <!-- pages légales à créer : liens temporaires -->
+                <a href="#">Mentions légales</a>
+                <a href="#">Vos données</a>
+            </div>
+        </nav>
+
+        <p class="footer-copyright">© 2026 Anima Studio · Suisse</p>
+
+        <img class="footer-visual" src="footer_anima_nuages.png" alt="" draggable="false" loading="lazy">
     </footer>
 
     <!-- ═══════════════ DOCK FLOTTANT — actions rapides en bas d'écran (chorégraphie portée de tekiyo.eu) ═══════════════
