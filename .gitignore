@@ -8,7 +8,7 @@ Thumbs.db
 # Node / builds
 node_modules/
 .vercel/
-public/
+/public/
 
 # App services (Next.js)
 services-app/node_modules/
