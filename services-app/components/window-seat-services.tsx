@@ -18,8 +18,10 @@ import { ArrowDown, ArrowRight } from "lucide-react";
    fenêtre remplit l'écran et la caméra continue à travers elle.
 
    Adaptation de « Window Seat Depth Hero » (21st.dev, systra-tools) :
-   quatre fenêtres cliquables au lieu de cinq, textes en français, tout
-   le reste — shaders, caméra, couleurs, typographie — inchangé. */
+   quatre fenêtres au lieu de cinq, textes en français, et surtout le
+   choix de la fenêtre : cliquer une fenêtre la choisit et le
+   défilement joue le même vol — caméra, nuages, vue — dans celle-là.
+   Tout le reste — shaders, couleurs, typographie — inchangé. */
 
 /* ---------- contenu ---------- */
 
@@ -397,6 +399,7 @@ function useWindowWalk({
   overRef,
   progress,
   enabled,
+  focusRef,
 }: {
   canvasRef: RefObject<HTMLCanvasElement | null>;
   frameRef: RefObject<HTMLDivElement | null>;
@@ -404,6 +407,7 @@ function useWindowWalk({
   overRef: RefObject<HTMLDivElement | null>;
   progress: MotionValue<number>;
   enabled: boolean;
+  focusRef: RefObject<number>;
 }) {
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
 
@@ -525,25 +529,43 @@ function useWindowWalk({
     let walk: Walk | null = null;
     let walkKey = "";
 
-    const middle = (layer: HTMLElement) => {
-      const fig = layer.querySelectorAll<HTMLElement>("[data-window]")[MIDDLE];
+    /* La fenêtre visée par la caméra : celle qu'on a choisie au clic,
+       sinon celle du milieu. Relu à chaque frame, sans remonter le canvas. */
+    const middle = (layer: HTMLElement, index: number) => {
+      const fig = layer.querySelectorAll<HTMLElement>("[data-window]")[index];
       return {
         fig,
         reveal: fig?.querySelector<HTMLElement>("[data-reveal]") ?? null,
         pane: fig?.querySelector<HTMLElement>("[data-pane]") ?? null,
       };
     };
-    const wallMid = middle(wall);
-    const overMid = middle(over);
+    let focus = focusRef.current;
+    let wallMid = middle(wall, focus);
+    let overMid = middle(over, focus);
     const row = wall.querySelector<HTMLElement>("[data-row]");
     const grain = wall.querySelector<HTMLElement>("[data-grain]");
-    const wallView = wallMid.pane?.querySelector<HTMLImageElement>("img") ?? null;
+    let wallView = wallMid.pane?.querySelector<HTMLImageElement>("img") ?? null;
+    /* La rangée défile horizontalement quand elle déborde (mobile) :
+       on la centre au départ, pour montrer d'abord les fenêtres du milieu. */
+    const centerRow = () => {
+      if (!row) return;
+      const d = row.scrollWidth - row.clientWidth;
+      if (d > 1 && row.scrollLeft === 0) row.scrollLeft = d / 2;
+    };
+    centerRow();
 
     const put = (el: HTMLElement | null, prop: "transform" | "visibility", value: string) => {
       if (el && el.style[prop] !== value) el.style[prop] = value;
     };
 
     const draw = (dt: number) => {
+      if (focusRef.current !== focus) {
+        focus = focusRef.current;
+        wallMid = middle(wall, focus);
+        overMid = middle(over, focus);
+        wallView = wallMid.pane?.querySelector<HTMLImageElement>("img") ?? null;
+        drawn = "";
+      }
       const w = frame.clientWidth;
       const h = frame.clientHeight;
       const fig = wallMid.fig;
@@ -554,13 +576,15 @@ function useWindowWalk({
       stepSpring(lean, pointer.x + swayX, pointer.y + swayY, 22, dt);
 
       const p = progress.get();
-      const key = [w, h, p, lean.x, lean.y, ready ? 1 : 0].map((v) => v.toFixed(4)).join();
+      const key = [w, h, p, lean.x, lean.y, row.scrollLeft, ready ? 1 : 0]
+        .map((v) => v.toFixed(4))
+        .join();
       if (key === drawn) return false;
       drawn = key;
 
       const fw = fig.offsetWidth;
       const fh = fig.offsetHeight;
-      const cx = row.offsetLeft + fig.offsetLeft + fw / 2;
+      const cx = row.offsetLeft + fig.offsetLeft + fw / 2 - row.scrollLeft;
       const cy = row.offsetTop + fig.offsetTop + fh / 2;
       const hx = fw * (0.5 - PANE_INSET);
       const hy = fh * (0.5 - PANE_INSET);
@@ -680,9 +704,11 @@ function useWindowWalk({
       frame.addEventListener("pointermove", onPointer);
       frame.addEventListener("pointerleave", onLeave);
     }
+    if (row) row.addEventListener("scroll", wake, { passive: true });
     const off = progress.on("change", wake);
     const ro = new ResizeObserver(() => {
       drawn = "";
+      centerRow();
       wake();
     });
     ro.observe(frame);
@@ -720,6 +746,7 @@ function useWindowWalk({
       canvas.removeEventListener("webglcontextlost", onLost);
       frame.removeEventListener("pointermove", onPointer);
       frame.removeEventListener("pointerleave", onLeave);
+      if (row) row.removeEventListener("scroll", wake);
       [wall, over].forEach((layer) => {
         layer.style.transform = "";
         layer.style.visibility = "";
@@ -747,9 +774,9 @@ const OPEN_ORDER = [1, 0, 0, 1];
 
 /* Une fenêtre de cabine. `part` décide de ce que cette copie dessine : la
    couche murale dessine le cadre, le renforcement et chaque vue sauf celle
-   du milieu ; la couche au-dessus du canvas ne dessine que le store de la
-   fenêtre du milieu, exactement au même endroit. Sur le mur, chaque
-   fenêtre est un lien vers son service. */
+   qu'on vise ; la couche au-dessus du canvas ne dessine que le store de la
+   fenêtre visée, exactement au même endroit. Sur le mur, cliquer une
+   fenêtre la choisit : la caméra partira dans celle-là. */
 function CabinWindow({
   route,
   index,
@@ -757,6 +784,10 @@ function CabinWindow({
   show,
   reduce,
   labelOpacity,
+  focus,
+  chosen,
+  interactive,
+  onChoose,
 }: {
   route: Route;
   index: number;
@@ -764,10 +795,14 @@ function CabinWindow({
   show: boolean;
   reduce: boolean;
   labelOpacity?: MotionValue<number>;
+  focus: number;
+  chosen: boolean;
+  interactive: boolean;
+  onChoose: (index: number) => void;
 }) {
-  const isMiddle = index === MIDDLE;
+  const isFocus = index === focus;
   const onWall = part === "wall";
-  const drawBlind = reduce || (onWall ? !isMiddle : isMiddle);
+  const drawBlind = reduce || (onWall ? !isFocus : isFocus);
   const order = OPEN_ORDER[index];
   const open = reduce || show;
 
@@ -780,7 +815,7 @@ function CabinWindow({
           <img
             src={route.img}
             alt=""
-            className={isMiddle ? "wsd-view wsd-view-wide" : "wsd-view"}
+            className={isFocus ? "wsd-view wsd-view-wide" : "wsd-view"}
             style={{ objectPosition: route.pos }}
             decoding="async"
           />
@@ -790,20 +825,27 @@ function CabinWindow({
           <div className="wsd-blind" aria-hidden>
             <motion.div
               className="wsd-shade"
-              initial={reduce ? false : { y: "0%" }}
+              initial={reduce ? false : show ? { y: "-101%" } : { y: "0%" }}
               animate={{ y: open ? "-101%" : "0%" }}
               transition={
                 reduce
                   ? { duration: 0 }
-                  : { duration: 1.1, ease: EASE, delay: show ? 0.25 + order * 0.12 : 0 }
+                  : { duration: 1.1, ease: EASE, delay: show ? 0 : 0.25 + order * 0.12 }
               }
             />
           </div>
         )}
       </div>
       {onWall && labelOpacity && (
-        <motion.span className="wsd-winlabel" style={{ opacity: labelOpacity }}>
+        <motion.span
+          className={`wsd-winlabel${chosen ? " wsd-winlabel-chosen" : ""}`}
+          style={{ opacity: labelOpacity }}
+        >
           {route.label}
+          <span className="wsd-enter" aria-hidden="true">
+            Entrer
+            <ArrowRight className="h-3 w-3" strokeWidth={2} />
+          </span>
         </motion.span>
       )}
     </figure>
@@ -811,7 +853,19 @@ function CabinWindow({
 
   if (!onWall) return figure;
   return (
-    <a href={route.href} aria-label={route.label} className="wsd-winlink">
+    <a
+      href={route.href}
+      aria-label={route.label}
+      className="wsd-winlink"
+      onClick={
+        interactive
+          ? (e) => {
+              e.preventDefault();
+              onChoose(index);
+            }
+          : undefined
+      }
+    >
       {figure}
     </a>
   );
@@ -822,25 +876,39 @@ function WindowRow({
   show,
   reduce,
   labelOpacity,
+  focus,
+  chosenIndex,
+  interactive,
+  onChoose,
 }: {
   part: "wall" | "over";
   show: boolean;
   reduce: boolean;
   labelOpacity?: MotionValue<number>;
+  focus: number;
+  chosenIndex?: number | null;
+  interactive?: boolean;
+  onChoose?: (index: number) => void;
 }) {
   return (
     <div data-row className="wsd-row">
-      {ROUTES.map((route, i) => (
-        <CabinWindow
-          key={route.label}
-          route={route}
-          index={i}
-          part={part}
-          show={show}
-          reduce={reduce}
-          labelOpacity={labelOpacity}
-        />
-      ))}
+      <div className="wsd-rowin">
+        {ROUTES.map((route, i) => (
+          <CabinWindow
+            key={route.label}
+            route={route}
+            index={i}
+            part={part}
+            show={show}
+            reduce={reduce}
+            labelOpacity={labelOpacity}
+            focus={focus}
+            chosen={chosenIndex === i}
+            interactive={interactive ?? false}
+            onChoose={onChoose ?? (() => {})}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -911,7 +979,7 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent(
   "<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>",
 )}")`;
 
-function Arrival({ show }: { show: boolean }) {
+function Arrival({ show, chosenRoute }: { show: boolean; chosenRoute: Route | null }) {
   const fade = (delay: number) => ({
     initial: { opacity: 0, y: 14 },
     animate: show ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 },
@@ -939,7 +1007,10 @@ function Arrival({ show }: { show: boolean }) {
           {...fade(0.45)}
           className={`flex flex-wrap items-center gap-x-5 gap-y-3 ${show ? "pointer-events-auto" : ""}`}
         >
-          <TrackButton label="Demander un devis" href="mailto:contact@anima.studio.ch" />
+          <TrackButton
+            label={chosenRoute ? "Découvrir ce service" : "Demander un devis"}
+            href={chosenRoute?.href ?? "mailto:contact@anima.studio.ch"}
+          />
           <span className="text-[14px] font-medium md:text-[15px]">Devis sous 48h</span>
         </motion.div>
       </div>
@@ -973,10 +1044,20 @@ const STYLES = `
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 11svh;
+  bottom: calc(11svh - 46px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.wsd-row::-webkit-scrollbar { display: none; }
+/* La rangée tient sur une ligne ; centrée quand ça tient, pannable sinon. */
+.wsd-rowin {
   display: flex;
   justify-content: center;
   gap: clamp(56px, 5.5cqw, 120px);
+  width: max-content;
+  margin-inline: auto;
+  padding-bottom: 46px;
 }
 .wsd-win {
   position: relative;
@@ -986,7 +1067,8 @@ const STYLES = `
   margin: 0;
 }
 @container (max-width: 640px) {
-  .wsd-row { gap: 26px; bottom: 15svh; }
+  .wsd-row { bottom: calc(15svh - 46px); }
+  .wsd-rowin { gap: 26px; }
   .wsd-win { width: min(56cqw, 34svh); }
 }
 /* La fenêtre-lien : sans soulignement, zoom doux de la vue au survol. */
@@ -1008,6 +1090,21 @@ const STYLES = `
   color: rgba(31, 35, 40, 0.72);
   pointer-events: none;
 }
+/* La fenêtre choisie : son nom passe au bordeaux. */
+.wsd-winlabel-chosen { color: ${HEATHER}; font-weight: 600; }
+/* Au survol, « Entrer » glisse à côté du nom : cliquer ouvre le vol. */
+.wsd-enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 9px;
+  color: ${HEATHER};
+  opacity: 0;
+  transform: translateX(-7px);
+  transition: opacity .25s ease, transform .4s cubic-bezier(.22, 1, .36, 1);
+}
+.wsd-winlink:hover .wsd-enter, .wsd-winlink:focus-visible .wsd-enter { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .wsd-enter { transition: none; display: none; } }
 /* Le moule du cadre : éclairé d'en haut, s'arrondissant sur son bord. */
 .wsd-frame {
   position: absolute;
@@ -1082,6 +1179,30 @@ export function WindowSeatServices() {
     }
   });
 
+  /* La fenêtre choisie au clic (sinon celle du milieu) : c'est dans celle-là
+     que la caméra vole, avec exactement le même voyage. Revenir tout en haut
+     rend le choix libre. */
+  const [chosen, setChosen] = useState<number | null>(null);
+  const focus = chosen ?? MIDDLE;
+  const focusRef = useRef(focus);
+  useEffect(() => {
+    focusRef.current = focus;
+  }, [focus]);
+  const autoscroll = useRef(false);
+  const chosenRef = useRef<number | null>(chosen);
+  chosenRef.current = chosen;
+
+  /* Choisir une fenêtre : le défilement s'y met en route tout seul et joue
+     le vol complet jusqu'à l'arrivée. */
+  const choose = (index: number) => {
+    setChosen(index);
+    const el = ref.current;
+    if (!el) return;
+    autoscroll.current = true;
+    const range = el.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: Math.max(1, Math.round(range * 0.82)), behavior: "smooth" });
+  };
+
   const state = useWindowWalk({
     canvasRef,
     frameRef,
@@ -1089,6 +1210,7 @@ export function WindowSeatServices() {
     overRef,
     progress: p,
     enabled: !reduce,
+    focusRef,
   });
   const live = state === "ready";
   const still = reduce || state === "failed";
@@ -1097,6 +1219,8 @@ export function WindowSeatServices() {
   useMotionValueEvent(p, "change", (v) => {
     if (v > TITLE_AT && !out) setOut(true);
     if (v < TITLE_AT - 0.06 && out) setOut(false);
+    if (v > 0.12) autoscroll.current = false;
+    if (!autoscroll.current && v < 0.015 && chosenRef.current !== null) setChosen(null);
   });
 
   const headOpacity = useTransform(p, (v) => 1 - between(v, HEAD_OUT));
@@ -1118,7 +1242,16 @@ export function WindowSeatServices() {
       >
         <div ref={wallRef} className="wsd-layer wsd-wall">
           <div data-grain className="wsd-grain" aria-hidden />
-          <WindowRow part="wall" show={show} reduce={still} labelOpacity={headOpacity} />
+          <WindowRow
+            part="wall"
+            show={show}
+            reduce={still}
+            labelOpacity={headOpacity}
+            focus={focus}
+            chosenIndex={chosen}
+            interactive={!still}
+            onChoose={choose}
+          />
         </div>
 
         {!still && (
@@ -1133,7 +1266,7 @@ export function WindowSeatServices() {
         )}
 
         <div ref={overRef} className="wsd-layer pointer-events-none z-20" aria-hidden>
-          {!still && <WindowRow part="over" show={show} reduce={still} />}
+          {!still && <WindowRow part="over" show={show} reduce={still} focus={focus} />}
         </div>
 
         <motion.div
@@ -1171,14 +1304,14 @@ export function WindowSeatServices() {
               <MaskLine show={show} delay={0.9} reduce={false}>
                 <span className="flex items-center gap-2 text-[13px] font-medium opacity-70">
                   <ArrowDown className="h-3.5 w-3.5" strokeWidth={2} />
-                  Faites défiler, entrez dans la vue
+                  Faites défiler — ou choisissez une fenêtre
                 </span>
               </MaskLine>
             </div>
           )}
         </motion.div>
 
-        {!still && <Arrival show={out} />}
+        {!still && <Arrival show={out} chosenRoute={chosen !== null ? ROUTES[chosen] : null} />}
       </div>
     </section>
   );

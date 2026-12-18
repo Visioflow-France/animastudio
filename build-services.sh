@@ -5,6 +5,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# Repartir d'un dossier propre : une copie dans un _next existant le
+# nicherait en _next/_next et casserait les chemins des chunks.
+rm -rf public
 mkdir -p public/services
 
 # Le site statique : tout le repo sauf ce qui ne doit pas être servi.
