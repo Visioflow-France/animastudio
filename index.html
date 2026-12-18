@@ -54,7 +54,10 @@
         }
         #page-shell {
             height: 100%; overflow-y: auto; overflow-x: clip;
-            background: #131313;
+            /* blanc (et non sombre) : aux frontières entre sections, un écart sub-pixel de
+               composition peut laisser transparaître une ligne d'un pixel du fond du shell ;
+               blanc, cet interstice devient invisible sur les zones claires du site */
+            background: #ffffff;
             scroll-behavior: smooth;
             transform-origin: 50% 36%;
             transition: transform .65s cubic-bezier(.3,1,.32,1), border-radius .65s ease, filter .65s ease;
@@ -221,6 +224,15 @@
             pointer-events: none; user-select: none;
         }
 
+        /* ── Fondu du bas du hero : les manches noires de l'image s'arrêtent sur une coupe nette
+           juste au-dessus de la frontière avec la section suivante ; un voile blanc de quelques
+           pixels, strictement de la couleur du fond, fond cette coupe dans le blanc. ── */
+        #top.hero-section::after {
+            content: ""; position: absolute; left: 0; right: 0; bottom: 0;
+            height: 12px; z-index: 2; pointer-events: none;
+            background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,.3) 35%, #ffffff 58%);
+        }
+
         /* ── Mobile : le hero reprend la maquette mobile — même hero clair que sur ordinateur :
            logo noir en haut à gauche, pilule noire « Services » en haut à droite (à la place des
            liens), titre en Instrument Sans noir, sous-titres gris, CTA « Planifier un échange »
@@ -293,10 +305,12 @@
            Deux phases pilotées au scroll (section épinglée ~300vh, morph rapide) :
            A · à l'arrivée depuis le hero : « Quatre expertises » en grand + sous-titre ;
            B · dès qu'on continue : le titre se réduit en surtitre discret et la bulle monte
-               prendre l'écran aux proportions de la maquette
-               (titre 95/1080, label 309/1080, desc 425/1080, capsule 510→956/1080).
+               prendre l'écran aux proportions de la maquette, l'ensemble (bulle + titre + desc)
+               remonté d'un souffle pour respirer au-dessus du bouton du bas
+               (titre ~331/1080, desc ~405/1080, capsule centre ~699/1080).
            Navigation : survol des flèches latérales = la bulle change (aucun clic requis).
-           Mobile : grille 2×2 inchangée. */
+           La capsule n'est pas cliquable : le bouton « Découvrir ce service » en bas d'écran
+           mène à la page services. Mobile : grille 2×2 inchangée. */
         .exp-section {
             position: relative; z-index: 0;
             background: #ffffff; color: #131313;
@@ -352,14 +366,12 @@
             border-radius: 999px; overflow: hidden;
             background: #ffffff;
             border: 1px solid rgba(140,163,209,.4);
-            cursor: pointer;
             -webkit-tap-highlight-color: transparent;
         }
         .exp-slide img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-        .exp-slide:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; }
         /* Flèches latérales : centrées verticalement sur la capsule, de part et d'autre */
         .exp-nav {
-            position: absolute; left: 0; right: 0; top: 67.9vh; height: 0;
+            position: absolute; left: 0; right: 0; top: 64.7vh; height: 0;
             opacity: 0; pointer-events: none;
         }
         .exp-arrow {
@@ -718,6 +730,17 @@
         #site-header.header-logo-dark .header-logo-img { opacity: 0; }
         #site-header.header-logo-dark .header-logo-img-dark { opacity: 1; }
 
+        /* Logo du site = logo du hero : en haut à gauche, même padding, même taille */
+        .header-bar {
+            display: flex; align-items: center;
+            padding: clamp(18px, 2.45vw, 47px) clamp(24px, 4.17vw, 80px) 0;
+        }
+        .header-bar img { height: clamp(40px, 2.71vw, 52px); width: auto; display: block; }
+        @media (max-width: 767px) {
+            .header-bar { padding: clamp(16px, 6.3vw, 34px) 8vw 0; }
+            .header-bar img { height: clamp(32px, 8.89vw, 48px); }
+        }
+
         /* Entrée du header au chargement */
         #site-header { animation: headerIn .8s cubic-bezier(.16,1,.3,1) both; }
         @keyframes headerIn { from { transform: translateY(-100%); } }
@@ -798,9 +821,37 @@
 
         .dock-btn:focus-visible, .dock-pill:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
 
+        /* ═══ BOUTON « DÉCOUVRIR CE SERVICE » — pendant la section « Quatre expertises », le dock
+           du bas s'efface et ce bouton noir prend sa place, avec la même chorégraphie d'apparition. ═══ */
+        #float-dock.dock-hidden { display: none !important; }
+        #exp-cta {
+            position: fixed; left: 50%;
+            bottom: max(2rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem));
+            z-index: 40; display: none; justify-content: center;
+            transform: translate(-50%, 800px); opacity: 0;
+            will-change: transform, opacity;
+        }
+        #exp-cta.is-in { display: flex; animation: dock-rise 1.1s both; }
+        .exp-cta-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            height: clamp(42px, 2.4vw, 46px);
+            padding: 0 clamp(20px, 1.35vw, 26px);
+            border: 0; border-radius: 999px;
+            background: #131313; color: #ffffff;
+            font-family: 'Jost', sans-serif; font-weight: 400;
+            font-size: clamp(14px, 0.9vw, 17px);
+            letter-spacing: -0.09em;
+            text-decoration: none; white-space: nowrap; cursor: pointer;
+            transition: background-color .25s ease, transform .2s ease;
+        }
+        .exp-cta-btn:hover { background: #000000; }
+        .exp-cta-btn:active { transform: scale(.97); }
+        .exp-cta-btn:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+
         /* Mouvement réduit : le dock apparaît sans chorégraphie */
         @media (prefers-reduced-motion: reduce) {
             #float-dock.is-in { animation: none; transform: translate(-50%, 0); opacity: 1; }
+            #exp-cta.is-in { animation: none; transform: translate(-50%, 0); opacity: 1; }
             #float-dock.is-in .dock-btn { animation: none; opacity: 1; transform: none; filter: none; }
             #float-dock.is-in .dock-pill { animation: none; width: 148px; border-radius: 999px; }
             #float-dock.is-in .dock-pill-label { animation: none; opacity: 1; }
@@ -1017,12 +1068,12 @@
          Une fois le hero dépassé, il n'affiche que le logo : liens et bulles (menu / loupe) restent
          dans le hero en haut de page, et le dock flottant en bas reprend recherche + menu au scroll. ═══════════════ -->
     <header id="site-header" class="fixed top-0 left-0 z-50 w-full is-ghost">
-        <div class="max-w-[1560px] mx-auto flex items-center justify-center gap-4 px-[18px] pt-3 pb-2 md:px-10 md:pt-4 md:pb-3">
+        <div class="header-bar">
 
-            <!-- Logo centré en haut, réduit — crossfade blanc → noir conservé pour la zone claire -->
+            <!-- Logo en haut à gauche, à la taille du hero — crossfade blanc → noir conservé pour la zone claire -->
             <a href="index.html" class="relative flex items-center group" aria-label="ANIMA Studio — Accueil">
-                <img src="logo_blanc_web.png" alt="ANIMA Studio" class="header-logo-img h-[40px] w-auto md:h-[56px]" draggable="false">
-                <img src="logo_noir_web.png" alt="" aria-hidden="true" class="header-logo-img-dark h-[40px] w-auto md:h-[56px]" draggable="false">
+                <img src="logo_blanc_web.png" alt="ANIMA Studio" class="header-logo-img" draggable="false">
+                <img src="logo_noir_web.png" alt="" aria-hidden="true" class="header-logo-img-dark" draggable="false">
             </a>
 
         </div>
@@ -1074,8 +1125,8 @@
         <!-- ═══════════════ SECTION « QUATRE EXPERTISES » — maquette Figma 1920×1080 (PC) ═══════════════
              PC : une seule capsule visible au centre avec son titre ; deux flèches sous la capsule
              font glisser le carrousel de gauche à droite (aucune rotation des cartes sur
-             elles-mêmes, mini animation « push » sur la flèche pressée). Clic sur la capsule :
-             modal à transition partagée (voile de verre, plus bas).
+             elles-mêmes, mini animation « push » sur la flèche pressée). La capsule n'est pas
+             cliquable : le bouton « Découvrir ce service » en bas d'écran mène à services.html.
              Mobile : grille 2×2 inchangée avec le même modal. -->
         <section id="expertises" class="exp-section">
             <div class="exp-pin">
@@ -1087,16 +1138,16 @@
 
                 <div class="exp-slider" id="exp-slider">
                     <div class="exp-track" id="exp-track">
-                    <div class="exp-slide" data-exp="0" role="button" tabindex="0" aria-label="Création de contenu — voir le détail">
+                    <div class="exp-slide" data-exp="0">
                         <img src="expertises/capsule-creation-contenu.png" alt="Création de contenu" draggable="false">
                     </div>
-                    <div class="exp-slide" data-exp="1" role="button" tabindex="0" aria-label="Contenu événementiel — voir le détail">
+                    <div class="exp-slide" data-exp="1">
                         <img src="expertises/capsule-evenementiel.png" alt="Contenu événementiel" draggable="false">
                     </div>
-                    <div class="exp-slide" data-exp="2" role="button" tabindex="0" aria-label="Photoshoots — voir le détail">
+                    <div class="exp-slide" data-exp="2">
                         <img src="expertises/capsule-photoshoots.png" alt="Photoshoots" draggable="false">
                     </div>
-                    <div class="exp-slide" data-exp="3" role="button" tabindex="0" aria-label="Gestion des réseaux sociaux — voir le détail">
+                    <div class="exp-slide" data-exp="3">
                         <img src="expertises/capsule-reseaux-sociaux.png" alt="Gestion des réseaux sociaux" draggable="false">
                     </div>
                 </div>
@@ -1284,6 +1335,11 @@
         </button>
     </nav>
 
+    <!-- Bouton « Découvrir ce service » — prend la place du dock du bas pendant la section « Quatre expertises » -->
+    <div id="exp-cta">
+        <a class="exp-cta-btn" href="services.html">Découvrir ce service</a>
+    </div>
+
     </div><!-- /#page-shell -->
 
     <!-- ═══════════════ PANNEAU MENU — carte blanche ≈ demi-page, jaillit de l'icône cliquée ═══════════════ -->
@@ -1434,6 +1490,8 @@
             if (!dock) return;
             const heroBar = document.querySelector('#top .hero-bar');
             const firstLight = document.getElementById('expertises') || document.getElementById('services');
+            const expPin = document.querySelector('.exp-pin');
+            const expCta = document.getElementById('exp-cta');
             const MARGE = 60; // il faut 60px de recul supplémentaire pour basculer d'un état à l'autre
 
             let shown = false;
@@ -1447,6 +1505,13 @@
                     shown = false;
                     dock.classList.remove('is-in'); // retire l'état : l'animation se rejouera à la prochaine apparition
                 }
+                // Pendant la section « Quatre expertises », le dock laisse sa place au bas de
+                // l'écran au bouton « Découvrir ce service » (même chorégraphie d'apparition).
+                const pinRect = expPin ? expPin.getBoundingClientRect() : null;
+                const pinOn = !!pinRect && pinRect.top < window.innerHeight && pinRect.bottom > 0;
+                const swap = pinOn && shown;
+                dock.classList.toggle('dock-hidden', swap);
+                if (expCta) expCta.classList.toggle('is-in', swap);
             }
 
             let syncTicking = false;
@@ -1502,12 +1567,12 @@
         };
         pageShell.addEventListener('scroll', revealPassed, { passive: true });
 
-        // ── « Quatre expertises » : carrousel horizontal à flèches + modal à transition partagée ──
+        // ── « Quatre expertises » : carrousel horizontal à flèches (+ modal réservé à la grille mobile) ──
         // PC : une seule capsule visible au centre, deux flèches dessous font glisser le carrousel
-        // de gauche à droite (aucune rotation des cartes sur elles-mêmes). Le clic sur la capsule
-        // ouvre le modal (la carte grandit jusqu'au centre dans un overlay flouté, voile de verre
-        // en cascade ; Échap / fond / ✕ pour refermer, scroll verrouillé sur #page-shell).
-        // Mobile : grille 2×2 avec le même modal.
+        // de gauche à droite (aucune rotation des cartes sur elles-mêmes). La capsule n'est pas
+        // cliquable : le bouton « Découvrir ce service » en bas d'écran mène à services.html.
+        // Mobile : grille 2×2, le tap ouvre le modal (Échap / fond / ✕ pour refermer,
+        // scroll verrouillé sur #page-shell).
         (function () {
             const strip = document.getElementById('exp-strip');
             const modal = document.getElementById('exp-modal');
@@ -1637,8 +1702,8 @@
             // Phase A (arrivée) : titre en grand + sous-titre. Phase B (en poursuivant) : le titre
             // se réduit en surtitre et la capsule + son titre montent prendre l'écran. Ensuite,
             // survoler une flèche latérale fait changer de capsule (aucun clic requis) — glissement
-            // horizontal simple, aucune rotation des cartes sur elles-mêmes. Le clic sur la
-            // capsule ouvre toujours le modal à transition partagée.
+            // horizontal simple, aucune rotation des cartes sur elles-mêmes. La capsule n'est pas
+            // cliquable : seul le bouton « Découvrir ce service » du bas mène à la page services.
             const pinEl = document.querySelector('.exp-pin');
             const sectionEl = document.getElementById('expertises');
             const expTitle = pinEl ? pinEl.querySelector('.exp-title') : null;
@@ -1749,18 +1814,19 @@
                     subEl.style.opacity = (1 - smooth(m)).toFixed(2);
 
                     // titre + description de la bulle : invisibles en A, montent à leur slot en B
-                    activeLabel.style.top = lerp(vh * 0.66, vh * 0.339, m).toFixed(1) + 'px';
+                    // (slots remontés d'un souffle pour laisser respirer au-dessus du bouton du bas)
+                    activeLabel.style.top = lerp(vh * 0.66, vh * 0.307, m).toFixed(1) + 'px';
                     activeLabel.style.opacity = smooth(m).toFixed(2);
-                    expDescEl.style.top = lerp(vh * 0.72, vh * 0.407, m).toFixed(1) + 'px';
+                    expDescEl.style.top = lerp(vh * 0.72, vh * 0.375, m).toFixed(1) + 'px';
                     expDescEl.style.opacity = smooth(m).toFixed(2);
 
                     // capsule : monte de sous le bas de l'écran vers son slot et grandit
-                    sliderEl.style.top = lerp(vh * 1.16, vh * 0.679, m).toFixed(1) + 'px';
+                    sliderEl.style.top = lerp(vh * 1.16, vh * 0.647, m).toFixed(1) + 'px';
                     sliderEl.style.transform = `translate(-50%, -50%) scale(${lerp(0.86, 1, m).toFixed(3)})`;
                     sliderEl.style.opacity = lerp(0.45, 1, smooth(m)).toFixed(2);
 
                     // flèches : apparaissent en B, centrées verticalement sur la capsule
-                    navEl.style.top = (vh * 0.679).toFixed(1) + 'px';
+                    navEl.style.top = (vh * 0.647).toFixed(1) + 'px';
                     navEl.style.opacity = smooth(m).toFixed(2);
                     // verrou déterministe basé sur le scroll instantané (pas sur la valeur lissée)
                     navEl.style.pointerEvents = morph.target > 0.5 ? 'auto' : 'none';
@@ -1782,13 +1848,8 @@
 
                 window.addEventListener('resize', () => { measure(); });
 
-                // clic (ou Entrée) sur la capsule visible : ouvre le modal
-                slides.forEach((s, i) => {
-                    s.addEventListener('click', () => { if (i === index) openModal(s); });
-                    s.addEventListener('keydown', (e) => {
-                        if ((e.key === 'Enter' || e.key === ' ') && i === index) { e.preventDefault(); openModal(s); }
-                    });
-                });
+                // clic (ou Entrée) sur la capsule visible : désactivé — le bouton
+                // « Découvrir ce service » du bas est le seul chemin vers la page services
             }
             backdrop.addEventListener('click', closeModal);
             closeBtn.addEventListener('click', closeModal);
