@@ -4,3 +4,13 @@
 # Système
 Thumbs.db
 .DS_Store
+
+# Node / builds
+node_modules/
+.vercel/
+public/
+
+# App services (Next.js)
+services-app/node_modules/
+services-app/.next/
+services-app/out/

@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  /* Export statique : la page est entièrement côté client. Le build produit
+     out/ ; build-services.sh le place sous /services/ du site principal
+     (_next/ reste à la racine, référencé par des chemins absolus). */
+  output: "export",
   turbopack: {
     rules: {
       "*.css": {
