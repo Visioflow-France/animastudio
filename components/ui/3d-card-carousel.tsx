@@ -1,10 +1,10 @@
 'use client';
 
-// Référence du composant source (21st.dev — 3d-card-carousel) dont l'animation 3D a été portée
-// en vanilla JS/CSS dans index.html (section #expertises) : le port est HORIZONTAL
-// (translateX + rotateY au lieu de translateY + rotateX), piloté par le scroll de la section
-// épinglée, avec les capsules ANIMA à la place des cartes bancaires (épaisseur 5 couches,
-// face arrière floutée avec le titre, tilt souris conservés).
+// Référence du composant source (21st.dev — 3d-card-carousel). L'animation de ce composant a
+// d'abord été portée en vanilla JS dans index.html (section #expertises), puis remplacée sur
+// demande par un carrousel horizontal simple : une capsule visible à la fois, glissement
+// gauche/droite sans rotation, deux flèches sous la capsule (mini animation « push » au clic).
+// Ce fichier sert uniquement de référence visuelle, il n'est pas exécuté par le site statique.
 
 import React, { useState, useEffect, useRef } from 'react';
 
