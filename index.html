@@ -290,51 +290,52 @@
         @keyframes spin { to { transform: rotate(360deg); } }
 
         /* ═══ SECTION « QUATRE EXPERTISES » — maquette Figma 1920×1080 (PC) ═══
-           Une seule capsule visible au centre avec son titre au-dessus ; deux flèches sous la
-           capsule font glisser le carrousel horizontalement (aucune rotation des cartes sur
-           elles-mêmes), avec une mini animation « push » sur la flèche pressée. Proportions
-           exactes de la maquette : titre 163/1080 = 15.1vh, sous-titre 291/1080 = 26.9vh,
-           label 442/1080 = 40.9vh, capsule 614→985/1080 = 56.9→91.2vh, marges fidèles. */
+           Deux phases pilotées au scroll (section épinglée ~360vh) :
+           A · à l'arrivée depuis le hero : « Quatre expertises » en grand + sous-titre ;
+           B · en continuant : le titre se réduit en surtitre discret, la capsule et son titre
+               montent et prennent l'écran aux proportions de la maquette
+               (titre 95/1080, label 309/1080, capsule 556→956/1080).
+           Navigation : survol des flèches latérales = la bulle change (aucun clic requis),
+           glissement horizontal simple, aucune rotation des cartes sur elles-mêmes.
+           Mobile : grille 2×2 inchangée. */
         .exp-section {
             position: relative; z-index: 0;
             background: #ffffff; color: #131313;
+            height: 360vh;
+            overflow: clip;
+        }
+        .exp-pin {
+            position: sticky; top: 0;
             height: 100vh; height: 100svh;
             overflow: clip;
         }
-        .exp-section > .exp-title {
-            position: absolute; top: 15.1vh; left: 0; right: 0;
-            text-align: center;
+        .exp-title, .exp-sub, .exp-active-label, .exp-slider {
+            position: absolute; left: 50%;
+            transform: translate(-50%, -50%);
+            white-space: nowrap;
+        }
+        .exp-title {
             font-family: 'Montserrat', sans-serif; font-weight: 600;
-            font-size: clamp(30px, 2.5vw, 48px);
-            line-height: 1.1; letter-spacing: -0.05em;
+            font-size: 56px; letter-spacing: -1.4px;
             color: #131313;
         }
         .exp-sub {
             font-family: 'Montserrat', sans-serif; font-weight: 500;
             font-size: clamp(14px, 1.05vw, 20px);
-            line-height: 1.5; letter-spacing: -0.01em;
+            letter-spacing: -0.01em;
             color: #131313;
         }
         .exp-sub em { font-style: italic; font-weight: 600; }
-        .exp-section > .exp-sub {
-            position: absolute; top: 26.9vh; left: 0; right: 0;
-            text-align: center;
-        }
         .exp-active-label {
-            position: absolute; top: 43vh; left: 0; right: 0;
-            text-align: center;
             font-family: 'Montserrat', sans-serif; font-weight: 600;
-            font-size: clamp(24px, 2.5vw, 48px);
-            line-height: 1.2; letter-spacing: -0.05em;
+            font-size: clamp(26px, 2.5vw, 48px);
+            letter-spacing: -0.05em;
             color: #131313;
-            transition: opacity .24s ease, transform .24s ease;
+            opacity: 0;
         }
-        .exp-active-label.swap { opacity: 0; transform: translateY(12px); }
-        .exp-slider {
-            position: absolute; top: 56.9vh; left: 50%;
-            transform: translateX(-50%);
-            overflow: hidden;
-        }
+        .exp-active-text { display: inline-block; transition: opacity .14s ease, transform .14s ease; }
+        .exp-active-text.swap { opacity: 0; transform: translateY(8px); }
+        .exp-slider { overflow: hidden; opacity: 0; }
         .exp-track {
             display: flex; gap: 28px;
             transition: transform .6s cubic-bezier(.22,1,.36,1);
@@ -350,46 +351,56 @@
         }
         .exp-slide img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
         .exp-slide:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; }
+        /* Flèches latérales : centrées verticalement sur la capsule, de part et d'autre */
         .exp-nav {
-            position: absolute; top: 92.2vh; left: 0; right: 0; height: 64px;
+            position: absolute; left: 0; right: 0; top: 70.2vh; height: 0;
+            opacity: 0; pointer-events: none;
         }
         .exp-arrow {
             position: absolute; top: 0;
+            transform: translate(-50%, -50%);
             border: 0; background: none; cursor: pointer;
-            width: 64px; height: 64px;
+            width: 72px; height: 72px;
             display: grid; place-items: center;
             color: #131313;
-            transition: transform .2s cubic-bezier(.22,1,.36,1), opacity .25s ease;
             -webkit-tap-highlight-color: transparent;
         }
-        #exp-prev { left: calc(50% - 332px); }
-        #exp-next { right: calc(50% - 332px); }
-        .exp-arrow svg { width: 46px; height: 46px; display: block; }
-        .exp-arrow:hover { transform: scale(1.14); }
-        .exp-arrow:active { transform: scale(.8); }
+        .exp-arrow svg {
+            width: 48px; height: 48px; display: block;
+            transition: transform .2s cubic-bezier(.22,1,.36,1), opacity .25s ease;
+        }
+        #exp-prev { left: calc(50% - var(--exp-half, 260px)); }
+        #exp-next { left: calc(50% + var(--exp-half, 260px)); }
+        .exp-arrow:hover svg { transform: scale(1.16); }
+        .exp-arrow:active svg { transform: scale(.78); }
         .exp-arrow:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; border-radius: 999px; }
-        .exp-arrow[disabled] { opacity: .16; pointer-events: none; }
-        .exp-arrow.nudge-l { animation: exp-nudge-l .34s cubic-bezier(.22,1,.36,1); }
-        .exp-arrow.nudge-r { animation: exp-nudge-r .34s cubic-bezier(.22,1,.36,1); }
-        @keyframes exp-nudge-l { 0% { transform: none; } 40% { transform: translateX(-9px) scale(.84); } 100% { transform: none; } }
-        @keyframes exp-nudge-r { 0% { transform: none; } 40% { transform: translateX(9px) scale(.84); } 100% { transform: none; } }
+        .exp-arrow[disabled] svg { opacity: .16; }
+        .exp-arrow.nudge-l svg { animation: exp-nudge-l .36s cubic-bezier(.22,1,.36,1); }
+        .exp-arrow.nudge-r svg { animation: exp-nudge-r .36s cubic-bezier(.22,1,.36,1); }
+        @keyframes exp-nudge-l { 0% { transform: none; } 40% { transform: translateX(-10px) scale(.82); } 100% { transform: none; } }
+        @keyframes exp-nudge-r { 0% { transform: none; } 40% { transform: translateX(10px) scale(.82); } 100% { transform: none; } }
         /* Version mobile (grille 2×2) : les éléments PC sont masqués */
         .exp-mobile {
             display: none;
             padding: 90px 24px 110px;
             flex-direction: column; align-items: center; text-align: center;
         }
+        .exp-mobile .exp-title {
+            font-family: 'Montserrat', sans-serif; font-weight: 600;
+            font-size: clamp(30px, 2.5vw, 48px);
+            line-height: 1.1; letter-spacing: -0.05em;
+            color: #131313;
+        }
+        .exp-mobile .exp-sub { margin-top: 12px; }
         @media (max-width: 640px) {
             .exp-section { height: auto; }
-            .exp-section > .exp-title, .exp-section > .exp-sub,
-            .exp-active-label, .exp-slider, .exp-nav { display: none; }
+            .exp-pin { display: none; }
             .exp-mobile { display: flex; }
         }
         /* Mouvement réduit : repli sur la grille statique, même sur PC */
         @media (prefers-reduced-motion: reduce) {
             .exp-section { height: auto !important; }
-            .exp-section > .exp-title, .exp-section > .exp-sub,
-            .exp-active-label, .exp-slider, .exp-nav { display: none !important; }
+            .exp-pin { display: none !important; }
             .exp-mobile { display: flex !important; }
         }
 
@@ -1061,13 +1072,14 @@
              modal à transition partagée (voile de verre, plus bas).
              Mobile : grille 2×2 inchangée avec le même modal. -->
         <section id="expertises" class="exp-section">
-            <h2 class="exp-title reveal">Quatre expertises</h2>
-            <p class="exp-sub reveal" style="transition-delay:.08s">Une seule exigence, <em>la perfection</em></p>
+            <div class="exp-pin">
+                <h2 class="exp-title">Quatre expertises</h2>
+                <p class="exp-sub">Une seule exigence, <em>la perfection</em></p>
 
-            <p class="exp-active-label" id="exp-active-label">Création de contenu</p>
+                <p class="exp-active-label" id="exp-active-label"><span class="exp-active-text" id="exp-active-text">Création de contenu</span></p>
 
-            <div class="exp-slider" id="exp-slider">
-                <div class="exp-track" id="exp-track">
+                <div class="exp-slider" id="exp-slider">
+                    <div class="exp-track" id="exp-track">
                     <div class="exp-slide" data-exp="0" role="button" tabindex="0" aria-label="Création de contenu — voir le détail">
                         <img src="expertises/capsule-creation-contenu.png" alt="Création de contenu" draggable="false">
                     </div>
@@ -1090,6 +1102,7 @@
                 <button type="button" class="exp-arrow" id="exp-next" aria-label="Expertise suivante">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
                 </button>
+            </div>
             </div>
 
             <div class="exp-mobile">
@@ -1609,42 +1622,56 @@
                 btn.addEventListener('click', () => openModal(btn));
             });
 
-            // ═══ Carrousel horizontal (PC) : une capsule à la fois, flèches sous la capsule ═══
-            // Glissement simple de gauche à droite (aucune rotation des cartes sur elles-mêmes),
-            // titre qui suit la capsule active, mini animation « push » sur la flèche pressée,
-            // flèches désactivées aux extrémités, flèches ← → du clavier quand la section est
-            // à l'écran. Clic sur la capsule : ouvre le modal à transition partagée.
+            // ═══ « Quatre expertises » : deux phases au scroll + carrousel à flèches (survol) ═══
+            // Phase A (arrivée) : titre en grand + sous-titre. Phase B (en poursuivant) : le titre
+            // se réduit en surtitre et la capsule + son titre montent prendre l'écran. Ensuite,
+            // survoler une flèche latérale fait changer de capsule (aucun clic requis) — glissement
+            // horizontal simple, aucune rotation des cartes sur elles-mêmes. Le clic sur la
+            // capsule ouvre toujours le modal à transition partagée.
+            const pinEl = document.querySelector('.exp-pin');
+            const sectionEl = document.getElementById('expertises');
+            const expTitle = pinEl ? pinEl.querySelector('.exp-title') : null;
+            const subEl = pinEl ? pinEl.querySelector('.exp-sub') : null;
+            const activeText = document.getElementById('exp-active-text');
+            const activeLabel = document.getElementById('exp-active-label');
             const sliderEl = document.getElementById('exp-slider');
             const trackEl = document.getElementById('exp-track');
+            const navEl = pinEl ? pinEl.querySelector('.exp-nav') : null;
             const prevBtn = document.getElementById('exp-prev');
             const nextBtn = document.getElementById('exp-next');
-            const activeLabel = document.getElementById('exp-active-label');
             const slides = trackEl ? Array.from(trackEl.children) : [];
             const COUNT = slides.length;
 
-            if (sliderEl && trackEl && COUNT > 0) {
-                let index = 0, cw = 0, ch = 0, swapTimer = 0;
+            if (pinEl && expTitle && sliderEl && COUNT > 0) {
+                let cw = 0, ch = 0;
+                let index = 0, swapTimer = 0;
+                const morph = { v: 0, target: 0 };
+                const lerp = (a, b, t) => a + (b - a) * t;
+                const clamp01 = (x) => Math.min(1, Math.max(0, x));
+                const clampNum = (v, a, b) => Math.min(b, Math.max(a, v));
+                const smooth = (x) => x * x * (3 - 2 * x);
 
                 function measure() {
                     const vw = (shell && shell.clientWidth) || window.innerWidth;
                     const vh = window.innerHeight;
                     const scale = Math.min(vw / 1920, vh / 1080);
-                    ch = Math.round(Math.min(430, Math.max(230, 371 * scale)));
-                    cw = Math.round(ch * 209 / 371);
+                    ch = Math.round(clampNum(400 * scale, 250, 470));
+                    cw = Math.round(ch * 225 / 400);
                     sliderEl.style.width = cw + 'px';
                     sliderEl.style.height = ch + 'px';
                     slides.forEach((s) => { s.style.width = cw + 'px'; s.style.height = ch + 'px'; });
-                    apply();
+                    if (navEl) navEl.style.setProperty('--exp-half', Math.round(cw / 2 + 104) + 'px');
+                    renderLoop();
                 }
 
                 function apply() {
                     trackEl.style.transform = `translateX(${(-index * (cw + 28)).toFixed(2)}px)`;
-                    if (activeLabel) {
-                        activeLabel.classList.add('swap');
+                    if (activeText) {
+                        activeText.classList.add('swap');
                         clearTimeout(swapTimer);
                         swapTimer = setTimeout(() => {
-                            activeLabel.textContent = EXP_DATA[index].title;
-                            activeLabel.classList.remove('swap');
+                            activeText.textContent = EXP_DATA[index].title;
+                            activeText.classList.remove('swap');
                         }, 140);
                     }
                     prevBtn.disabled = index === 0;
@@ -1655,25 +1682,83 @@
                     btn.classList.remove(cls);
                     void btn.offsetWidth;
                     btn.classList.add(cls);
-                    setTimeout(() => btn.classList.remove(cls), 420);
+                    setTimeout(() => btn.classList.remove(cls), 440);
                 }
 
-                function go(i) { index = Math.max(0, Math.min(COUNT - 1, i)); apply(); }
+                function go(i) { index = clampNum(i, 0, COUNT - 1); apply(); }
 
-                prevBtn.addEventListener('click', () => { nudge(prevBtn, 'nudge-l'); go(index - 1); });
-                nextBtn.addEventListener('click', () => { nudge(nextBtn, 'nudge-r'); go(index + 1); });
+                // survol d'une flèche = change de capsule ; réarmé après sortie du curseur.
+                // le clic reste accepté en secours
+                function bindArrow(btn, dir, cls) {
+                    let armed = true;
+                    btn.addEventListener('mouseenter', () => {
+                        if (!armed || btn.disabled) return;
+                        armed = false;
+                        nudge(btn, cls);
+                        go(index + dir);
+                    });
+                    btn.addEventListener('mouseleave', () => { armed = true; });
+                    btn.addEventListener('click', () => {
+                        if (btn.disabled) return;
+                        nudge(btn, cls);
+                        go(index + dir);
+                    });
+                }
+                bindArrow(prevBtn, -1, 'nudge-l');
+                bindArrow(nextBtn, 1, 'nudge-r');
 
-                // flèches ← → du clavier quand la section est à l'écran
-                window.addEventListener('keydown', (e) => {
-                    const rect = sliderEl.getBoundingClientRect();
-                    const inView = rect.top < window.innerHeight * 0.7 && rect.bottom > window.innerHeight * 0.3;
-                    if (!inView) return;
-                    if (e.key === 'ArrowLeft') { nudge(prevBtn, 'nudge-l'); go(index - 1); }
-                    else if (e.key === 'ArrowRight') { nudge(nextBtn, 'nudge-r'); go(index + 1); }
-                });
+                // ── morph des deux phases, piloté au scroll (scrub lissé) ──
+                const renderLoop = () => {
+                    const rect = sectionEl.getBoundingClientRect();
+                    const span = sectionEl.offsetHeight - window.innerHeight;
+                    const t = span > 0 ? clamp01(-rect.top / span) : 0;
+                    // palier d'accueil : 12 % de scroll où le « Quatre expertises » reste posé,
+                    // puis morph sur 34 %, puis le reste pour parcourir les bulles
+                    morph.target = smooth(clamp01((t - 0.12) / 0.34));
+                    morph.v += (morph.target - morph.v) * 0.12;
+                    const m = morph.v;
+                    const vh = window.innerHeight;
 
-                window.addEventListener('resize', measure);
-                measure();
+                    // « Quatre expertises » : grand (phase A) → surtitre discret (phase B)
+                    expTitle.style.top = lerp(vh * 0.40, vh * 0.115, m).toFixed(1) + 'px';
+                    expTitle.style.fontSize = lerp(Math.max(34, vh * 0.064), 20, m).toFixed(1) + 'px';
+                    expTitle.style.letterSpacing = lerp(-1.4, 2.6, m).toFixed(1) + 'px';
+
+                    // sous-titre : présent en A, fondu en B
+                    subEl.style.top = lerp(vh * 0.505, vh * 0.30, m).toFixed(1) + 'px';
+                    subEl.style.opacity = (1 - smooth(m)).toFixed(2);
+
+                    // titre de la bulle : invisible en A, monte à son slot en B
+                    activeLabel.style.top = lerp(vh * 0.66, vh * 0.339, m).toFixed(1) + 'px';
+                    activeLabel.style.opacity = smooth(m).toFixed(2);
+
+                    // capsule : monte de sous le bas de l'écran vers son slot et grandit
+                    sliderEl.style.top = lerp(vh * 1.16, vh * 0.702, m).toFixed(1) + 'px';
+                    sliderEl.style.transform = `translate(-50%, -50%) scale(${lerp(0.86, 1, m).toFixed(3)})`;
+                    sliderEl.style.opacity = lerp(0.45, 1, smooth(m)).toFixed(2);
+
+                    // flèches : apparaissent en B, centrées verticalement sur la capsule
+                    navEl.style.top = (vh * 0.702).toFixed(1) + 'px';
+                    navEl.style.opacity = smooth(m).toFixed(2);
+                    // verrou déterministe basé sur le scroll instantané (pas sur la valeur lissée)
+                    navEl.style.pointerEvents = morph.target > 0.5 ? 'auto' : 'none';
+                };
+
+                // boucle rendue seulement quand la section est proche du viewport
+                let running = false, rafId = 0;
+                function tick() { renderLoop(); rafId = requestAnimationFrame(tick); }
+                function startLoop() {
+                    if (running) return;
+                    running = true;
+                    measure();
+                    rafId = requestAnimationFrame(tick);
+                }
+                function stopLoop() { running = false; cancelAnimationFrame(rafId); }
+                new IntersectionObserver((entries) => {
+                    if (entries[0].isIntersecting) startLoop(); else stopLoop();
+                }, { rootMargin: '20% 0px 20% 0px' }).observe(pinEl);
+
+                window.addEventListener('resize', () => { measure(); });
 
                 // clic (ou Entrée) sur la capsule visible : ouvre le modal
                 slides.forEach((s, i) => {
