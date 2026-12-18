@@ -100,21 +100,21 @@
             flex: none;
             display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
             gap: 22px;
-            padding: clamp(18px, 2.1vw, 40px) clamp(24px, 4.17vw, 80px) 0;
+            padding: clamp(18px, 2.45vw, 47px) clamp(24px, 4.17vw, 80px) 0;
         }
         .hero-logo { display: inline-flex; grid-column: 1; justify-self: start; }
-        .hero-logo img { height: clamp(44px, 3.13vw, 60px); width: auto; display: block; }
+        .hero-logo img { height: clamp(40px, 2.71vw, 52px); width: auto; display: block; }
 
         /* Nav du hero : liens simples, minuscules, sans bande (maquette Figma) */
         .hero-nav {
             display: none; align-items: center;
-            gap: clamp(26px, 2.65vw, 51px);
+            gap: clamp(30px, 4.74vw, 91px);
             grid-column: 2; justify-self: center;
         }
         @media (min-width: 768px) { .hero-nav { display: flex; } }
         .hero-nav a {
             font-family: 'Jost', sans-serif; font-weight: 400;
-            font-size: clamp(18px, 1.67vw, 32px);
+            font-size: clamp(14px, 1.25vw, 24px);
             color: #000000; text-decoration: none;
             transition: opacity .25s ease;
         }
@@ -126,12 +126,12 @@
         /* Bouton « Planifier un échange » — pilule grise claire, ouvre le formulaire de réservation */
         .h-plan {
             display: inline-flex; align-items: center; justify-content: center;
-            height: clamp(46px, 3.44vw, 66px);
-            padding: 0 clamp(18px, 1.25vw, 24px);
+            height: clamp(40px, 2.4vw, 46px);
+            padding: 0 clamp(16px, 1.35vw, 26px);
             border: 0; border-radius: 25px;
             background: #d9d9d9;
             font-family: 'Jost', sans-serif; font-weight: 400;
-            font-size: clamp(16px, 1.46vw, 28px);
+            font-size: clamp(14px, 1.04vw, 20px);
             letter-spacing: -0.09em;
             color: #000000; cursor: pointer; white-space: nowrap;
             transition: background .25s ease;
@@ -173,7 +173,7 @@
             text-wrap: balance;
         }
         .hero-sub {
-            margin: 0 auto; max-width: 60ch;
+            margin: -7px auto 0; max-width: 60ch;
             font-family: 'Jost', sans-serif; font-weight: 400;
             font-size: clamp(15px, 1.25vw, 24px);
             line-height: 1.46; letter-spacing: -0.09em;
@@ -185,7 +185,7 @@
         .hero-cta {
             display: inline-flex; align-items: center; justify-content: center;
             white-space: nowrap;
-            margin-top: clamp(16px, 4.26svh, 46px);
+            margin-top: clamp(40px, 8.89svh, 96px);
             padding: 11px 26px;
             border: 0; border-radius: 100px;
             background: #1e1e1e;
@@ -197,20 +197,26 @@
         }
         .hero-cta:hover { background: #000000; }
         .hero-cta:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+        /* Pilule desktop calée sur la maquette 1920 : 190×50, texte 20px */
+        .hero-cta-link {
+            height: clamp(44px, 2.6vw, 50px);
+            padding: 0 clamp(16px, 1.35vw, 26px);
+        }
         .hero-cta-drawer { display: none; }
 
         /* ── Appareil photo : dernière bande du hero, centré, proportions de la maquette
-           (936×526 à 1920×1080), 14px sous la pilule CTA. S'il manque de la hauteur,
-           il se rogne par le haut. ── */
+           (842×474 à 1920×1080), 9px sous la pilule CTA, 7px au-dessus du bas d'écran.
+           S'il manque de la hauteur, il se rogne par le haut. ── */
         .hero-visual {
             flex: 0 1 auto; min-height: 0;
-            margin-top: 14px;
+            margin-top: 9px;
+            padding-bottom: 7px;
             display: flex; justify-content: center; align-items: flex-end;
             overflow: clip;
         }
         .hero-camera {
             display: block;
-            height: min(48.7svh, 27.4vw);
+            height: min(43.9svh, 43.85vw);
             width: auto; max-width: 96vw;
             pointer-events: none; user-select: none;
         }
@@ -248,7 +254,7 @@
                 font-size: clamp(15px, 4.44vw, 24px);
                 letter-spacing: -0.08em;
             }
-            .hero-visual { display: block; margin-top: clamp(28px, 4.9svh, 47px); }
+            .hero-visual { display: block; margin-top: clamp(28px, 4.9svh, 47px); padding-bottom: 0; }
             .hero-camera {
                 height: auto;
                 width: 123.6%; margin-left: -13.9%;
@@ -433,62 +439,86 @@
             text-decoration: underline; text-underline-offset: 3px;
         }
 
-        /* ═══ FOOTER — maquette Figma « Page blanche » (1920×1080) : trois colonnes de liens
-           réparties sur toute la largeur (titres en gras, liens en régulier, contenu centré),
-           copyright gris centré, puis le visuel ANIMA en nuages pleine largeur qui ferme la
-           page. Typographie Inter ample, noire sur blanc — les tailles suivent la largeur
-           d'écran (~40px de texte à 1920, comme la maquette). ═══ */
+        /* ═══ FOOTER — reproduction fidèle de la maquette référence (bandeau beige plein écran) :
+           grand titre noir centré, pilule CTA sombre, rangée de liens sociaux soulignés, puis
+           le wordmark ANIMA STUDIO en gris pâle — géant, débordant des deux bords de l'écran
+           et s'estompant vers le bas, coiffé d'une petite fleur. Toutes les tailles suivent
+           la largeur d'écran (maquette calée sur un viewport de 1178px) ; Inter à chasse
+           serrée remplace SF Pro. ═══ */
         .site-footer {
             position: relative; overflow: clip;
-            background: #ffffff; color: #131313;
-            padding-top: clamp(96px, 14vw, 268px);
+            background:
+                radial-gradient(62% 44% at 50% 14%, #fcfbf8 0%, rgba(252,251,248,0) 100%),
+                #f5f2ed;
+            color: #141414;
+            padding: clamp(64px, 7.2vw, 140px) 0 clamp(28px, 5vw, 96px);
+            text-align: center;
         }
-        .footer-cols {
-            display: grid; grid-template-columns: repeat(3, 1fr);
-            justify-items: center; align-items: start;
-            gap: 48px 24px;
-            padding: 0 clamp(20px, 4vw, 80px);
-        }
-        .footer-col { display: flex; flex-direction: column; align-items: center; text-align: center; }
-        .footer-head {
-            margin: 0 0 clamp(24px, 2.9vw, 56px);
+        .footer-title {
+            margin: 0 auto;
             font-family: 'Inter', sans-serif; font-weight: 600;
-            font-size: clamp(17px, 2.08vw, 40px);
-            letter-spacing: -0.02em;
-            color: #000000;
+            font-size: clamp(30px, 5.28vw, 102px);
+            line-height: 1.1; letter-spacing: -0.035em;
+            color: #151515;
         }
-        .footer-col a, .footer-col button {
+        .footer-cta {
+            display: inline-flex; align-items: center; justify-content: center;
+            margin-top: clamp(24px, 3.4vw, 66px);
+            padding: 0 clamp(22px, 2.3vw, 44px);
+            height: clamp(38px, 3.5vw, 68px);
+            border: 0; border-radius: 999px; cursor: pointer;
+            background: linear-gradient(180deg, #474747 0%, #232323 55%, #1c1c1c 100%);
+            box-shadow: 0 10px 24px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.16);
+            color: #ffffff;
+            font-family: 'Inter', sans-serif; font-weight: 500;
+            font-size: clamp(14px, 1.36vw, 26px); letter-spacing: -0.01em;
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+        .footer-cta:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.16); }
+        .footer-cta:active { transform: scale(.97); }
+        .footer-cta:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+        .footer-social {
+            display: flex; justify-content: center; align-items: baseline;
+            flex-wrap: wrap;
+            gap: clamp(16px, 5.8vw, 112px);
+            margin-top: clamp(56px, 8.9vw, 172px);
+            padding: 0 24px;
+        }
+        .footer-social a {
             font-family: 'Inter', sans-serif; font-weight: 400;
-            font-size: clamp(17px, 2.08vw, 40px);
-            letter-spacing: -0.02em;
-            color: #000000; text-decoration: none;
-            background: none; border: 0; padding: 0; cursor: pointer;
+            font-size: clamp(13px, 1.28vw, 25px); letter-spacing: -0.01em;
+            color: #191919;
+            text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
             transition: opacity .25s ease;
         }
-        .footer-col a + a, .footer-col a + button, .footer-col button + a { margin-top: clamp(20px, 2.1vw, 40px); }
-        .footer-col a:hover, .footer-col button:hover { opacity: .55; }
-        .footer-col a:focus-visible, .footer-col button:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
-        .footer-copyright {
-            margin: clamp(64px, 7.3vw, 140px) 0 0;
-            text-align: center;
-            font-family: 'Inter', sans-serif; font-weight: 400;
-            font-size: clamp(13px, 1.3vw, 25px);
-            letter-spacing: -0.02em;
-            color: #9a9aa0;
+        .footer-social a:hover { opacity: .5; }
+        .footer-social a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 2px; }
+        /* Wordmark géant : déborde des deux bords (rogné par overflow: clip du footer)
+           et s'estompe vers le bas via un masque dégradé, comme sur la maquette. */
+        .footer-mark {
+            position: relative;
+            margin-top: clamp(58px, 10vw, 196px);
+            line-height: 1;
         }
-        /* Visuel final : lettres ANIMA en nuages, pleine largeur, collé au bas de la page */
-        .footer-visual {
-            display: block; width: 100%; height: auto;
-            margin-top: clamp(8px, 0.85vw, 16px);
+        .footer-mark-text {
+            display: block; white-space: nowrap; text-align: center;
+            font-family: 'Inter', sans-serif; font-weight: 600;
+            font-size: 15.25vw; letter-spacing: -0.02em;
+            color: #e7e4de;
+            -webkit-mask-image: linear-gradient(to bottom, #000 40%, rgba(0,0,0,0) 90%);
+            mask-image: linear-gradient(to bottom, #000 40%, rgba(0,0,0,0) 90%);
             pointer-events: none; user-select: none;
         }
-        /* ── Mobile : les trois colonnes s'empilent, mêmes styles centrés ── */
+        /* Petite fleur posée juste au-dessus des capitales, comme sur la maquette */
+        .footer-mark-flower {
+            position: absolute; left: 61%; bottom: 88%;
+            width: clamp(20px, 3.6vw, 70px); height: auto;
+            pointer-events: none;
+        }
+        /* ── Mobile : mêmes proportions, tailles clampées ; le wordmark suit la largeur ── */
         @media (max-width: 767px) {
-            .site-footer { padding-top: 96px; }
-            .footer-cols { grid-template-columns: 1fr; gap: 56px; }
-            .footer-head { margin-bottom: 24px; }
-            .footer-col a + a, .footer-col a + button { margin-top: 20px; }
-            .footer-copyright { margin-top: 72px; }
+            .site-footer { padding-top: 72px; }
+            .footer-social { gap: 18px 30px; margin-top: 64px; }
         }
 
         /* ═══ HEADER en zone claire : logo noir (crossfade) + liens et boutons sombres ═══ */
@@ -942,33 +972,33 @@
 
     </main>
 
-    <!-- ═══════════════ FOOTER — maquette Figma « Page blanche » : trois colonnes de liens centrées,
-         copyright, visuel ANIMA en nuages pleine largeur en bas de page ═══════════════ -->
+    <!-- ═══════════════ FOOTER — reproduction maquette référence : titre noir, pilule CTA,
+         liens sociaux soulignés, wordmark ANIMA STUDIO géant estompé qui déborde des bords ═══════════════ -->
     <footer class="site-footer">
-        <nav class="footer-cols" aria-label="Pied de page">
-            <div class="footer-col">
-                <p class="footer-head">Le site</p>
-                <a href="services.html">Services</a>
-                <a href="portfolio.html">Portfolio</a>
-            </div>
+        <h2 class="footer-title reveal">Votre projet mérite un cadre solide</h2>
+        <button type="button" class="footer-cta reveal" style="transition-delay:.08s" onclick="openDrawer(event)">Prendre rendez-vous</button>
 
-            <div class="footer-col">
-                <p class="footer-head">Rendez-vous</p>
-                <button type="button" onclick="openDrawer(event)">Prendre rendez-vous</button>
-                <a href="mailto:contact@anima.studio.ch">Une question ?</a>
-            </div>
-
-            <div class="footer-col">
-                <p class="footer-head">Légal</p>
-                <!-- pages légales à créer : liens temporaires -->
-                <a href="#">Mentions légales</a>
-                <a href="#">Vos données</a>
-            </div>
+        <nav class="footer-social reveal" style="transition-delay:.16s" aria-label="Réseaux sociaux">
+            <!-- profils à relier quand les comptes sont prêts -->
+            <a href="#">YouTube</a>
+            <a href="#">TikTok</a>
+            <a href="#">Instagram</a>
+            <a href="mailto:contact@anima.studio.ch">Email</a>
         </nav>
 
-        <p class="footer-copyright">© 2026 Anima Studio · Suisse</p>
-
-        <img class="footer-visual" src="footer_anima_nuages.png" alt="" draggable="false" loading="lazy">
+        <div class="footer-mark reveal" style="transition-delay:.24s" aria-hidden="true">
+            <svg class="footer-mark-flower" viewBox="0 0 48 48" aria-hidden="true">
+                <g fill="#d8d5cf">
+                    <ellipse cx="24" cy="12" rx="5.5" ry="9"/>
+                    <ellipse cx="24" cy="12" rx="5.5" ry="9" transform="rotate(72 24 24)"/>
+                    <ellipse cx="24" cy="12" rx="5.5" ry="9" transform="rotate(144 24 24)"/>
+                    <ellipse cx="24" cy="12" rx="5.5" ry="9" transform="rotate(216 24 24)"/>
+                    <ellipse cx="24" cy="12" rx="5.5" ry="9" transform="rotate(288 24 24)"/>
+                </g>
+                <circle cx="24" cy="24" r="5" fill="#f5f2ed"/>
+            </svg>
+            <span class="footer-mark-text">ANIMA STUDIO</span>
+        </div>
     </footer>
 
     <!-- ═══════════════ DOCK FLOTTANT — actions rapides en bas d'écran (chorégraphie portée de tekiyo.eu) ═══════════════
