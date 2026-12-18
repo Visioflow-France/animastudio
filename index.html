@@ -289,44 +289,115 @@
         .star-spin { display: inline-block; transform-origin: 50% 54%; animation: spin 18s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* ═══ SECTION « QUATRE EXPERTISES » — reproduction maquette Figma (page blanche) ═══
-           Titre Montserrat SemiBold 80px (-5%) + sous-titre, puis 4 capsules illustrées issues des
-           calques Figma. Accordéon au survol : la capsule pointée s'élargit, les voisines s'affinent.
-           Clic : la capsule se transforme en grande carte (morph FLIP) dans un overlay flouté,
-           avec voile de verre portant titre, description et lien — fidèle à gallery-modal-accordion. */
-        .exp-section {
-            position: relative; z-index: 0;
-            background: #ffffff; color: #131313;
-            padding: clamp(90px, 14vh, 150px) 24px clamp(100px, 15vh, 170px);
-            display: flex; flex-direction: column; align-items: center;
-            text-align: center;
+        /* ═══ SECTION « QUATRE EXPERTISES » — reproduction maquette Figma 1920×1080 (PC uniquement) ═══
+           PC : la section s'épingle pendant ~4 écrans. À l'arrivée, une seule capsule est visible
+           au centre avec son titre ; faire défiler la « tourne » en 3D — port HORIZONTAL de
+           l'animation 3d-card-carousel (translateX + rotateY au lieu de translateY + rotateX) —
+           et seule une petite partie des capsules voisines dépasse des côtés. Tilt souris sur la
+           capsule active, épaisseur 3D à 5 couches, face arrière floutée avec le titre, comme
+           l'original. Clic sur la capsule active : modal à transition partagée (voile de verre).
+           Mobile : la grille 2×2 avec le même modal est conservée. */
+        .exp-section { position: relative; z-index: 0; background: #ffffff; color: #131313; height: 440vh; }
+        .exp-pin {
+            position: sticky; top: 0;
+            height: 100vh; height: 100svh;
             overflow: clip;
         }
+        /* Hauteurs dérivées de la maquette 1920×1080 : titre 190/1080 = 17.6vh, sous-titre 291/1080
+           = 26.9vh, label 520/1080 = 48.1vh, centre des capsules (640+185)/1080 = 76.4vh. */
         .exp-title {
             font-family: 'Montserrat', sans-serif; font-weight: 600;
-            font-size: clamp(2.5rem, 6.25vw, 5rem);
-            line-height: 1.05; letter-spacing: -0.05em;
+            font-size: clamp(30px, 2.5vw, 48px);
+            line-height: 1.15; letter-spacing: -0.05em;
             color: #131313;
         }
+        .exp-pin .exp-title {
+            position: absolute; top: 17.5vh; left: 0; right: 0;
+            line-height: 1.1; text-align: center;
+        }
         .exp-sub {
-            margin-top: clamp(14px, 2vw, 22px);
             font-family: 'Montserrat', sans-serif; font-weight: 500;
-            font-size: clamp(1rem, 1.72vw, 1.375rem);
-            line-height: 1.55; letter-spacing: -0.01em;
+            font-size: clamp(14px, 1.05vw, 20px);
+            line-height: 1.5; letter-spacing: -0.01em;
             color: #131313;
         }
         .exp-sub em { font-style: italic; font-weight: 600; }
+        .exp-pin .exp-sub {
+            position: absolute; top: 26.9vh; left: 0; right: 0;
+            text-align: center;
+        }
+        .exp-active-label {
+            position: absolute; top: 48vh; left: 0; right: 0;
+            text-align: center;
+            font-family: 'Inter', sans-serif; font-weight: 500;
+            font-size: clamp(12px, 0.85vw, 16px);
+            line-height: 1.4; letter-spacing: -0.01em;
+            color: rgba(19,19,19,.85);
+            transition: opacity .26s ease, transform .26s ease;
+        }
+        .exp-active-label.swap { opacity: 0; transform: translateY(10px); }
+        .exp-stage { position: absolute; inset: 0; perspective: 1350px; pointer-events: none; }
+        .exp-cube { position: absolute; left: 50%; top: 76.4%; transform-style: preserve-3d; }
+        .exp-3d-card { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+        .exp-face {
+            position: absolute; inset: 0; border-radius: 999px; overflow: hidden;
+            background: #ffffff;
+            border: 1px solid rgba(140,163,209,.4);
+            box-shadow: inset 0 1px 1px rgba(255,255,255,.5);
+            backface-visibility: hidden; -webkit-backface-visibility: hidden;
+        }
+        .exp-front { transform: translateZ(1.47px); }
+        .exp-front img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+        .exp-layer {
+            position: absolute; inset: 0; border-radius: 999px;
+            background: #9db6e8; border: 1px solid rgba(255,255,255,.45);
+        }
+        .exp-back { transform: translateZ(-1.47px) rotateY(180deg); background: #e9eefb; }
+        .exp-back-blur {
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            object-fit: cover; filter: blur(14px); transform: scale(1.15); pointer-events: none;
+        }
+        .exp-back-tag {
+            position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 0 12px;
+            text-align: center;
+            font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 500;
+            letter-spacing: .16em; text-transform: uppercase;
+            color: #131313; background: rgba(255,255,255,.82);
+            -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+        }
+        .exp-hint {
+            position: absolute; bottom: 4.2vh; left: 0; right: 0; text-align: center;
+            font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: .2em;
+            text-transform: uppercase; color: rgba(19,19,19,.38);
+        }
+        /* Version mobile (grille 2×2) : le pin est masqué, le flux normal revient */
+        .exp-mobile {
+            display: none;
+            padding: 90px 24px 110px;
+            flex-direction: column; align-items: center; text-align: center;
+        }
+        @media (max-width: 640px) {
+            .exp-section { height: auto; }
+            .exp-pin { display: none; }
+            .exp-mobile { display: flex; }
+        }
+        /* Mouvement réduit : repli sur la grille statique, même sur PC */
+        @media (prefers-reduced-motion: reduce) {
+            .exp-section { height: auto !important; }
+            .exp-pin { display: none !important; }
+            .exp-mobile { display: flex !important; }
+        }
 
+        /* ── Grille mobile des expertises (2×2, tap pour ouvrir le modal) ── */
         .exp-strip {
-            display: flex; align-items: stretch; justify-content: center;
-            gap: clamp(10px, 1.9vw, 26px);
+            display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center;
+            gap: 24px 14px;
             width: min(1180px, 94vw);
             margin-top: clamp(42px, 5.5vw, 74px);
         }
         .exp-item {
-            flex: 1 1 0; min-width: 0;
+            flex: 0 1 calc(50% - 7px); min-width: 0;
             display: flex; flex-direction: column; align-items: center;
-            transition: flex-grow .55s cubic-bezier(.22,1,.36,1);
         }
         .exp-label {
             flex: none;
@@ -334,14 +405,12 @@
             font-size: clamp(11px, 1.05vw, 14px);
             line-height: 1.35; letter-spacing: -0.01em;
             color: rgba(19,19,19,.85);
-            transition: color .3s ease;
         }
-        .exp-item:hover .exp-label { color: #131313; }
         .exp-card {
             margin-top: clamp(14px, 1.8vw, 24px);
             border: 0; padding: 0; background: none; cursor: pointer;
             width: 100%;
-            height: clamp(330px, 36vw, 470px);
+            aspect-ratio: 209 / 371;
             border-radius: 999px;
             overflow: hidden;
             display: block;
@@ -353,21 +422,8 @@
             object-fit: cover; object-position: center;
             pointer-events: none;
         }
-        .exp-card:hover { transform: translateY(-6px); box-shadow: 0 26px 50px -28px rgba(30,64,175,.45); }
-        .exp-card:active { transform: translateY(-2px) scale(.99); }
+        .exp-card:active { transform: scale(.98); }
         .exp-card:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; }
-
-        /* Accordéon : la capsule survolée s'élargit, les voisines s'affinent (desktop + pointeur fin) */
-        @media (hover: hover) and (min-width: 641px) {
-            .exp-strip:hover .exp-item { flex-grow: .58; }
-            .exp-strip .exp-item:hover { flex-grow: 2.35; }
-        }
-        /* Mobile : grille 2 × 2, ouverture du modal au tap */
-        @media (max-width: 640px) {
-            .exp-strip { flex-wrap: wrap; gap: 24px 14px; }
-            .exp-item { flex: 0 1 calc(50% - 7px); }
-            .exp-card { height: auto; aspect-ratio: 436 / 660; }
-        }
 
         /* ── Modal expertise : overlay flouté + carte capsule agrandie (morph partagé) ── */
         .exp-modal { position: fixed; inset: 0; z-index: 90; visibility: hidden; pointer-events: none; }
@@ -993,38 +1049,103 @@
         </section>
         <noscript><style>#top .hero-logo, #top .hero-nav, #top .hero-actions, #top .hero-title, #top .hero-sub, #top .hero-cta, #top .hero-visual { opacity: 1 !important; transform: none !important; }</style></noscript>
 
-        <!-- ═══════════════ SECTION « QUATRE EXPERTISES » — reproduction maquette Figma (node 4) + accordéon galerie ═══════════════
-             4 capsules illustrées avec leur label au-dessus. Au survol la capsule pointée s'élargit et les
-             voisines s'affinent ; au clic elle se transforme en grande carte dans un overlay flouté,
-             avec voile de verre portant titre, description et lien vers le service. -->
-        <section id="expertises" class="exp-section scroll-mt-24" aria-label="Quatre expertises">
-            <h2 class="exp-title reveal">Quatre expertises</h2>
-            <p class="exp-sub reveal" style="transition-delay:.08s">Une seule exigence,<br><em>la perfection</em></p>
+        <!-- ═══════════════ SECTION « QUATRE EXPERTISES » — maquette Figma 1920×1080 (PC) ═══════════════
+             PC : section épinglée ~4 écrans. À l'arrivée, une seule capsule est visible au centre
+             avec son titre ; le scroll la « tourne » en 3D (port horizontal de 3d-card-carousel :
+             translateX + rotateY) et seule une petite partie des capsules voisines dépasse.
+             Clic sur la capsule active : modal à transition partagée (voile de verre, plus bas).
+             Mobile : grille 2×2 inchangée avec le même modal. -->
+        <section id="expertises" class="exp-section">
+            <div class="exp-pin">
+                <h2 class="exp-title reveal">Quatre expertises</h2>
+                <p class="exp-sub reveal" style="transition-delay:.08s">Une seule exigence, <em>la perfection</em></p>
 
-            <div id="exp-strip" class="exp-strip reveal" style="transition-delay:.16s" role="list">
-                <div class="exp-item" role="listitem">
-                    <p class="exp-label">Création<br>de contenu</p>
-                    <button type="button" class="exp-card" data-exp="0" aria-haspopup="dialog" aria-label="Création de contenu — voir le détail">
-                        <img src="expertises/capsule-creation-contenu.png" alt="" draggable="false" loading="lazy">
-                    </button>
+                <p class="exp-active-label" id="exp-active-label">Création de contenu</p>
+
+                <div class="exp-stage">
+                    <div class="exp-cube">
+                        <div class="exp-3d-card">
+                            <div class="exp-face exp-back">
+                                <img class="exp-back-blur" src="expertises/capsule-creation-contenu.png" alt="" draggable="false" loading="lazy">
+                                <span class="exp-back-tag">01 · Création de contenu</span>
+                            </div>
+                            <div class="exp-layer" style="transform: translateZ(-0.73px)"></div>
+                            <div class="exp-layer" style="transform: translateZ(0px)"></div>
+                            <div class="exp-layer" style="transform: translateZ(0.73px)"></div>
+                            <div class="exp-face exp-front" data-exp="0">
+                                <img src="expertises/capsule-creation-contenu.png" alt="Création de contenu" draggable="false">
+                            </div>
+                        </div>
+                        <div class="exp-3d-card">
+                            <div class="exp-face exp-back">
+                                <img class="exp-back-blur" src="expertises/capsule-evenementiel.png" alt="" draggable="false" loading="lazy">
+                                <span class="exp-back-tag">02 · Contenu événementiel</span>
+                            </div>
+                            <div class="exp-layer" style="transform: translateZ(-0.73px)"></div>
+                            <div class="exp-layer" style="transform: translateZ(0px)"></div>
+                            <div class="exp-layer" style="transform: translateZ(0.73px)"></div>
+                            <div class="exp-face exp-front" data-exp="1">
+                                <img src="expertises/capsule-evenementiel.png" alt="Contenu événementiel" draggable="false">
+                            </div>
+                        </div>
+                        <div class="exp-3d-card">
+                            <div class="exp-face exp-back">
+                                <img class="exp-back-blur" src="expertises/capsule-photoshoots.png" alt="" draggable="false" loading="lazy">
+                                <span class="exp-back-tag">03 · Photoshoots</span>
+                            </div>
+                            <div class="exp-layer" style="transform: translateZ(-0.73px)"></div>
+                            <div class="exp-layer" style="transform: translateZ(0px)"></div>
+                            <div class="exp-layer" style="transform: translateZ(0.73px)"></div>
+                            <div class="exp-face exp-front" data-exp="2">
+                                <img src="expertises/capsule-photoshoots.png" alt="Photoshoots" draggable="false">
+                            </div>
+                        </div>
+                        <div class="exp-3d-card">
+                            <div class="exp-face exp-back">
+                                <img class="exp-back-blur" src="expertises/capsule-reseaux-sociaux.png" alt="" draggable="false" loading="lazy">
+                                <span class="exp-back-tag">04 · Gestion des réseaux sociaux</span>
+                            </div>
+                            <div class="exp-layer" style="transform: translateZ(-0.73px)"></div>
+                            <div class="exp-layer" style="transform: translateZ(0px)"></div>
+                            <div class="exp-layer" style="transform: translateZ(0.73px)"></div>
+                            <div class="exp-face exp-front" data-exp="3">
+                                <img src="expertises/capsule-reseaux-sociaux.png" alt="Gestion des réseaux sociaux" draggable="false">
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="exp-item" role="listitem">
-                    <p class="exp-label">Contenu<br>événementiel</p>
-                    <button type="button" class="exp-card" data-exp="1" aria-haspopup="dialog" aria-label="Contenu événementiel — voir le détail">
-                        <img src="expertises/capsule-evenementiel.png" alt="" draggable="false" loading="lazy">
-                    </button>
-                </div>
-                <div class="exp-item" role="listitem">
-                    <p class="exp-label">Photoshoots</p>
-                    <button type="button" class="exp-card" data-exp="2" aria-haspopup="dialog" aria-label="Photoshoots — voir le détail">
-                        <img src="expertises/capsule-photoshoots.png" alt="" draggable="false" loading="lazy">
-                    </button>
-                </div>
-                <div class="exp-item" role="listitem">
-                    <p class="exp-label">Gestion des<br>réseaux sociaux</p>
-                    <button type="button" class="exp-card" data-exp="3" aria-haspopup="dialog" aria-label="Gestion des réseaux sociaux — voir le détail">
-                        <img src="expertises/capsule-reseaux-sociaux.png" alt="" draggable="false" loading="lazy">
-                    </button>
+
+                <p class="exp-hint">Faites défiler pour tourner</p>
+            </div>
+
+            <div class="exp-mobile">
+                <h2 class="exp-title reveal">Quatre expertises</h2>
+                <p class="exp-sub reveal" style="transition-delay:.08s">Une seule exigence, <em>la perfection</em></p>
+                <div id="exp-strip" class="exp-strip reveal" style="transition-delay:.16s" role="list">
+                    <div class="exp-item" role="listitem">
+                        <p class="exp-label">Création<br>de contenu</p>
+                        <button type="button" class="exp-card" data-exp="0" aria-haspopup="dialog" aria-label="Création de contenu — voir le détail">
+                            <img src="expertises/capsule-creation-contenu.png" alt="" draggable="false" loading="lazy">
+                        </button>
+                    </div>
+                    <div class="exp-item" role="listitem">
+                        <p class="exp-label">Contenu<br>événementiel</p>
+                        <button type="button" class="exp-card" data-exp="1" aria-haspopup="dialog" aria-label="Contenu événementiel — voir le détail">
+                            <img src="expertises/capsule-evenementiel.png" alt="" draggable="false" loading="lazy">
+                        </button>
+                    </div>
+                    <div class="exp-item" role="listitem">
+                        <p class="exp-label">Photoshoots</p>
+                        <button type="button" class="exp-card" data-exp="2" aria-haspopup="dialog" aria-label="Photoshoots — voir le détail">
+                            <img src="expertises/capsule-photoshoots.png" alt="" draggable="false" loading="lazy">
+                        </button>
+                    </div>
+                    <div class="exp-item" role="listitem">
+                        <p class="exp-label">Gestion des<br>réseaux sociaux</p>
+                        <button type="button" class="exp-card" data-exp="3" aria-haspopup="dialog" aria-label="Gestion des réseaux sociaux — voir le détail">
+                            <img src="expertises/capsule-reseaux-sociaux.png" alt="" draggable="false" loading="lazy">
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>
@@ -1387,11 +1508,13 @@
         };
         pageShell.addEventListener('scroll', revealPassed, { passive: true });
 
-        // ── « Quatre expertises » : accordéon au survol + modal à transition partagée (morph FLIP) ──
-        // La capsule cliquée grandit jusqu'au centre de l'écran dans un overlay flouté (la même
-        // technique de transition partagée que le composant gallery-modal-accordion) ; le voile de
-        // verre entre en cascade. Fermeture : Échap, clic sur le fond ou bouton — la carte reprend
-        // exactement sa place. Échap géré au document, scroll verrouillé sur #page-shell.
+        // ── « Quatre expertises » : carrousel 3D horizontal + modal à transition partagée (morph FLIP) ──
+        // PC : la section est épinglée ; le scroll fait tourner les capsules en 3D — port horizontal
+        // de 3d-card-carousel (translateX + rotateY au lieu de translateY + rotateX), même easing,
+        // mêmes paliers de profondeur (z 400→220→-60→-250), même tilt souris, épaisseur 5 couches
+        // et face arrière floutée. Le clic sur la capsule active ouvre le modal (la carte grandit
+        // jusqu'au centre dans un overlay flouté, voile de verre en cascade ; Échap / fond / ✕ pour
+        // refermer, scroll verrouillé sur #page-shell). Mobile : grille 2×2 avec le même modal.
         (function () {
             const strip = document.getElementById('exp-strip');
             const modal = document.getElementById('exp-modal');
@@ -1508,9 +1631,179 @@
                 }, CLOSE_MS);
             }
 
+            // ── déclencheurs du modal : grille mobile ──
             strip.querySelectorAll('.exp-card').forEach((btn) => {
                 btn.addEventListener('click', () => openModal(btn));
             });
+
+            // ═══ Carrousel 3D horizontal (PC) — port fidèle de 3d-card-carousel ═══
+            // La section (440vh) est épinglée 100vh : le scroll pilote progress (0 → 3) et chaque
+            // capsule « tourne » par translateX + rotateY. Aux repos, les voisines ne dépassent
+            // que d'un petit bord (elles sont déjà tournées à 132°, comme dans l'original où les
+            // cartes voisines étaient retournées à la verticale). Tilt souris sur la capsule
+            // active, épaisseur 5 couches, face arrière floutée avec le titre.
+            const pin = document.querySelector('.exp-pin');
+            const stageEl = pin ? pin.querySelector('.exp-stage') : null;
+            const cubeEl = pin ? pin.querySelector('.exp-cube') : null;
+            const flipCards = pin ? Array.from(pin.querySelectorAll('.exp-3d-card')) : [];
+            const activeLabel = pin ? document.getElementById('exp-active-label') : null;
+            const COUNT = flipCards.length;
+
+            if (pin && stageEl && cubeEl && COUNT > 0) {
+                let cardW = 209, cardH = 371;
+                const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
+                const anim = { progress: 0, target: 0 };
+                let lastActive = 0, swapTimer = 0;
+
+                function measure() {
+                    const vw = (shell && shell.clientWidth) || window.innerWidth;
+                    const vh = window.innerHeight;
+                    const scale = Math.min(vw / 1920, vh / 1080);
+                    cardW = Math.round(Math.min(232, Math.max(128, 209 * scale)));
+                    cardH = Math.round(cardW * 371 / 209);
+                    cubeEl.style.width = cardW + 'px';
+                    cubeEl.style.height = cardH + 'px';
+                    cubeEl.style.marginLeft = (-cardW / 2) + 'px';
+                    cubeEl.style.marginTop = (-cardH / 2) + 'px';
+                }
+
+                function computeTarget() {
+                    // la course du pin vient de la section parente (440vh), pas du pin (100vh)
+                    const host = pin.parentElement || pin;
+                    const rect = host.getBoundingClientRect();
+                    const span = host.offsetHeight - window.innerHeight;
+                    if (span <= 0) return 0;
+                    const t = Math.min(1, Math.max(0, -rect.top / span));
+                    // paliers : 12 % d'accueil et 12 % de sortie où la première/dernière capsule reste posée
+                    const p = Math.min(1, Math.max(0, (t - 0.12) / 0.76));
+                    return p * (COUNT - 1);
+                }
+
+                const renderLoop = () => {
+                    anim.target = computeTarget();
+                    anim.progress += (anim.target - anim.progress) * 0.1;
+                    tilt.x += (tilt.tx - tilt.x) * 0.08;
+                    tilt.y += (tilt.ty - tilt.y) * 0.08;
+
+                    const w = stageEl.clientWidth || window.innerWidth;
+                    for (let i = 0; i < COUNT; i++) {
+                        const card = flipCards[i];
+                        if (!card) continue;
+
+                        let offset = i - anim.progress;
+                        const halfCount = COUNT / 2;
+                        while (offset > halfCount) offset -= COUNT;
+                        while (offset < -halfCount) offset += COUNT;
+
+                        const absOffset = Math.abs(offset);
+                        const sign = Math.sign(offset);
+
+                        if (absOffset > 3.0) {
+                            card.style.visibility = 'hidden';
+                            card.style.pointerEvents = 'none';
+                            continue;
+                        }
+                        card.style.visibility = 'visible';
+
+                        const gap = 36;          // même écart que l'original
+                        const peekAmount = -55;  // idem : ne laisse dépasser qu'un petit bord
+                        const D = 1350;
+
+                        let x = 0, z = 0, rot = 0;
+                        if (absOffset <= 1) {
+                            const t = absOffset;
+                            const easedT = t * t * (3 - 2 * t);
+                            const targetX = cardW + gap;
+                            x = sign * (easedT * targetX);
+                            z = 400 + easedT * (220 - 400);
+                            rot = easedT * 132;
+                        } else if (absOffset <= 2) {
+                            const t = absOffset - 1;
+                            const easedT = t * t * (3 - 2 * t);
+                            const xStart = cardW + gap;
+                            const zStart = 220;
+                            const rotStart = 132;
+                            const zEnd = -60;
+                            const rotEnd = 175;
+                            const sEnd = D / (D - zEnd);
+                            const xEnd = (w / 2 - peekAmount) / sEnd - cardW / 2;
+                            const currentX = xStart + easedT * (xEnd - xStart);
+                            x = sign * currentX;
+                            z = zStart + easedT * (zEnd - zStart);
+                            rot = rotStart + easedT * (rotEnd - rotStart);
+                        } else {
+                            const t = Math.min(absOffset - 2, 1);
+                            const easedT = t * t * (3 - 2 * t);
+                            const zStart = -60;
+                            const rotStart = 175;
+                            const zEnd3 = -250;
+                            const rotEnd3 = 195;
+                            const sEnd2 = D / (D - zStart);
+                            const xEnd2 = (w / 2 - peekAmount) / sEnd2 - cardW / 2;
+                            const sEnd3 = D / (D - zEnd3);
+                            const xEnd3 = (w / 2 + 100) / sEnd3 + cardW / 2;
+                            const currentX = xEnd2 + easedT * (xEnd3 - xEnd2);
+                            x = sign * currentX;
+                            z = zStart + easedT * (zEnd3 - zStart);
+                            rot = rotStart + easedT * (rotEnd3 - rotStart);
+                        }
+
+                        const localRotY = sign * rot;
+                        const centerFactor = Math.max(0, 1 - absOffset);
+                        const maxTiltY = 15;
+                        const maxTiltX = 12;
+                        const activeTiltY = tilt.x * maxTiltY * centerFactor;
+                        const activeTiltX = -tilt.y * maxTiltX * centerFactor;
+
+                        card.style.zIndex = Math.round(z).toString();
+                        card.style.opacity = '1';
+                        card.style.pointerEvents = absOffset < 0.35 ? 'auto' : 'none';
+                        card.style.transform = `translateX(${x.toFixed(2)}px) translateZ(${z.toFixed(2)}px) rotateY(${(localRotY + activeTiltY).toFixed(2)}deg) rotateX(${activeTiltX.toFixed(2)}deg) rotateZ(-3deg)`;
+                    }
+
+                    // titre de la capsule active, avec un petit fondu à chaque changement
+                    const active = Math.max(0, Math.min(COUNT - 1, Math.round(anim.progress)));
+                    if (activeLabel && active !== lastActive) {
+                        lastActive = active;
+                        activeLabel.classList.add('swap');
+                        clearTimeout(swapTimer);
+                        swapTimer = setTimeout(() => {
+                            activeLabel.textContent = EXP_DATA[active].title;
+                            activeLabel.classList.remove('swap');
+                        }, 150);
+                    }
+                };
+
+                // boucle : ne tourne que lorsque la section est proche du viewport (comme l'original)
+                let running = false, rafId = 0;
+                function tick() { renderLoop(); rafId = requestAnimationFrame(tick); }
+                function startLoop() {
+                    if (running) return;
+                    running = true;
+                    measure();
+                    rafId = requestAnimationFrame(tick);
+                }
+                function stopLoop() { running = false; cancelAnimationFrame(rafId); }
+                new IntersectionObserver((entries) => {
+                    if (entries[0].isIntersecting) startLoop(); else stopLoop();
+                }, { rootMargin: '30% 0px 30% 0px' }).observe(pin);
+
+                // tilt souris, identique à l'original
+                window.addEventListener('mousemove', (e) => {
+                    tilt.tx = Math.max(-1, Math.min(1, (e.clientX - window.innerWidth / 2) / (window.innerWidth / 2)));
+                    tilt.ty = Math.max(-1, Math.min(1, (e.clientY - window.innerHeight / 2) / (window.innerHeight / 2)));
+                });
+                window.addEventListener('resize', measure);
+
+                // clic sur la capsule active (|progress - i| petit) : ouvre le modal
+                flipCards.forEach((card, i) => {
+                    card.addEventListener('click', () => {
+                        if (Math.abs(anim.progress - i) < 0.35) {
+                            openModal(card.querySelector('.exp-front'));
+                        }
+                    });
+                });
+            }
             backdrop.addEventListener('click', closeModal);
             closeBtn.addEventListener('click', closeModal);
             cardEl.addEventListener('click', (e) => e.stopPropagation()); // clic sur la carte : ne ferme pas
