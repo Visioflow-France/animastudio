@@ -25,52 +25,53 @@ import { ArrowDown, ArrowRight } from "lucide-react";
 
 /* ---------- contenu ---------- */
 
-const PHOTO = "https://cdn.21st.dev/assets/mirror/0f/0fb394a7fd0ceb4751df53d5e884f1b4c093c3ca8ec94b2af4d046e917ad0cb5.webp";
-const DEPTH_MAP = "https://cdn.21st.dev/assets/mirror/6e/6ef3150cd3a827000b25a4827bbd0dad3e476f8a12d116f528683bd98d8b8418.webp";
-const PHOTO_ASPECT = 2200 / 1467;
+/* Centre de la vue dans l'image (part du cadre au centre du vol). */
+const VIEW_CENTER = { u: 0.5, v: 0.54 };
 
 type Route = {
-  place: string;
-  region: string;
   label: string;
   href: string;
+  /* La vue qu'on survole en volant à travers la fenêtre, avec sa carte de
+     profondeur (blanc proche, noir lointain) et son format. */
   img: string;
+  depth: string;
+  aspect: number;
   pos: string;
 };
 
-/* Le milieu est le voyage que fait la caméra. */
+/* Le milieu est le voyage que fait la caméra quand on ne choisit rien. */
 const ROUTES: Route[] = [
   {
-    place: "Genève",
-    region: "Suisse",
     label: "Création de contenu",
     href: "/services.html#creation-contenu",
-    img: "https://cdn.21st.dev/assets/mirror/b3/b3e5cd880a2bacc4b04e8a2079d4c8c31408c159a6730fdb8f12aaf41003d1a0.webp",
+    img: "/images/fenetre-creation.jpg",
+    depth: "/images/fenetre-creation-depth.png",
+    aspect: 720 / 1280,
     pos: "50% 50%",
   },
   {
-    place: "Ibiza",
-    region: "Espagne",
     label: "Gestion des réseaux sociaux",
     href: "/services.html#reseaux-sociaux",
-    img: "https://cdn.21st.dev/assets/mirror/bf/bff58391102ead3a746adf9610720fe4f380660d576f46928caf281924826e4d.webp",
+    img: "/images/fenetre-reseaux.jpg",
+    depth: "/images/fenetre-reseaux-depth.png",
+    aspect: 1920 / 1280,
     pos: "50% 50%",
   },
   {
-    place: "Île de Ré",
-    region: "France",
     label: "Contenu événementiel",
     href: "/services.html#evenementiel",
-    img: PHOTO,
-    pos: "61% 50%",
+    img: "/images/fenetre-evenementiel.jpg",
+    depth: "/images/fenetre-evenementiel-depth.png",
+    aspect: 736 / 1144,
+    pos: "50% 50%",
   },
   {
-    place: "Calvi",
-    region: "Corse",
     label: "Photoshoots & direction artistique",
     href: "/services.html#photoshoots",
-    img: "https://cdn.21st.dev/assets/mirror/32/326fcd27583d49c2bcf8a03ab244d0593690e9a69edbe71f0bdabd15c64ebcda.webp",
-    pos: "40% 50%",
+    img: "/images/fenetre-photoshoots.jpg",
+    depth: "/images/fenetre-photoshoots-depth.png",
+    aspect: 736 / 920,
+    pos: "50% 50%",
   },
 ];
 const MIDDLE = 2;
@@ -275,17 +276,17 @@ function coverScale(w: number, h: number, hx: number, hy: number) {
   return z;
 }
 
-function photoView(rect: Rect) {
-  const aspect = rect.w / rect.h;
+function photoView(rect: Rect, aspect: number) {
+  const stageAspect = rect.w / rect.h;
   let du = 1;
   let dv = 1;
-  if (aspect > PHOTO_ASPECT) dv = PHOTO_ASPECT / aspect;
-  else du = aspect / PHOTO_ASPECT;
+  if (stageAspect > aspect) dv = aspect / stageAspect;
+  else du = stageAspect / aspect;
   const overscan = 1.12;
   du /= overscan;
   dv /= overscan;
-  const u0 = Math.min(1 - du, Math.max(0, 0.56 - du / 2));
-  const v0 = Math.min(1 - dv, Math.max(0, 0.5 - dv / 2));
+  const u0 = Math.min(1 - du, Math.max(0, VIEW_CENTER.u - du / 2));
+  const v0 = Math.min(1 - dv, Math.max(0, VIEW_CENTER.v - dv / 2));
   return { u0, v0, du, dv };
 }
 
@@ -493,13 +494,17 @@ function useWindowWalk({
     gl.uniform1i(u("uPhoto"), 0);
     gl.uniform1i(u("uDepth"), 1);
 
+    /* Une paire photo + profondeur par service : on les prépare toutes et
+       on branche sur les unités celle de la fenêtre visée, à chaque fois
+       que le choix change. */
+    let photoTex: (WebGLTexture | null)[] = [];
+    let depthTex: (WebGLTexture | null)[] = [];
     const textures: WebGLTexture[] = [];
     const maxSize = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
-    const upload = (unit: number, img: HTMLImageElement, mips: boolean) => {
-      if (Math.max(img.width, img.height) > maxSize) return false;
+    const makeTex = (img: HTMLImageElement, mips: boolean): WebGLTexture | null => {
+      if (Math.max(img.width, img.height) > maxSize) return null;
       const tex = gl.createTexture();
-      if (!tex) return false;
-      gl.activeTexture(gl.TEXTURE0 + unit);
+      if (!tex) return null;
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -513,7 +518,14 @@ function useWindowWalk({
       );
       if (mipmap) gl.generateMipmap(gl.TEXTURE_2D);
       textures.push(tex);
-      return true;
+      return tex;
+    };
+    const bindView = (index: number) => {
+      if (!photoTex[index] || !depthTex[index]) return;
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, photoTex[index]);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, depthTex[index]);
     };
 
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -564,6 +576,7 @@ function useWindowWalk({
         wallMid = middle(wall, focus);
         overMid = middle(over, focus);
         wallView = wallMid.pane?.querySelector<HTMLImageElement>("img") ?? null;
+        bindView(focus);
         drawn = "";
       }
       const w = frame.clientWidth;
@@ -618,7 +631,7 @@ function useWindowWalk({
 
       const g = walk.base * viewScale(t.c);
       const ext: Rect = { x: px - (w * g) / 2, y: py - (h * g) / 2, w: w * g, h: h * g };
-      const view = photoView(ext);
+      const view = photoView(ext, ROUTES[focus].aspect);
 
       if (!ready) {
         if (wallView) {
@@ -643,8 +656,8 @@ function useWindowWalk({
 
       const grow = clamp01(Math.log(viewScale(t.c)) / walk.grown);
       const dsc = smooth(between(p, DESCENT));
-      const fx = ext.x + ((0.6 - view.u0) / view.du) * ext.w;
-      const fy = ext.y + ((0.62 - view.v0) / view.dv) * ext.h;
+      const fx = ext.x + ((VIEW_CENTER.u - view.u0) / view.du) * ext.w;
+      const fy = ext.y + ((VIEW_CENTER.v - view.v0) / view.dv) * ext.h;
       const pass = smooth(between(p, PASS));
       const mist =
         0.3 * (1 - smooth(between(p, [0.06, 0.24]))) + 0.5 * Math.sin(Math.PI * between(p, PASS));
@@ -724,12 +737,24 @@ function useWindowWalk({
     };
     canvas.addEventListener("webglcontextlost", onLost);
 
-    Promise.all([loadImage(PHOTO), loadImage(DEPTH_MAP)]).then(([photo, map]) => {
+    Promise.all([
+      ...ROUTES.map((r) => loadImage(r.img)),
+      ...ROUTES.map((r) => loadImage(r.depth)),
+    ]).then((loaded) => {
       if (disposed) return;
-      if (!upload(0, photo, true) || !upload(1, map, false) || gl.getError() !== gl.NO_ERROR) {
+      const photos = loaded.slice(0, ROUTES.length);
+      const depths = loaded.slice(ROUTES.length);
+      photoTex = photos.map((img) => makeTex(img, true));
+      depthTex = depths.map((img) => makeTex(img, false));
+      if (
+        photoTex.some((t) => !t) ||
+        depthTex.some((t) => !t) ||
+        gl.getError() !== gl.NO_ERROR
+      ) {
         fail();
         return;
       }
+      bindView(focusRef.current);
       ready = true;
       drawn = "";
       draw(1 / 60);

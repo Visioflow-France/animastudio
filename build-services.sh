@@ -27,3 +27,6 @@ cp -r services-app/out/_next public/_next
 cp services-app/out/index.html public/services/index.html
 cp services-app/out/index.txt public/services/index.txt
 cp services-app/out/favicon.ico public/favicon.ico
+if [ -d services-app/out/images ]; then
+  cp -r services-app/out/images public/images
+fi
