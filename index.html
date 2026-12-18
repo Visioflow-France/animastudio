@@ -290,18 +290,17 @@
         @keyframes spin { to { transform: rotate(360deg); } }
 
         /* ═══ SECTION « QUATRE EXPERTISES » — maquette Figma 1920×1080 (PC) ═══
-           Deux phases pilotées au scroll (section épinglée ~360vh) :
+           Deux phases pilotées au scroll (section épinglée ~300vh, morph rapide) :
            A · à l'arrivée depuis le hero : « Quatre expertises » en grand + sous-titre ;
-           B · en continuant : le titre se réduit en surtitre discret, la capsule et son titre
-               montent et prennent l'écran aux proportions de la maquette
-               (titre 95/1080, label 309/1080, capsule 556→956/1080).
-           Navigation : survol des flèches latérales = la bulle change (aucun clic requis),
-           glissement horizontal simple, aucune rotation des cartes sur elles-mêmes.
+           B · dès qu'on continue : le titre se réduit en surtitre discret et la bulle monte
+               prendre l'écran aux proportions de la maquette
+               (titre 95/1080, label 309/1080, desc 425/1080, capsule 510→956/1080).
+           Navigation : survol des flèches latérales = la bulle change (aucun clic requis).
            Mobile : grille 2×2 inchangée. */
         .exp-section {
             position: relative; z-index: 0;
             background: #ffffff; color: #131313;
-            height: 360vh;
+            height: 300vh;
             overflow: clip;
         }
         .exp-pin {
@@ -309,7 +308,7 @@
             height: 100vh; height: 100svh;
             overflow: clip;
         }
-        .exp-title, .exp-sub, .exp-active-label, .exp-slider {
+        .exp-title, .exp-sub, .exp-active-label, .exp-desc, .exp-slider {
             position: absolute; left: 50%;
             transform: translate(-50%, -50%);
             white-space: nowrap;
@@ -333,8 +332,15 @@
             color: #131313;
             opacity: 0;
         }
-        .exp-active-text { display: inline-block; transition: opacity .14s ease, transform .14s ease; }
-        .exp-active-text.swap { opacity: 0; transform: translateY(8px); }
+        .exp-desc {
+            font-family: 'Inter', sans-serif; font-weight: 500;
+            font-size: clamp(13px, 1.05vw, 20px);
+            letter-spacing: -0.01em;
+            color: rgba(19,19,19,.55);
+            opacity: 0;
+        }
+        .exp-active-text, .exp-desc-text { display: inline-block; transition: opacity .13s ease, transform .13s ease; }
+        .exp-active-text.swap, .exp-desc-text.swap { opacity: 0; transform: translateY(7px); }
         .exp-slider { overflow: hidden; opacity: 0; }
         .exp-track {
             display: flex; gap: 28px;
@@ -353,7 +359,7 @@
         .exp-slide:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; }
         /* Flèches latérales : centrées verticalement sur la capsule, de part et d'autre */
         .exp-nav {
-            position: absolute; left: 0; right: 0; top: 70.2vh; height: 0;
+            position: absolute; left: 0; right: 0; top: 67.9vh; height: 0;
             opacity: 0; pointer-events: none;
         }
         .exp-arrow {
@@ -1077,6 +1083,7 @@
                 <p class="exp-sub">Une seule exigence, <em>la perfection</em></p>
 
                 <p class="exp-active-label" id="exp-active-label"><span class="exp-active-text" id="exp-active-text">Création de contenu</span></p>
+                <p class="exp-desc" id="exp-desc"><span class="exp-desc-text" id="exp-desc-text">Reels, vidéos et contenus de marque</span></p>
 
                 <div class="exp-slider" id="exp-slider">
                     <div class="exp-track" id="exp-track">
@@ -1518,9 +1525,10 @@
             let isOpen = false, lastTrigger = null, closeTimer = 0;
 
             // Ordre fidèle à la maquette Figma ; rw/rh = dimensions natives des captures
-            const EXP_DATA = [
+                const EXP_DATA = [
                 {
                     title: 'Création de contenu',
+                    tagline: 'Reels, vidéos et contenus de marque',
                     src: 'expertises/capsule-creation-contenu.png', rw: 425, rh: 756,
                     desc: 'De la plateforme Instagram au site web, nous produisons des contenus qui marquent : Reels immersifs, photographies de marque et formats courts haute fréquence, pensés pour votre audience et votre identité.',
                     tags: 'Reels / TikTok shorts · Photographie de marque · Brand assets & motion · Multi-formats',
@@ -1528,6 +1536,7 @@
                 },
                 {
                     title: 'Contenu événementiel',
+                    tagline: 'Couverture complète de vos événements',
                     src: 'expertises/capsule-evenementiel.png', rw: 434, rh: 767,
                     desc: 'Galas, lancements, soirées privées ou festivals : nous couvrons vos événements en temps réel — photos, Reels « dans le moment » et aftermovie soigné pour prolonger l\u2019expérience bien après la dernière lumière.',
                     tags: 'Couverture photo & vidéo · Reels « live » · Aftermovie & film · Portraits d\u2019invités',
@@ -1535,6 +1544,7 @@
                 },
                 {
                     title: 'Photoshoots',
+                    tagline: 'Portraits, produits et campagnes photo',
                     src: 'expertises/capsule-photoshoots.png', rw: 436, rh: 640,
                     desc: 'Lookbooks, portraits, produits, lieux & architecture : chaque shooting est une pièce de direction artistique — moodboard, casting, lumière et color grading pour des images qui durent.',
                     tags: 'Lookbook & mode · Portraits de marque · Lieux & architecture · Color grading',
@@ -1542,6 +1552,7 @@
                 },
                 {
                     title: 'Gestion des réseaux sociaux',
+                    tagline: 'Pilotage complet de votre présence sociale',
                     src: 'expertises/capsule-reseaux-sociaux.png', rw: 436, rh: 651,
                     desc: 'Nous pilotons votre présence Instagram & TikTok de A à Z : ligne éditoriale, curation de feed, copywriting ciblé, planification et analyse de performance. Vous vous concentrez sur votre métier — votre communauté grandit.',
                     tags: 'Stratégie de contenu · Copywriting & hashtags · Community management · Reporting mensuel',
@@ -1634,6 +1645,8 @@
             const subEl = pinEl ? pinEl.querySelector('.exp-sub') : null;
             const activeText = document.getElementById('exp-active-text');
             const activeLabel = document.getElementById('exp-active-label');
+            const expDescEl = document.getElementById('exp-desc');
+            const descText = document.getElementById('exp-desc-text');
             const sliderEl = document.getElementById('exp-slider');
             const trackEl = document.getElementById('exp-track');
             const navEl = pinEl ? pinEl.querySelector('.exp-nav') : null;
@@ -1674,6 +1687,13 @@
                             activeText.classList.remove('swap');
                         }, 140);
                     }
+                    if (descText) {
+                        descText.classList.add('swap');
+                        setTimeout(() => {
+                            descText.textContent = EXP_DATA[index].tagline;
+                            descText.classList.remove('swap');
+                        }, 140);
+                    }
                     prevBtn.disabled = index === 0;
                     nextBtn.disabled = index === COUNT - 1;
                 }
@@ -1707,15 +1727,15 @@
                 bindArrow(prevBtn, -1, 'nudge-l');
                 bindArrow(nextBtn, 1, 'nudge-r');
 
-                // ── morph des deux phases, piloté au scroll (scrub lissé) ──
+                // ── morph des deux phases, piloté au scroll (scrub vif : fenêtre courte + lerp rapide) ──
                 const renderLoop = () => {
                     const rect = sectionEl.getBoundingClientRect();
                     const span = sectionEl.offsetHeight - window.innerHeight;
                     const t = span > 0 ? clamp01(-rect.top / span) : 0;
-                    // palier d'accueil : 12 % de scroll où le « Quatre expertises » reste posé,
-                    // puis morph sur 34 %, puis le reste pour parcourir les bulles
-                    morph.target = smooth(clamp01((t - 0.12) / 0.34));
-                    morph.v += (morph.target - morph.v) * 0.12;
+                    // 8 % d'accueil posé, puis morph serré sur 24 % du scroll (rapide), puis
+                    // le reste pour parcourir les bulles aux flèches
+                    morph.target = smooth(clamp01((t - 0.08) / 0.24));
+                    morph.v += (morph.target - morph.v) * 0.18;
                     const m = morph.v;
                     const vh = window.innerHeight;
 
@@ -1728,17 +1748,19 @@
                     subEl.style.top = lerp(vh * 0.505, vh * 0.30, m).toFixed(1) + 'px';
                     subEl.style.opacity = (1 - smooth(m)).toFixed(2);
 
-                    // titre de la bulle : invisible en A, monte à son slot en B
+                    // titre + description de la bulle : invisibles en A, montent à leur slot en B
                     activeLabel.style.top = lerp(vh * 0.66, vh * 0.339, m).toFixed(1) + 'px';
                     activeLabel.style.opacity = smooth(m).toFixed(2);
+                    expDescEl.style.top = lerp(vh * 0.72, vh * 0.407, m).toFixed(1) + 'px';
+                    expDescEl.style.opacity = smooth(m).toFixed(2);
 
                     // capsule : monte de sous le bas de l'écran vers son slot et grandit
-                    sliderEl.style.top = lerp(vh * 1.16, vh * 0.702, m).toFixed(1) + 'px';
+                    sliderEl.style.top = lerp(vh * 1.16, vh * 0.679, m).toFixed(1) + 'px';
                     sliderEl.style.transform = `translate(-50%, -50%) scale(${lerp(0.86, 1, m).toFixed(3)})`;
                     sliderEl.style.opacity = lerp(0.45, 1, smooth(m)).toFixed(2);
 
                     // flèches : apparaissent en B, centrées verticalement sur la capsule
-                    navEl.style.top = (vh * 0.702).toFixed(1) + 'px';
+                    navEl.style.top = (vh * 0.679).toFixed(1) + 'px';
                     navEl.style.opacity = smooth(m).toFixed(2);
                     // verrou déterministe basé sur le scroll instantané (pas sur la valeur lissée)
                     navEl.style.pointerEvents = morph.target > 0.5 ? 'auto' : 'none';
