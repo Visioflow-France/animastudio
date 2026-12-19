@@ -349,8 +349,8 @@
             white-space: nowrap;
         }
         .exp-title {
-            font-family: 'Montserrat', sans-serif; font-weight: 600;
-            font-size: 56px; letter-spacing: -1.4px;
+            font-family: 'Jost', sans-serif; font-weight: 500;
+            font-size: 56px; letter-spacing: -0.05em;
             color: #131313;
         }
         .exp-sub {
@@ -1965,10 +1965,16 @@
                         p = i + smooth(f);
                     }
 
-                    // « Quatre expertises » : grand (phase A) → surtitre discret (phase B)
-                    expTitle.style.top = lerp(vh * 0.40, vh * 0.115, m).toFixed(1) + 'px';
-                    expTitle.style.fontSize = lerp(Math.max(34, vh * 0.064), 20, m).toFixed(1) + 'px';
-                    expTitle.style.letterSpacing = lerp(-1.4, 2.6, m).toFixed(1) + 'px';
+                    // « Quatre expertises » : arrivée en grand (voix du hero, Jost aéré), puis il
+                    // monte en se tassant sur les 7 premiers dixièmes du morph et GROSSIT en se
+                    // posant — c'est le titre de section, à sa taille d'H1 de section
+                    const travel = smooth(clamp01(m / 0.7));
+                    const settle = smooth(clamp01((m - 0.7) / 0.3));
+                    const aSize = Math.max(34, vh * 0.064);
+                    const titleSize = clampNum(vw * 0.023, 30, 44);
+                    expTitle.style.top = lerp(vh * 0.40, vh * 0.115, travel).toFixed(1) + 'px';
+                    expTitle.style.fontSize = lerp(lerp(aSize, aSize * 0.55, travel), titleSize, settle).toFixed(1) + 'px';
+                    expTitle.style.letterSpacing = lerp(lerp(-1.4, 0.8, travel), -0.05 * titleSize, settle).toFixed(2) + 'px';
 
                     // sous-titre : présent en A, effacé plus vite que le reste pour ne pas
                     // croiser la rangée des expertises qui monte à son emplacement
@@ -1997,18 +2003,21 @@
 
                     // mot géant : posé plus bas (sous l'illustration) pour rester lisible ; un seul
                     // mot à la fois — le mot actif tient jusqu'au passage puis laisse place au
-                    // suivant (bref fondu croisé, léger glissement latéral, jamais de chevauchement)
+                    // suivant (bref fondu croisé, léger glissement latéral, jamais de chevauchement).
+                    // Sens de glissement = celui des illustrations et de la rangée des noms :
+                    // l'expertise suivante arrive toujours par la droite
                     bigwordEl.style.top = (vh * 0.75).toFixed(1) + 'px';
                     wordEls.forEach((w, i) => {
                         const d = p - i;
                         const o = clamp01(1 - (Math.abs(d) - 0.22) / 0.28);
                         w.style.opacity = (o * smooth(m)).toFixed(2);
-                        w.style.transform = 'translate(calc(-50% + ' + (d * vw * 0.12).toFixed(1) + 'px), calc(-50% + ' + ((i - p) * vh * 0.04).toFixed(1) + 'px))';
+                        w.style.transform = 'translate(calc(-50% + ' + (-d * vw * 0.12).toFixed(1) + 'px), calc(-50% + ' + ((i - p) * vh * 0.04).toFixed(1) + 'px))';
                     });
 
-                    // illustrations sans fond : montent en B, puis glissent latéralement en se
-                    // croisant (l'une part, l'autre arrive — jamais de centre vide au milieu
-                    // du glissement : opacité + position + léger dé-zoom)
+                    // illustrations sans fond : montent en B, puis glissent vers la gauche en se
+                    // croisant (l'illustration suivante entre par la droite, comme la pilule qui
+                    // avance vers le nom suivant — jamais de centre vide au milieu du glissement :
+                    // opacité + position + léger dé-zoom)
                     visualEl.style.top = lerp(vh * 1.28, vh * 0.62, m).toFixed(1) + 'px';
                     visualEl.style.opacity = smooth(m).toFixed(2);
                     illuEls.forEach((img, i) => {
@@ -2016,7 +2025,7 @@
                         const o = smooth(clamp01(1 - Math.abs(d)));
                         const s = lerp(0.9, 1, m) * (1 - Math.min(Math.abs(d), 1) * 0.08);
                         img.style.opacity = o.toFixed(3);
-                        img.style.transform = 'translate(calc(-50% + ' + (d * vw * 0.24).toFixed(1) + 'px), -50%) scale(' + s.toFixed(3) + ')';
+                        img.style.transform = 'translate(calc(-50% + ' + (-d * vw * 0.24).toFixed(1) + 'px), -50%) scale(' + s.toFixed(3) + ')';
                     });
 
                     // description : bascule quand on franchit le milieu d'un glissement
