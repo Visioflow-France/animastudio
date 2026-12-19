@@ -649,7 +649,11 @@
            À partir de « Soyons honnêtes, » : un titre court, une ou deux phrases en dessous,
            un petit visuel qui résume. Typographie Inter médium à chasse serrée — l'espace
            blanc fait le reste (esthétique portée de tekiyo.eu). */
+        /* Positionnée au-dessus du marquee : pendant la porte « marquee → services », les rangées
+           d'images restent un peu en retrait (parallaxe posée en JS) et c'est cette section qui
+           monte par-dessus elles — voir « SCROLL GUIDÉ » dans le script. */
         .mini-section {
+            position: relative; z-index: 1;
             min-height: 82vh;
             background: #ffffff; color: #131313;
             display: flex; flex-direction: column;
@@ -1320,7 +1324,7 @@
         </section>
 
         <!-- ═══════════════ SECTION 04 — SERVICES : une idée par écran (titre + 2 phrases + petit visuel) ═══════════════ -->
-        <section id="services" class="mini-section scroll-mt-24">
+        <section id="services" class="mini-section">
             <h2 class="mini-title reveal">Trois expertises,<br>une seule exigence.</h2>
             <p class="mini-desc reveal" style="transition-delay:.08s">Création de contenu, réseaux sociaux, photoshoots &amp; événements. Une production haute fréquence qui garde votre audience en haleine.</p>
             <a class="mini-visual reveal" style="transition-delay:.16s" href="/services/" aria-label="Découvrir nos services">
@@ -2856,6 +2860,345 @@ void main() {
                 if (!/INPUT|TEXTAREA|SELECT/.test(tag)) { e.preventDefault(); toggleSearch(true); }
             }
         });
+
+        // ═══ SCROLL GUIDÉ — trois points de repos : fin des expertises (R) · marquee (T3) · services (L4) ═══
+        // Sur ces deux frontières, le défilement libre cède la place à des « portes » : un tout petit
+        // coup de molette, de flèche ou de doigt suffit, la page vole d'elle-même jusqu'au point de
+        // repos suivant et y pose la section exactement en face — jamais à moitié. Avant R et après
+        // L4, tout redevient natif.
+        //   porte A  R  → T3   la scène « Quatre expertises » prend du recul pendant que le marquee monte
+        //   porte B  T3 → L4   le texte du marquee s'efface, ses rangées restent en retrait sous « services »
+            // Le vol est un aller simple en ease-in-out, écrit image par image ; il survit à un
+            // changement de mise en page en route (image qui arrive, fenêtre redimensionnée) en
+            // re-visant son point de repos. Un geste = une étape : l'inertie résiduelle d'un coup de
+            // trackpad est absorbée et ne peut pas enchaîner sur la porte suivante (nouveau geste =
+            // pause de 150 ms ou impulsion nettement plus forte). Un geste inverse en plein vol
+            // ramène au point d'où l'on vient. La chorégraphie est une pure fonction de la position :
+            // identique à l'aller, au retour, ou lors d'un défilement natif qui s'arrêterait dans une
+            // porte (la page se « pose » alors sur le repos vers lequel elle allait).
+        (function () {
+            'use strict';
+            const shell = pageShell;
+            const expSection = document.getElementById('expertises');
+            const expPin = document.querySelector('.exp-pin');
+            const expCta = document.getElementById('exp-cta');
+            const marquee = document.getElementById('clients');
+            const marqueeInner = marquee ? marquee.querySelector('.clients-inner') : null;
+            const marqueePanels = marquee ? Array.prototype.slice.call(marquee.querySelectorAll('.clients-panel')) : [];
+            const services = document.getElementById('services');
+            const mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+            if (!shell || !expSection || !expPin || !marquee || !services || !mqReduce) return;
+
+            const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+            const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+            const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+            const EPS = 2;      // tolérance d'arrivée : le navigateur arrondit scrollTop au pixel de l'écran
+            const NEAR = 24;    // en dessous, on est « sur » le point de repos
+
+            // ── Géométrie : recalculée seulement quand la mise en page a bougé ──
+            let R = 0, T3 = 0, L4 = 0, LEAD = 180, max = 0, dirty = true, ok = false;
+            function measure() {
+                const held = marquee.style.transform;            // la chorégraphie décale le marquee :
+                marquee.style.transform = 'none';                // on le repose le temps de le mesurer
+                const base = shell.getBoundingClientRect().top;
+                const top = (el) => Math.round(shell.scrollTop + el.getBoundingClientRect().top - base);   // pixels entiers : arrivées exactes
+                const vh = shell.clientHeight;
+                const pinH = expPin.offsetHeight;               // 0 sur téléphone : grille, sans épinglage
+                const expTop = top(expSection);
+                R = Math.max(expTop, expTop + expSection.offsetHeight - (pinH || vh));
+                T3 = top(marquee);
+                L4 = top(services);
+                marquee.style.transform = held;
+                max = shell.scrollHeight - vh;
+                L4 = Math.min(L4, max);                           // page trop courte : la 4e s'aligne au mieux
+                LEAD = clamp(vh * 0.2, 140, 260);               // on attrape le coup de molette avant qu'il ne décolle l'épingle
+                ok = T3 - R > 200 && L4 > T3;
+                dirty = false;
+            }
+            function ensure() {
+                if (!dirty) return;
+                if (document.body.classList.contains('panel-open')) return;   // shell mis à l'échelle : mesures fausses
+                measure();
+            }
+            function enabled() {
+                return ok && !mqReduce.matches && !document.body.classList.contains('panel-open') && !shell.classList.contains('exp-lock');
+            }
+
+            // Où un geste emmène-t-il ? null : défilement natif.
+            function resolve(pos, dir) {
+                if (pos < R - LEAD || pos > L4 + NEAR) return null;
+                if (dir > 0) {
+                    if (pos < T3 - EPS) return T3;
+                    if (pos < L4 - EPS) return L4;
+                    return null;
+                }
+                if (pos > L4 - EPS) return pos <= L4 + NEAR ? T3 : null;
+                if (pos > T3 + EPS) return T3;
+                return pos >= R + EPS ? R : null;
+            }
+
+            // ── Vol : la position est posée à chaque image (jamais de scroll-behavior: smooth ici) ──
+            let flight = null, flightSeq = 0;
+            const restValue = (rest) => clamp(rest === 'R' ? R : rest === 'T3' ? T3 : L4, 0, max);
+            function flyTo(target, touch) {
+                ensure();
+                const from = shell.scrollTop;
+                const rest = target === R ? 'R' : target === T3 ? 'T3' : target === L4 ? 'L4' : null;   // un point de repos (recalculé si la page bouge)…
+                if (rest) target = restValue(rest);                                                     // …ou une position simple (retour en place)
+                if (flight) flight = null;
+                if (Math.abs(target - from) < 1) { shell.scrollTop = target; paint(); return; }
+                const dist = Math.abs(target - from);
+                const id = ++flightSeq;
+                flight = {
+                    id, rest, from, to: target, value: from, dir: target > from ? 1 : -1,
+                    t0: performance.now(),
+                    dur: clamp((touch ? 300 : 380) + dist * (touch ? 0.35 : 0.45), 460, touch ? 800 : 900)
+                };
+                shell.style.scrollBehavior = 'auto';
+                requestAnimationFrame(function (now) { step(id, now); });
+            }
+            function step(id, now) {
+                const f = flight;
+                if (!f || f.id !== id) return;
+                if (!enabled()) return endFlight(true);
+                if (dirty && !retarget(f)) return;
+                const p = clamp((now - f.t0) / f.dur, 0, 1);
+                f.value = f.from + (f.to - f.from) * easeInOut(p);
+                shell.scrollTop = f.value;
+                paint();
+                if (p < 1) requestAnimationFrame(function (n) { step(id, n); }); else endFlight(true);
+            }
+            // la mise en page a bougé en plein vol (image qui arrive, fenêtre qui change) : on ne
+            // l'interrompt pas, il vise simplement la nouvelle position de son point de repos
+            function retarget(f) {
+                measure();
+                if (!ok) { endFlight(true); return false; }
+                if (f.rest) f.to = restValue(f.rest);
+                f.dir = f.to >= f.from ? 1 : -1;
+                return true;
+            }
+            function endFlight(land) {
+                const f = flight;
+                flight = null;
+                if (!f) return;
+                if (land) shell.scrollTop = f.to;
+                shell.style.scrollBehavior = '';
+                paint();
+            }
+
+            // ── Chorégraphie : pure fonction de la position ──
+            let stageOn = false, marqueeOn = false;
+            function paint() {
+                ensure();
+                const pos = shell.scrollTop;
+                const live = ok && !mqReduce.matches;           // 0 et 1 francs : à un point de repos, aucun style ne reste posé
+                const a = !live || pos <= R ? 0 : pos >= T3 ? 1 : (pos - R) / (T3 - R);
+                const b = !live || pos <= T3 ? 0 : pos >= L4 ? 1 : (pos - T3) / (L4 - T3);
+                if (a > 0 && a < 1) {
+                    // porte A : la scène recule (parallaxe 32 %), se resserre autour de la capsule et s'efface
+                    stageOn = true;
+                    const fade = (1 - smooth(0.12, 0.7, a)).toFixed(3);
+                    expPin.style.willChange = 'transform, opacity';
+                    expPin.style.transformOrigin = '50% 64.7%';
+                    expPin.style.transform = 'translate3d(0,' + (0.32 * a * (T3 - R)).toFixed(1) + 'px,0) scale(' + (1 - 0.07 * a).toFixed(4) + ')';
+                    expPin.style.opacity = fade;
+                    if (expCta) expCta.style.setProperty('opacity', fade, 'important');   // son bouton s'efface avec elle
+                } else if (stageOn) {
+                    stageOn = false;
+                    expPin.style.willChange = expPin.style.transformOrigin = expPin.style.transform = expPin.style.opacity = '';
+                    if (expCta) expCta.style.removeProperty('opacity');
+                }
+                if (b > 0 && b < 1) {
+                    // porte B : le texte et son panneau s'effacent, les rangées restent en retrait (parallaxe 32 %)
+                    marqueeOn = true;
+                    const fade = 1 - smooth(0, 0.32, b);
+                    marquee.style.willChange = 'transform';
+                    marquee.style.transform = 'translate3d(0,' + (0.32 * b * (L4 - T3)).toFixed(1) + 'px,0)';
+                    if (marqueeInner) {
+                        marqueeInner.style.opacity = fade.toFixed(3);
+                        marqueeInner.style.transform = 'translate3d(0,' + (-0.14 * b * (L4 - T3)).toFixed(1) + 'px,0)';
+                    }
+                    marqueePanels.forEach((p) => { p.style.opacity = (fade * (p.classList.contains('clients-panel-tint') ? 0.92 : 1)).toFixed(3); });
+                } else if (marqueeOn) {
+                    marqueeOn = false;
+                    marquee.style.willChange = marquee.style.transform = '';
+                    if (marqueeInner) marqueeInner.style.opacity = marqueeInner.style.transform = '';
+                    marqueePanels.forEach((p) => { p.style.opacity = ''; });
+                }
+            }
+
+            // ── Molette / trackpad ──
+            let gesture = { t: 0, mag: 0, dir: 0, seq: 0, flown: 0 };
+            let userInteracted = false, lastTouchEnd = 0;
+            shell.addEventListener('wheel', function (e) {
+                if (!enabled() || e.ctrlKey || e.defaultPrevented) return;   // ctrl + molette = zoom
+                if (!e.deltaY) return;                                       // glissement horizontal : libre
+                userInteracted = true;
+                ensure();
+                const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? shell.clientHeight : 1;
+                const dy = e.deltaY * unit, mag = Math.abs(dy), dir = dy > 0 ? 1 : -1;
+                const now = e.timeStamp || performance.now();
+                // nouveau geste : pause de 150 ms, impulsion nettement plus forte, ou changement de sens franc
+                const fresh = now - gesture.t > 150 || mag > gesture.mag * 2.2 + 6 || (dir !== gesture.dir && mag > 10);
+                const g = fresh ? { t: now, mag, dir, seq: gesture.seq + 1, flown: 0 } : { t: now, mag, dir, seq: gesture.seq, flown: gesture.flown };
+                gesture = g;
+                if (flight) {
+                    e.preventDefault();   // pendant le vol, l'inertie du geste est absorbée
+                    if (fresh && dir !== flight.dir) { const t = resolve(shell.scrollTop, dir); if (t !== null) flyTo(t); }
+                    return;
+                }
+                if (fresh && mag < 3) { scheduleSettle(); return; }   // frôlement du trackpad : rien
+                const target = resolve(shell.scrollTop, dir);
+                if (target === null) { scheduleSettle(); return; }
+                e.preventDefault();                                     // sur une porte, jamais de défilement natif
+                if (g.flown) return;                                    // ce geste a déjà fait son étape
+                g.flown = 1;
+                flyTo(target);
+            }, { passive: false });
+
+            // ── Clavier ──
+            document.addEventListener('keydown', function (e) {
+                if (!enabled() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+                const el = e.target, tag = el && el.tagName ? el.tagName : '';
+                if (/INPUT|TEXTAREA|SELECT/.test(tag) || (el && el.isContentEditable)) return;
+                const page = shell.clientHeight * 0.875;
+                let dir = 0, jump = 0;
+                if (e.key === 'ArrowDown') { dir = 1; jump = 40; }
+                else if (e.key === 'ArrowUp') { dir = -1; jump = 40; }
+                else if (e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) { dir = 1; jump = page; }
+                else if (e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) { dir = -1; jump = page; }
+                else return;
+                if (e.key === ' ' && el && el.closest && el.closest('a,button')) return;   // Espace active l'élément focalisé
+                userInteracted = true;
+                ensure();
+                const pos = shell.scrollTop;
+                if (flight) {
+                    e.preventDefault();
+                    if (dir !== flight.dir) { const t = resolve(pos, dir); if (t !== null) flyTo(t); }
+                    return;
+                }
+                let target = resolve(pos, dir);
+                if (target === null) {
+                    // saut de page : s'il s'arrêterait dans une porte, on file jusqu'au repos suivant
+                    const land = pos + dir * jump;
+                    if (land > R && land < T3) target = dir > 0 ? T3 : R;
+                    else if (land > T3 && land < L4) target = dir > 0 ? L4 : T3;
+                }
+                if (target === null) { scheduleSettle(); return; }
+                e.preventDefault();
+                flyTo(target);
+            });
+
+            // ── Tactile : un geste qui part d'une porte est à nous — pas d'inertie native à combattre.
+            //    La page suit le doigt (en amorti vers la porte) et, au lever du doigt, vole jusqu'au repos.
+            //    Ailleurs le doigt garde le défilement natif ; la porte ne se referme qu'une fois posé ──
+            let touch = null;
+            shell.addEventListener('touchstart', function (e) {
+                userInteracted = true;
+                const t = e.touches[0];
+                if (e.touches.length !== 1 || !t || !enabled()) { touch = null; return; }
+                ensure();
+                const pos = shell.scrollTop;
+                touch = {
+                    id: t.identifier, x: t.clientX, y: t.clientY, pos, axis: 0, target: null,
+                    held: resolve(pos, 1) !== null || resolve(pos, -1) !== null   // parti d'une porte : pas de défilement natif
+                };
+            }, { passive: true });
+            shell.addEventListener('touchmove', function (e) {
+                const g = touch;
+                if (flight && enabled()) { e.preventDefault(); return; }   // un doigt ne déraille pas le vol en cours
+                if (!g || !g.held) return;
+                if (e.touches.length !== 1) { touch = null; return; }     // pincement : à lui
+                e.preventDefault();
+                const t = e.touches[0];
+                const dx = t.clientX - g.x, dy = t.clientY - g.y;
+                if (!g.axis) {
+                    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+                    g.axis = Math.abs(dy) > Math.abs(dx) * 1.2 ? 1 : -1;             // 1 : vertical ; -1 : rangée tirée à l'horizontale
+                    if (g.axis === 1) g.target = resolve(g.pos, dy > 0 ? -1 : 1);   // dy > 0 : le doigt descend, on remonte
+                }
+                if (g.axis !== 1) return;
+                const step = -dy;                                                    // delta de défilement (vers le bas > 0)
+                const toward = g.target !== null && (g.target > g.pos) === (step > 0);
+                shell.scrollTop = g.pos + step * (toward ? 0.35 : 1);                // amorti vers la porte, franc dans le sens libre
+            }, { passive: false });
+            shell.addEventListener('touchend', function (e) {
+                lastTouchEnd = performance.now();
+                const g = touch;
+                touch = null;
+                const t = e.changedTouches && e.changedTouches[0];
+                if (!g || !t || t.identifier !== g.id || !enabled()) return;
+                if (flight) return;
+                if (!g.held) { scheduleSettle(); return; }                 // défilement natif : la pose attendra la fin de l'inertie
+                if (g.axis !== 1) return;                                   // simple tap, ou rangée tirée à l'horizontale
+                const dy = g.y - t.clientY;                                 // dy > 0 : le doigt est monté, on descend
+                ensure();
+                const pos = shell.scrollTop;
+                const target = Math.abs(dy) >= 24 ? resolve(pos, dy > 0 ? 1 : -1) : null;
+                if (target !== null) flyTo(target, true);
+                else if (g.target !== null && Math.abs(dy) < 24) flyTo(g.pos, true);   // trop court : on se remet en place
+            }, { passive: true });
+            shell.addEventListener('touchcancel', function () { touch = null; }, { passive: true });
+
+            // ── Défilement natif : chorégraphie à chaque image, et « pose » dès qu'on s'arrête dans une porte ──
+            let lastPos = shell.scrollTop, lastDir = 0, settleTimer = 0, paintRaf = 0, pointerDown = false;
+            shell.addEventListener('scroll', function () {
+                const pos = shell.scrollTop;
+                if (flight) {
+                    if (Math.abs(pos - flight.value) > 1.5) shell.scrollTop = flight.value;   // une inertie native ne prime pas sur le vol
+                    lastPos = flight.value;
+                    lastDir = flight.dir;
+                    return;
+                }
+                const d = pos - lastPos;
+                lastPos = pos;
+                if (Math.abs(d) >= 1) lastDir = d > 0 ? 1 : -1;
+                if (!paintRaf) paintRaf = requestAnimationFrame(function () { paintRaf = 0; paint(); });
+                scheduleSettle();
+            }, { passive: true });
+            function scheduleSettle(nearest) { clearTimeout(settleTimer); settleTimer = setTimeout(() => settle(nearest), 190); }
+            function settle(nearest, force) {
+                if (flight || pointerDown || (touch && touch.held) || (!force && !userInteracted) || !enabled()) return;   // doigt posé sur une porte : c'est lui qui décide
+                ensure();
+                const pos = shell.scrollTop;
+                if (!(pos > R + EPS && pos < L4 - EPS)) return;   // on n'est pas dans une porte
+                let target;
+                if (Math.abs(pos - R) <= NEAR) target = R;
+                else if (Math.abs(pos - T3) <= NEAR) target = T3;
+                else if (Math.abs(pos - L4) <= NEAR) target = L4;
+                else if (nearest) target = [R, T3, L4].reduce((x, y) => (Math.abs(y - pos) < Math.abs(x - pos) ? y : x));   // mise en page déplacée sous nos pieds
+                else target = resolve(pos, lastDir || (Math.abs(pos - R) < Math.abs(pos - L4) ? -1 : 1));
+                if (target !== null) flyTo(target);
+            }
+
+            // ── Souris : la barre de défilement reprend la main, un clic arrête le vol ──
+            document.addEventListener('mousedown', function () {
+                userInteracted = true;
+                if (performance.now() - lastTouchEnd < 700) return;   // souris émulée après un toucher
+                pointerDown = true;
+                if (flight) endFlight(false);
+            }, true);
+            document.addEventListener('mouseup', function () {
+                if (performance.now() - lastTouchEnd < 700) return;
+                pointerDown = false;
+                scheduleSettle();
+            }, true);
+            window.addEventListener('blur', function () { pointerDown = false; });   // relâché hors de la fenêtre
+
+            // ── Mise en page : géométrie recalculée au prochain geste ; en plein vol le vol se recalcule
+            //    tout seul, au repos on se raligne sur le point le plus proche ──
+            function invalidate() { dirty = true; if (!flight) scheduleSettle(true); }
+            window.addEventListener('resize', invalidate);
+            const onReady = () => { invalidate(); setTimeout(() => settle(true, true), 350); };   // position restaurée au milieu d'une porte : on se pose
+            window.addEventListener('load', onReady);
+            if (document.readyState === 'complete') onReady();
+            if (window.ResizeObserver) {
+                const ro = new ResizeObserver(invalidate);
+                [expSection, marquee, services, document.querySelector('main')].forEach((el) => { if (el) ro.observe(el); });
+            }
+            if (mqReduce.addEventListener) mqReduce.addEventListener('change', () => { if (mqReduce.matches && flight) endFlight(false); });
+            measure();
+        })();
 
         // ── Formulaire : succès inline ──────────────────────────────────
         function handleFormSubmit(e) {
