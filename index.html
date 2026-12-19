@@ -223,6 +223,19 @@
             width: auto; max-width: 96vw;
             pointer-events: none; user-select: none;
         }
+        /* ── Agent en particules : remplace l'appareil photo, même boîte (hauteur et
+           proportions 1672×941 de l'image d'origine). Les particules se dessinent en
+           graphite via particle-agent.js ; sans WebGL, l'appareil photo réapparaît. ── */
+        .hero-agent {
+            position: relative;
+            display: block;
+            width: min(calc(min(43.9svh, 43.85vw) * (1672 / 941)), 96vw);
+            aspect-ratio: 1672 / 941;
+            pointer-events: none; user-select: none;
+        }
+        .hero-agent[hidden] { display: none; }
+        .hero-agent-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+        .hero-agent-slot { position: absolute; inset: 0; }
 
         /* ── Fondu du bas du hero : les manches noires de l'image s'arrêtent sur une coupe nette
            juste au-dessus de la frontière avec la section suivante ; un voile blanc de quelques
@@ -271,6 +284,9 @@
                 height: auto;
                 width: 123.6%; margin-left: -13.9%;
                 max-width: none;
+            }
+            .hero-agent {
+                width: 123.6%; margin-left: -13.9%;
             }
         }
 
@@ -1206,7 +1222,10 @@
                 </div>
 
                 <div class="hero-visual" aria-hidden="true">
-                    <img class="hero-camera" src="appareil_sony_a7r.png" alt="" draggable="false">
+                    <!-- Fallback sans WebGL : l'appareil photo reste affiché si particle-agent.js
+                         ne peut pas démarrer (sinon il est masqué par le script). -->
+                    <img class="hero-camera" id="hero-camera" src="appareil_sony_a7r.png" alt="" draggable="false">
+                    <div class="hero-agent" id="hero-agent" hidden></div>
                 </div>
 
             </div>
@@ -3207,5 +3226,7 @@ void main() {
             document.getElementById('form-success').classList.remove('hidden');
         }
     </script>
+    <!-- Agent en particules du hero (WebGL, mode « streaming ») -->
+    <script src="particle-agent.js" defer></script>
 </body>
 </html>
