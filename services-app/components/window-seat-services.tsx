@@ -2,82 +2,133 @@
 
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import {
+  animate,
   motion,
   useInView,
+  useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
-  useScroll,
   useSpring,
   useTransform,
+  type AnimationPlaybackControls,
   type MotionValue,
 } from "framer-motion";
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, MousePointer2, Pointer } from "lucide-react";
 
-/* Une rangée de fenêtres de cabine, chacune ouvrant sur un service
-   d'Anima Studio. Le défilement monte vers la fenêtre du milieu, la
-   fenêtre remplit l'écran et la caméra continue à travers elle.
+/* Un mur de cabine, quatre fenêtres : chacune ouvre sur un service d'Anima
+   Studio. On choisit une fenêtre en cliquant dessus ; la caméra s'y avance,
+   traverse le hublot et le vol s'achève sur la vue de ce service.
 
    Adaptation de « Window Seat Depth Hero » (21st.dev, systra-tools) :
-   quatre fenêtres au lieu de cinq, textes en français, et surtout le
-   choix de la fenêtre : cliquer une fenêtre la choisit et le
-   défilement joue le même vol — caméra, nuages, vue — dans celle-là.
-   Tout le reste — shaders, couleurs, typographie — inchangé. */
+   quatre fenêtres au lieu de cinq, textes en français — et le vol ne suit
+   plus le défilement : la page tient sur un écran, c'est le clic qui joue le
+   film, à l'allure d'un défilement. Shaders, couleurs et typographie sont
+   ceux d'origine. */
 
 /* ---------- contenu ---------- */
 
 /* Centre de la vue dans l'image (part du cadre au centre du vol). */
 const VIEW_CENTER = { u: 0.5, v: 0.54 };
 
-type Route = {
-  label: string;
-  href: string;
+type View = {
   /* La vue qu'on survole en volant à travers la fenêtre, avec sa carte de
      profondeur (blanc proche, noir lointain) et son format. */
   img: string;
   depth: string;
   aspect: number;
-  pos: string;
+  /* Rarement : un cadrage un peu plus bas que celui par défaut, quand un
+     détail de l'image affleure le bord haut de la vue. */
+  center?: { u: number; v: number };
+  /* Rarement : un cadrage un peu plus serré (facteur au-dessus de 1), quand
+     le bord de l'image garde un détail (un plafond clair, un cadre…) qu'on ne
+     veut pas voir affleurer l'écran à l'arrivée. */
+  closer?: number;
 };
 
-/* Le milieu est le voyage que fait la caméra quand on ne choisit rien. */
+type Route = {
+  label: string;
+  href: string;
+  /* Téléphone : la photo verticale d'origine. Grand écran : la photo large
+     « vraie fenêtre » du service. */
+  phone: View;
+  wide: View;
+};
+
 const ROUTES: Route[] = [
   {
     label: "Création de contenu",
     href: "/services.html#creation-contenu",
-    img: "/images/fenetre-creation.jpg",
-    depth: "/images/fenetre-creation-depth.png",
-    aspect: 720 / 1280,
-    pos: "50% 50%",
+    phone: {
+      img: "/images/fenetre-creation.jpg",
+      depth: "/images/fenetre-creation-depth.png",
+      aspect: 720 / 1280,
+    },
+    wide: {
+      img: "/images/fenetre-creation-wide.webp",
+      depth: "/images/fenetre-creation-depth-wide.png",
+      aspect: 1672 / 941,
+    },
   },
   {
     label: "Gestion des réseaux sociaux",
     href: "/services.html#reseaux-sociaux",
-    img: "/images/fenetre-reseaux.jpg",
-    depth: "/images/fenetre-reseaux-depth.png",
-    aspect: 1920 / 1280,
-    pos: "50% 50%",
+    phone: {
+      img: "/images/fenetre-reseaux.jpg",
+      depth: "/images/fenetre-reseaux-depth.png",
+      aspect: 1920 / 1280,
+    },
+    wide: {
+      img: "/images/fenetre-reseaux-wide.webp",
+      depth: "/images/fenetre-reseaux-depth-wide.png",
+      aspect: 1920 / 1080,
+    },
   },
   {
     label: "Contenu événementiel",
     href: "/services.html#evenementiel",
-    img: "/images/fenetre-evenementiel.jpg",
-    depth: "/images/fenetre-evenementiel-depth.png",
-    aspect: 736 / 1144,
-    pos: "50% 50%",
+    phone: {
+      img: "/images/fenetre-evenementiel.jpg",
+      depth: "/images/fenetre-evenementiel-depth.png",
+      aspect: 736 / 1144,
+    },
+    wide: {
+      img: "/images/fenetre-evenementiel-wide.webp",
+      depth: "/images/fenetre-evenementiel-depth-wide.png",
+      aspect: 1672 / 941,
+      /* Le plafond blanc, en haut à droite de la photo, resterait en fine
+         bande sur le bord haut de l'écran : on cadre un peu plus bas et un
+         peu plus serré pour le laisser hors champ. */
+      center: { u: 0.5, v: 0.576 },
+      closer: 1.18 / 1.12,
+    },
   },
   {
     label: "Photoshoots & direction artistique",
     href: "/services.html#photoshoots",
-    img: "/images/fenetre-photoshoots.jpg",
-    depth: "/images/fenetre-photoshoots-depth.png",
-    aspect: 736 / 920,
-    pos: "50% 50%",
+    phone: {
+      img: "/images/fenetre-photoshoots.jpg",
+      depth: "/images/fenetre-photoshoots-depth.png",
+      aspect: 736 / 920,
+    },
+    wide: {
+      img: "/images/fenetre-photoshoots-wide.webp",
+      depth: "/images/fenetre-photoshoots-depth-wide.png",
+      aspect: 1672 / 941,
+    },
   },
 ];
+/* La fenêtre du milieu : celle que la caméra vise quand on n'a rien choisi. */
 const MIDDLE = 2;
 
+/* Les photos larges sont pour les écrans d'ordinateur ; le téléphone garde
+   les verticales. Même requête côté HTML (source de <picture>) et côté
+   textures, pour que les deux servent toujours la même photo. */
+const WIDE_MEDIA = "(min-width: 768px) and (pointer: fine)";
+const PHONE_MEDIA = "(max-width: 767px), (pointer: coarse)";
+
 const INK = "#1f2328";
-const HEATHER = "#8c2a47";
+/* Le texte d'accent : noir pur. */
+const ACCENT = "#000000";
 const WALL = "#e4e7ea";
 const SANS = "var(--font-manrope), ui-sans-serif, system-ui, sans-serif";
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -88,15 +139,38 @@ const OUTER_PANE_DEPTH = 0.058;
 const VIEW_DEPTH = 1.5;
 const PANE_INSET = 0.115;
 
-/* ---------- timing, en progression du défilement ---------- */
+/* ---------- timing, en progression du vol ---------- */
 
-const HEAD_OUT = [0.04, 0.12] as const;
-const AIM = [0.03, 0.3] as const;
-const TRAVEL = [0.03, 0.95] as const;
+/* Dès le clic, la page fait place nette : le titre, les noms des services et
+   l'indice s'effacent pendant que la caméra s'ébranle. */
+const HEAD_OUT = [0, 0.07] as const;
+/* En dessous de REST, la caméra est au mur, dans sa pose de départ exacte :
+   rentrée au mur, elle s'y pose sans à-coup, et il ne reste plus rien à
+   corriger sur les couches. */
+const REST = 0.004;
+const AIM = [REST, 0.3] as const;
+const TRAVEL = [REST, 0.95] as const;
+/* Le départ de la caméra. Le zoom est exponentiel : il gagne sa vitesse tout
+   seul. Il s'agit seulement qu'il s'ébranle dès le clic, sans s'élancer —
+   une puissance douce plutôt qu'une courbe en S, qui la laissait immobile
+   pendant une bonne seconde. */
+const LAUNCH = 1.3;
 const AT_WINDOW = 0.5;
 const PASS = [0.42, 0.76] as const;
 const DESCENT = [0.48, 0.92] as const;
 const TITLE_AT = 0.8;
+/* Le temps que met la vue à quitter le cadrage de la fenêtre pour celui du
+   vol. */
+const SET_OUT = [0, 0.2] as const;
+
+/* ---------- le vol, en secondes ---------- */
+
+/* Où s'arrête la caméra : l'arrivée est affichée, le voyage est fini. */
+const LANDING = 0.82;
+/* Un clic joue le vol à l'allure d'un défilement : le mur faisait 3,6 écrans
+   de haut et se parcourait en quatre secondes environ. */
+const FLIGHT_SECONDS = 4.2;
+const RETURN_SECONDS = 1.9;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const between = (v: number, [a, b]: readonly [number, number]) => clamp01((v - a) / (b - a));
@@ -276,17 +350,22 @@ function coverScale(w: number, h: number, hx: number, hy: number) {
   return z;
 }
 
-function photoView(rect: Rect, aspect: number) {
+function photoView(
+  rect: Rect,
+  aspect: number,
+  center = VIEW_CENTER,
+  closer = 1,
+) {
   const stageAspect = rect.w / rect.h;
   let du = 1;
   let dv = 1;
   if (stageAspect > aspect) dv = aspect / stageAspect;
   else du = stageAspect / aspect;
-  const overscan = 1.12;
+  const overscan = 1.12 * closer;
   du /= overscan;
   dv /= overscan;
-  const u0 = Math.min(1 - du, Math.max(0, VIEW_CENTER.u - du / 2));
-  const v0 = Math.min(1 - dv, Math.max(0, VIEW_CENTER.v - dv / 2));
+  const u0 = Math.min(1 - du, Math.max(0, center.u - du / 2));
+  const v0 = Math.min(1 - dv, Math.max(0, center.v - dv / 2));
   return { u0, v0, du, dv };
 }
 
@@ -303,7 +382,9 @@ type Walk = {
   zEnd: number;
   cEnd: number;
   after: number;
-  base: number;
+  /* De combien la vue doit déborder l'écran, à chaque instant du vol
+     (échantillonnée de 0 à 1). */
+  need: Float64Array;
   grown: number;
 };
 
@@ -312,7 +393,7 @@ type Shot = { c: number; z: number; px: number; py: number; pane: number; throug
 const viewScale = (c: number) => (1 + VIEW_DEPTH) / (1 + VIEW_DEPTH - c);
 
 function shotAt(p: number, k: Walk): Shot {
-  const s = easeInOut(between(p, TRAVEL));
+  const s = Math.pow(between(p, TRAVEL), LAUNCH);
   const lnZ = Math.log(k.zEnd);
   const c =
     s <= AT_WINDOW ? 1 - Math.exp((-lnZ * s) / AT_WINDOW) : k.cEnd + (s - AT_WINDOW) * k.after;
@@ -341,6 +422,8 @@ function viewNeed(t: Shot, k: Walk) {
   );
 }
 
+const STEPS = 160;
+
 function makeWalk(w: number, h: number, cx: number, cy: number, hx: number, hy: number) {
   const cover = coverScale(w, h, hx, hy);
   const zEnd = cover * 1.1;
@@ -355,16 +438,46 @@ function makeWalk(w: number, h: number, cx: number, cy: number, hx: number, hy: 
     zEnd,
     cEnd: 1 - 1 / zEnd,
     after: Math.log(zEnd) / (AT_WINDOW * zEnd),
-    base: 0,
+    need: new Float64Array(STEPS + 1),
     grown: 1,
   };
-  for (let i = 0; i <= 160; i++) {
-    const t = shotAt(i / 160, k);
-    k.base = Math.max(k.base, viewNeed(t, k) / viewScale(t.c));
+  const need = k.need;
+  for (let i = 0; i <= STEPS; i++) {
+    const t = shotAt(i / STEPS, k);
+    need[i] = viewNeed(t, k) / viewScale(t.c);
+  }
+  /* La courbe nécessaire a des angles (bords de l'écran, bord du hublot) :
+     on la lisse, on la remonte jusqu'à dominer partout la nécessité, et l'on
+     garde sa plus haute valeur — la vue ne recule jamais en avançant. */
+  const soft = Float64Array.from(need);
+  for (let pass = 0; pass < 4; pass++) {
+    const prev = Float64Array.from(soft);
+    for (let i = 0; i <= STEPS; i++) {
+      soft[i] =
+        (prev[Math.max(0, i - 2)] +
+          prev[Math.max(0, i - 1)] +
+          prev[i] +
+          prev[Math.min(STEPS, i + 1)] +
+          prev[Math.min(STEPS, i + 2)]) /
+        5;
+    }
+  }
+  let lift = 1;
+  for (let i = 0; i <= STEPS; i++) lift = Math.max(lift, need[i] / soft[i]);
+  let top = 0;
+  for (let i = 0; i <= STEPS; i++) {
+    top = Math.max(top, soft[i] * lift);
+    need[i] = top;
   }
   k.grown = Math.log(viewScale(shotAt(1, k).c));
   return k;
 }
+
+const needAt = (p: number, k: Walk) => {
+  const x = clamp01(p) * STEPS;
+  const i = Math.min(STEPS - 1, Math.floor(x));
+  return k.need[i] + (k.need[i + 1] - k.need[i]) * (x - i);
+};
 
 /* ---------- la marche ---------- */
 
@@ -400,7 +513,9 @@ function useWindowWalk({
   overRef,
   progress,
   enabled,
+  wide,
   focusRef,
+  shownRef,
 }: {
   canvasRef: RefObject<HTMLCanvasElement | null>;
   frameRef: RefObject<HTMLDivElement | null>;
@@ -408,7 +523,12 @@ function useWindowWalk({
   overRef: RefObject<HTMLDivElement | null>;
   progress: MotionValue<number>;
   enabled: boolean;
+  /* Grand écran (photos larges) ou téléphone (photos verticales). */
+  wide: boolean;
   focusRef: RefObject<number>;
+  /* Le canvas est-il affiché : en vol ou à l'arrivée. Au mur il est masqué
+     et les fenêtres montrent leurs photos posées en cover. */
+  shownRef: RefObject<boolean>;
 }) {
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
 
@@ -418,6 +538,10 @@ function useWindowWalk({
     const wall = wallRef.current;
     const over = overRef.current;
     if (!enabled || !canvas || !frame || !wall || !over) return;
+    /* Un changement d'appareil (fenêtre redimensionnée, écran retourné)
+       recharge les textures : on repart du chargement. */
+    setState("loading");
+    const scenes = ROUTES.map((r) => (wide ? r.wide : r.phone));
 
     const attrs: WebGLContextAttributes = {
       alpha: true,
@@ -529,7 +653,7 @@ function useWindowWalk({
     };
 
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const phone = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
+    const phone = window.matchMedia(PHONE_MEDIA).matches;
     const dprCap = phone ? 1.5 : 1.75;
     const maxPixels = phone ? 1_600_000 : 2_600_000;
 
@@ -555,24 +679,45 @@ function useWindowWalk({
     let wallMid = middle(wall, focus);
     let overMid = middle(over, focus);
     const row = wall.querySelector<HTMLElement>("[data-row]");
+    const overRow = over.querySelector<HTMLElement>("[data-row]");
     const grain = wall.querySelector<HTMLElement>("[data-grain]");
     let wallView = wallMid.pane?.querySelector<HTMLImageElement>("img") ?? null;
+    /* La rangée de la couche du dessus suit celle du mur, pixel pour pixel :
+       les deux défilent ensemble, et la vitre de chaque fenêtre reste posée
+       sur la sienne. */
+    const followRow = () => {
+      if (!row || !overRow) return;
+      if (Math.abs(overRow.scrollLeft - row.scrollLeft) > 0.5) overRow.scrollLeft = row.scrollLeft;
+    };
     /* La rangée défile horizontalement quand elle déborde (mobile) :
        on la centre au départ, pour montrer d'abord les fenêtres du milieu. */
     const centerRow = () => {
       if (!row) return;
       const d = row.scrollWidth - row.clientWidth;
       if (d > 1 && row.scrollLeft === 0) row.scrollLeft = d / 2;
+      followRow();
     };
     centerRow();
 
-    const put = (el: HTMLElement | null, prop: "transform" | "visibility", value: string) => {
-      if (el && el.style[prop] !== value) el.style[prop] = value;
+    const put = (el: HTMLElement | null, value: string) => {
+      if (el && el.style.transform !== value) el.style.transform = value;
+    };
+    /* La photo posée dans la fenêtre visée retrouve son cadrage CSS (cover). */
+    const release = (img: HTMLImageElement | null) => {
+      if (!img || img.style.inset !== "auto") return;
+      const st = img.style;
+      st.inset = st.left = st.top = st.width = st.height = "";
     };
 
     const draw = (dt: number) => {
       if (focusRef.current !== focus) {
+        /* La fenêtre qu'on quitte retrouve ses dimensions d'origine. */
+        for (const mid of [wallMid, overMid]) {
+          put(mid.reveal, "");
+          put(mid.pane, "");
+        }
         focus = focusRef.current;
+        release(wallView);
         wallMid = middle(wall, focus);
         overMid = middle(over, focus);
         wallView = wallMid.pane?.querySelector<HTMLImageElement>("img") ?? null;
@@ -583,10 +728,32 @@ function useWindowWalk({
       const h = frame.clientHeight;
       const fig = wallMid.fig;
       if (w < 2 || h < 2 || !fig || !row) return false;
+      /* Au mur, le canvas est masqué : rien à dessiner. Le ressort rejoint
+         le pointeur, sans balancement, et la boucle s'endort. */
+      const shown = shownRef.current;
+      const sway = shown ? 1 : 0;
       const now = performance.now() / 1000;
-      const swayX = Math.sin(now * 0.62) * 0.55;
-      const swayY = Math.sin(now * 0.41 + 1.3) * 0.3;
-      stepSpring(lean, pointer.x + swayX, pointer.y + swayY, 22, dt);
+      stepSpring(
+        lean,
+        pointer.x + sway * Math.sin(now * 0.62) * 0.55,
+        pointer.y + sway * Math.sin(now * 0.41 + 1.3) * 0.3,
+        22,
+        dt,
+      );
+      if (!shown) {
+        release(wallView);
+        /* De retour au mur, il ne reste plus aucune transformation sur les
+           couches : la pose de départ, et rien d'autre. */
+        for (const mid of [wallMid, overMid]) {
+          put(mid.reveal, "");
+          put(mid.pane, "");
+        }
+        put(wall, "");
+        put(over, "");
+        put(grain, "");
+        drawn = "";
+        return false;
+      }
 
       const p = progress.get();
       const key = [w, h, p, lean.x, lean.y, row.scrollLeft, ready ? 1 : 0]
@@ -618,20 +785,42 @@ function useWindowWalk({
         [wall, wallMid],
         [over, overMid],
       ] as const) {
-        put(layer, "transform", wallTransform);
-        put(layer, "visibility", t.through ? "hidden" : "visible");
-        put(mid.reveal, "transform", reveal);
-        put(mid.pane, "transform", pane);
+        /* Le mur reste en place, même franchie la fenêtre : le canvas le
+           recouvre alors tout entier, et la vitre du dessus ne dessine plus
+           rien au centre. On ne le masque pas — masqué (ou écarté), le
+           navigateur en perdrait les tuiles et le redessinerait, au retour,
+           à l'échelle du zoom : des centaines de tuiles, au-delà de ce
+           qu'il garde en mémoire. */
+        put(layer, wallTransform);
+        put(mid.reveal, reveal);
+        put(mid.pane, pane);
       }
       put(
         grain,
-        "transform",
         `translate3d(${(-tx / z).toFixed(3)}px, ${(-ty / z).toFixed(3)}px, 0) scale(${(1 / z).toFixed(6)})`,
       );
 
-      const g = walk.base * viewScale(t.c);
+      /* La vue, posée sur le rectangle écran ext. Au départ du vol, c'est la
+         photo telle qu'elle est posée dans la fenêtre (cover) : le canvas
+         prend la relève sans qu'on le voie. Elle rejoint le cadrage du vol
+         pendant que la caméra s'avance. */
+      const scene = scenes[focus];
+      const g = needAt(p, walk) * viewScale(t.c);
       const ext: Rect = { x: px - (w * g) / 2, y: py - (h * g) / 2, w: w * g, h: h * g };
-      const view = photoView(ext, ROUTES[focus].aspect);
+      const view = photoView(ext, scene.aspect, scene.center, scene.closer);
+      const home = 1 - smooth(between(p, SET_OUT));
+      if (home > 0) {
+        const rw = Math.max(2 * hx * t.pane, 2 * hy * t.pane * scene.aspect);
+        const rh = rw / scene.aspect;
+        ext.x = mix(ext.x, px - rw / 2, home);
+        ext.y = mix(ext.y, py - rh / 2, home);
+        ext.w = mix(ext.w, rw, home);
+        ext.h = mix(ext.h, rh, home);
+        view.u0 *= 1 - home;
+        view.v0 *= 1 - home;
+        view.du = mix(view.du, 1, home);
+        view.dv = mix(view.dv, 1, home);
+      }
 
       if (!ready) {
         if (wallView) {
@@ -656,11 +845,16 @@ function useWindowWalk({
 
       const grow = clamp01(Math.log(viewScale(t.c)) / walk.grown);
       const dsc = smooth(between(p, DESCENT));
-      const fx = ext.x + ((VIEW_CENTER.u - view.u0) / view.du) * ext.w;
-      const fy = ext.y + ((VIEW_CENTER.v - view.v0) / view.dv) * ext.h;
+      const center = scene.center ?? VIEW_CENTER;
+      const fx = ext.x + ((center.u - view.u0) / view.du) * ext.w;
+      const fy = ext.y + ((center.v - view.v0) / view.dv) * ext.h;
       const pass = smooth(between(p, PASS));
+      /* La parallaxe du pointeur et les nuages entrent avec le vol : au
+         premier instant, la vue est la photo, ni plus ni moins. */
+      const outset = smooth(between(p, [0.02, 0.14]));
       const mist =
-        0.3 * (1 - smooth(between(p, [0.06, 0.24]))) + 0.5 * Math.sin(Math.PI * between(p, PASS));
+        outset * 0.3 * (1 - smooth(between(p, [0.06, 0.24]))) +
+        0.5 * Math.sin(Math.PI * between(p, PASS));
 
       gl.uniform2f(uni.stage, w, h);
       gl.uniform4f(uni.ext, ext.x, ext.y, ext.w, ext.h);
@@ -670,8 +864,8 @@ function useWindowWalk({
       gl.uniform4f(uni.view, view.u0, view.v0, view.du, view.dv);
       gl.uniform2f(
         uni.shift,
-        (-lean.x * 0.028 - 0.016 * grow) * ext.h,
-        (-lean.y * 0.014 - 0.01 * grow - 0.045 * dsc) * ext.h,
+        (-lean.x * 0.028 * outset - 0.016 * grow) * ext.h,
+        (-lean.y * 0.014 * outset - 0.01 * grow - 0.045 * dsc) * ext.h,
       );
       gl.uniform3f(uni.push, fx, fy, 0.08 * grow + 0.12 * dsc);
       gl.uniform1f(uni.ref, 0.16);
@@ -717,7 +911,11 @@ function useWindowWalk({
       frame.addEventListener("pointermove", onPointer);
       frame.addEventListener("pointerleave", onLeave);
     }
-    if (row) row.addEventListener("scroll", wake, { passive: true });
+    const onScroll = () => {
+      followRow();
+      wake();
+    };
+    if (row) row.addEventListener("scroll", onScroll, { passive: true });
     const off = progress.on("change", wake);
     const ro = new ResizeObserver(() => {
       drawn = "";
@@ -738,12 +936,12 @@ function useWindowWalk({
     canvas.addEventListener("webglcontextlost", onLost);
 
     Promise.all([
-      ...ROUTES.map((r) => loadImage(r.img)),
-      ...ROUTES.map((r) => loadImage(r.depth)),
+      ...scenes.map((s) => loadImage(s.img)),
+      ...scenes.map((s) => loadImage(s.depth)),
     ]).then((loaded) => {
       if (disposed) return;
-      const photos = loaded.slice(0, ROUTES.length);
-      const depths = loaded.slice(ROUTES.length);
+      const photos = loaded.slice(0, scenes.length);
+      const depths = loaded.slice(scenes.length);
       photoTex = photos.map((img) => makeTex(img, true));
       depthTex = depths.map((img) => makeTex(img, false));
       if (
@@ -771,23 +969,19 @@ function useWindowWalk({
       canvas.removeEventListener("webglcontextlost", onLost);
       frame.removeEventListener("pointermove", onPointer);
       frame.removeEventListener("pointerleave", onLeave);
-      if (row) row.removeEventListener("scroll", wake);
+      if (row) row.removeEventListener("scroll", onScroll);
       [wall, over].forEach((layer) => {
         layer.style.transform = "";
-        layer.style.visibility = "";
       });
       if (grain) grain.style.transform = "";
-      if (wallView) {
-        const st = wallView.style;
-        st.inset = st.left = st.top = st.width = st.height = "";
-      }
+      release(wallView);
       textures.forEach((tex) => gl.deleteTexture(tex));
       gl.deleteBuffer(quad);
       gl.deleteProgram(program);
       gl.deleteShader(vs);
       gl.deleteShader(fs);
     };
-  }, [canvasRef, frameRef, wallRef, overRef, progress, enabled]);
+  }, [canvasRef, frameRef, wallRef, overRef, progress, enabled, wide, focusRef, shownRef]);
 
   return state;
 }
@@ -799,9 +993,9 @@ const OPEN_ORDER = [1, 0, 0, 1];
 
 /* Une fenêtre de cabine. `part` décide de ce que cette copie dessine : la
    couche murale dessine le cadre, le renforcement et chaque vue sauf celle
-   qu'on vise ; la couche au-dessus du canvas ne dessine que le store de la
-   fenêtre visée, exactement au même endroit. Sur le mur, cliquer une
-   fenêtre la choisit : la caméra partira dans celle-là. */
+   qu'on vise ; la couche au-dessus du canvas ne dessine que la vitre et le
+   store de la fenêtre visée, exactement au même endroit. Sur le mur,
+   cliquer une fenêtre la choisit : la caméra partira dans celle-là. */
 function CabinWindow({
   route,
   index,
@@ -831,21 +1025,20 @@ function CabinWindow({
   const order = OPEN_ORDER[index];
   const open = reduce || show;
 
-  const figure = (
+  return (
     <figure data-window className="wsd-win">
       {onWall && <div className="wsd-frame" aria-hidden />}
       <div data-reveal className={onWall ? "wsd-reveal" : "wsd-reveal wsd-ghost"} aria-hidden />
       <div data-pane className={onWall ? "wsd-pane" : "wsd-pane wsd-ghost"}>
         {onWall && (
-          <img
-            src={route.img}
-            alt=""
-            className={isFocus ? "wsd-view wsd-view-wide" : "wsd-view"}
-            style={{ objectPosition: route.pos }}
-            decoding="async"
-          />
+          /* Grand écran : la photo large ; téléphone : la verticale. Le
+             navigateur ne charge que celle qu'il affiche. */
+          <picture className="wsd-pic">
+            <source media={WIDE_MEDIA} srcSet={route.wide.img} type="image/webp" />
+            <img src={route.phone.img} alt="" className="wsd-view" decoding="async" />
+          </picture>
         )}
-        {onWall && <div className="wsd-glass" aria-hidden />}
+        <div className="wsd-glass" aria-hidden />
         {drawBlind && (
           <div className="wsd-blind" aria-hidden>
             <motion.div
@@ -875,25 +1068,6 @@ function CabinWindow({
       )}
     </figure>
   );
-
-  if (!onWall) return figure;
-  return (
-    <a
-      href={route.href}
-      aria-label={route.label}
-      className="wsd-winlink"
-      onClick={
-        interactive
-          ? (e) => {
-              e.preventDefault();
-              onChoose(index);
-            }
-          : undefined
-      }
-    >
-      {figure}
-    </a>
-  );
 }
 
 function WindowRow({
@@ -918,21 +1092,44 @@ function WindowRow({
   return (
     <div data-row className="wsd-row">
       <div className="wsd-rowin">
-        {ROUTES.map((route, i) => (
-          <CabinWindow
-            key={route.label}
-            route={route}
-            index={i}
-            part={part}
-            show={show}
-            reduce={reduce}
-            labelOpacity={labelOpacity}
-            focus={focus}
-            chosen={chosenIndex === i}
-            interactive={interactive ?? false}
-            onChoose={onChoose ?? (() => {})}
-          />
-        ))}
+        {ROUTES.map((route, i) => {
+          const cabin = (
+            <CabinWindow
+              key={route.label}
+              route={route}
+              index={i}
+              part={part}
+              show={show}
+              reduce={reduce}
+              labelOpacity={labelOpacity}
+              focus={focus}
+              chosen={chosenIndex === i}
+              interactive={interactive ?? false}
+              onChoose={onChoose ?? (() => {})}
+            />
+          );
+          /* Sur le mur, la fenêtre est un lien : sans JavaScript — ou sans
+             WebGL — il mène directement au service. */
+          if (part !== "wall") return cabin;
+          return (
+            <a
+              key={route.label}
+              href={route.href}
+              aria-label={route.label}
+              className="wsd-winlink"
+              onClick={
+                interactive
+                  ? (e) => {
+                      e.preventDefault();
+                      onChoose?.(i);
+                    }
+                  : undefined
+              }
+            >
+              {cabin}
+            </a>
+          );
+        })}
       </div>
     </div>
   );
@@ -940,23 +1137,31 @@ function WindowRow({
 
 /* ---------- texte ---------- */
 
+/* `halo` : la ligne est posée sur une photo, en noir — on garde pour elle
+   une marge au-dessus du cadre pour que sa lumière ne soit pas coupée. */
 function MaskLine({
   children,
   show,
   delay,
   reduce,
   className,
+  halo = false,
 }: {
   children: ReactNode;
   show: boolean;
   delay: number;
   reduce: boolean;
   className?: string;
+  halo?: boolean;
 }) {
   return (
-    <span className={`-mb-[0.22em] block overflow-hidden pb-[0.22em] ${className ?? ""}`}>
+    <span
+      className={`-mb-[0.22em] block pb-[0.22em] ${halo ? "" : "overflow-hidden"} ${className ?? ""}`}
+      style={halo ? { clipPath: "inset(-0.4em 0 0 0)" } : undefined}
+    >
       <motion.span
         className="block"
+        style={halo ? { textShadow: HALO } : undefined}
         initial={reduce ? false : { y: "130%" }}
         animate={{ y: reduce || show ? "0%" : "130%" }}
         transition={reduce ? { duration: 0 } : { duration: 1, ease: EASE, delay: show ? delay : 0 }}
@@ -1000,41 +1205,76 @@ const EDGE_MASK =
   "linear-gradient(90deg, rgba(0,0,0,0.5) 0%, #000 16%, #000 84%, rgba(0,0,0,0.5) 100%)";
 const EDGE_FADE = { maskImage: EDGE_MASK, WebkitMaskImage: EDGE_MASK };
 
+/* Le titre de l'arrivée est noir, posé sur une photo : une lumière très douce
+   autour des lettres, qui ne se voit que là où la photo est sombre. */
+const HALO = "0 0 1px rgba(255,255,255,0.6), 0 0 0.12em rgba(255,255,255,0.48), 0 0 0.34em rgba(255,255,255,0.26)";
+
 const GRAIN = `url("data:image/svg+xml,${encodeURIComponent(
   "<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>",
 )}")`;
 
-function Arrival({ show, chosenRoute }: { show: boolean; chosenRoute: Route | null }) {
+function Arrival({ show, route, onBack }: { show: boolean; route: Route | null; onBack: () => void }) {
   const fade = (delay: number) => ({
     initial: { opacity: 0, y: 14 },
     animate: show ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 },
     transition: { duration: 0.8, ease: EASE, delay: show ? delay : 0 },
   });
   return (
-    <div className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-between px-5 pb-8 pt-[4.5rem] md:px-[6cqw] md:pb-[max(3.5rem,7svh)] md:pt-[max(4.5rem,8svh)]">
-      <h2
-        className="w-fit max-w-[11em] pb-[0.22em] text-[clamp(2.4rem,6.4cqw,5.5rem)] leading-[1.02] tracking-[-0.035em]"
-        style={{ color: HEATHER, ...EDGE_FADE }}
-      >
-        <MaskLine show={show} delay={0} reduce={false} className="font-light">
-          Chaque service est
-        </MaskLine>
-        <MaskLine show={show} delay={0.1} reduce={false} className="font-semibold">
-          une fenêtre
-        </MaskLine>
-      </h2>
-      <div className="flex flex-col gap-6 text-white md:flex-row md:items-end md:justify-between">
-        <motion.p {...fade(0.3)} className="max-w-[24rem] text-[15px] leading-[1.6] md:text-[17px]">
-          Un premier échange, un brief sous 24h, une proposition sous 48h. Sans engagement, sans
-          surprise.
-        </motion.p>
+    <div
+      className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-between px-5 pb-8 pt-[4.5rem] md:px-[6cqw] md:pb-[max(3.5rem,7svh)] md:pt-[max(4.5rem,8svh)]"
+      inert={!show}
+    >
+      {/* De l'ombre, tout en bas : le texte blanc tient ainsi sur les photos
+          claires comme sur les sombres. */}
+      <motion.div
+        aria-hidden
+        className="wsd-scrim"
+        initial={false}
+        animate={{ opacity: show ? 1 : 0 }}
+        transition={{ duration: 1.1, ease: EASE, delay: show ? 0.2 : 0 }}
+      />
+      <div className="relative">
+        {route && (
+          /* Le service qu'on a choisi, en toutes petites capitales. */
+          <motion.p {...fade(0)} className="wsd-kicker">
+            {route.label}
+          </motion.p>
+        )}
+        <h2
+          className="w-fit max-w-[11em] pb-[0.22em] text-[clamp(2.4rem,6.4cqw,5.5rem)] leading-[1.02] tracking-[-0.035em]"
+          style={{ color: ACCENT, ...EDGE_FADE }}
+        >
+          <MaskLine show={show} delay={0} reduce={false} className="font-light" halo>
+            Chaque service est
+          </MaskLine>
+          <MaskLine show={show} delay={0.1} reduce={false} className="font-semibold" halo>
+            une fenêtre
+          </MaskLine>
+        </h2>
+      </div>
+      <div className="relative flex flex-col gap-6 text-white md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col items-start gap-5">
+          <motion.p {...fade(0.3)} className="max-w-[24rem] text-[15px] leading-[1.6] md:text-[17px]">
+            Un premier échange, un brief sous 24h, une proposition sous 48h. Sans engagement, sans
+            surprise.
+          </motion.p>
+          <motion.button
+            type="button"
+            className={`wsd-back ${show ? "pointer-events-auto" : ""}`}
+            onClick={onBack}
+            {...fade(0.5)}
+          >
+            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
+            Choisir une autre fenêtre
+          </motion.button>
+        </div>
         <motion.div
           {...fade(0.45)}
           className={`flex flex-wrap items-center gap-x-5 gap-y-3 ${show ? "pointer-events-auto" : ""}`}
         >
           <TrackButton
-            label={chosenRoute ? "Découvrir ce service" : "Demander un devis"}
-            href={chosenRoute?.href ?? "mailto:contact@anima.studio.ch"}
+            label={route ? "Découvrir ce service" : "Demander un devis"}
+            href={route?.href ?? "mailto:contact@anima.studio.ch"}
           />
           <span className="text-[14px] font-medium md:text-[15px]">Devis sous 48h</span>
         </motion.div>
@@ -1051,7 +1291,26 @@ const STYLES = `
     radial-gradient(120% 80% at 50% 0%, #f3f5f6 0%, rgba(243, 245, 246, 0) 60%),
     linear-gradient(180deg, #eaedef 0%, #dde1e4 100%);
 }
-.wsd-layer { position: absolute; inset: 0; transform-origin: 0 0; }
+/* Le mur déborde largement du cadre, à gauche comme à droite : quand la
+   caméra file vers une fenêtre du bord, on ne voit jamais la fin du mur.
+   Le halo du haut garde la taille du cadre (une tuile de 100cqw). */
+.wsd-wall::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -100cqw;
+  right: -100cqw;
+  background:
+    radial-gradient(120% 80% at 50% 0%, #f3f5f6 0%, rgba(243, 245, 246, 0) 60%) center top / 100cqw 100% no-repeat,
+    linear-gradient(180deg, #eaedef 0%, #dde1e4 100%);
+}
+/* Le vol anime, image par image, la position des couches et l'échelle du
+   renforcement et de la vitre de la fenêtre visée. Déclarées à l'avance,
+   chacune garde sa propre texture : le navigateur se contente de la placer
+   et de l'agrandir, au lieu de repeindre le mur entier à chaque image. */
+.wsd-layer { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+.wsd-win [data-reveal], .wsd-win [data-pane] { will-change: transform; }
 .wsd-grain {
   position: absolute;
   left: 0;
@@ -1115,21 +1374,75 @@ const STYLES = `
   color: rgba(31, 35, 40, 0.72);
   pointer-events: none;
 }
-/* La fenêtre choisie : son nom passe au bordeaux. */
-.wsd-winlabel-chosen { color: ${HEATHER}; font-weight: 600; }
+/* La fenêtre choisie : son nom passe au noir pur. */
+.wsd-winlabel-chosen { color: ${ACCENT}; font-weight: 600; }
 /* Au survol, « Entrer » glisse à côté du nom : cliquer ouvre le vol. */
 .wsd-enter {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   margin-left: 9px;
-  color: ${HEATHER};
+  color: ${ACCENT};
   opacity: 0;
   transform: translateX(-7px);
   transition: opacity .25s ease, transform .4s cubic-bezier(.22, 1, .36, 1);
 }
 .wsd-winlink:hover .wsd-enter, .wsd-winlink:focus-visible .wsd-enter { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .wsd-enter { transition: none; display: none; } }
+/* L'invitation à choisir : un mot en capitales, une pastille où le curseur
+   clique en boucle. Elle s'efface dès qu'une fenêtre est survolée —
+   « Entrer » a pris le relais. */
+.wsd-hintwrap { transition: opacity 600ms ease; }
+.wsd-stage:has(.wsd-winlink:hover) .wsd-hintwrap,
+.wsd-stage:has(.wsd-winlink:focus-visible) .wsd-hintwrap { opacity: 0; }
+.wsd-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.6);
+}
+.wsd-hint-pad {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.22);
+  color: #000;
+}
+.wsd-hint-pad::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  animation: wsd-click 3.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.wsd-hint-pad svg { animation: wsd-press 3.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+.wsd-hint-finger { display: none; }
+@media (pointer: coarse) {
+  .wsd-hint-cursor { display: none; }
+  .wsd-hint-finger { display: block; }
+}
+@keyframes wsd-click {
+  0%, 58% { transform: scale(1); opacity: 0; }
+  66% { opacity: 0.75; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+@keyframes wsd-press {
+  0%, 58%, 74%, 100% { transform: translate(0, 0); }
+  64% { transform: translate(-1.5px, -1.5px) scale(0.86); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wsd-hint-pad::after, .wsd-hint-pad svg { animation: none; }
+  .wsd-hintwrap { transition: none; }
+}
 /* Le moule du cadre : éclairé d'en haut, s'arrondissant sur son bord. */
 .wsd-frame {
   position: absolute;
@@ -1157,6 +1470,7 @@ const STYLES = `
   isolation: isolate;
 }
 .wsd-ghost { background: transparent; box-shadow: none; }
+.wsd-pic { display: contents; }
 .wsd-view {
   position: absolute;
   inset: 0;
@@ -1165,7 +1479,6 @@ const STYLES = `
   max-width: none;
   object-fit: cover;
 }
-.wsd-view-wide { inset: -34%; width: 168%; max-width: none; height: 168%; }
 .wsd-glass {
   position: absolute;
   inset: 0;
@@ -1183,50 +1496,159 @@ const STYLES = `
 .wsd-track:hover .wsd-track-run, .wsd-track:focus-visible .wsd-track-run { transform: translateX(-50%); }
 .wsd-track:focus-visible { outline: 2px solid ${INK}; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .wsd-track-run { transition: none; } }
+/* L'arrivée : le nom du service en capitales au-dessus du titre, et le
+   chemin du retour, discret. Sur le titre noir et le nom du service, la
+   lumière douce de HALO ; en bas de l'écran, l'ombre du voile. */
+.wsd-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    rgba(8, 12, 16, 0.66) 0%,
+    rgba(8, 12, 16, 0.56) 16%,
+    rgba(8, 12, 16, 0.3) 33%,
+    rgba(8, 12, 16, 0.07) 49%,
+    rgba(8, 12, 16, 0) 59%
+  );
+}
+.wsd-kicker {
+  margin-bottom: 1.1rem;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: ${ACCENT};
+  text-shadow: 0 0 1px rgba(255, 255, 255, 0.6), 0 0 9px rgba(255, 255, 255, 0.5);
+}
+.wsd-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.82);
+  transition: color .25s ease;
+}
+.wsd-back:hover, .wsd-back:focus-visible { color: #fff; }
+.wsd-back svg { transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
+.wsd-back:hover svg { transform: translateX(-3px); }
+.wsd-back:focus-visible { outline: 2px solid #fff; outline-offset: 5px; border-radius: 4px; }
 `;
 
 export function WindowSeatServices() {
   const reduce = !!useReducedMotion();
-  const ref = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wallRef = useRef<HTMLDivElement>(null);
   const overRef = useRef<HTMLDivElement>(null);
   const inView = useInView(frameRef, { once: true, amount: 0.3 });
 
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const p = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.4 });
-  const first = useRef(true);
-  useMotionValueEvent(scrollYProgress, "change", (v) => {
-    if (first.current) {
-      first.current = false;
-      p.jump(v);
-    }
-  });
+  /* La progression du vol, en temps : 0 au mur, LANDING à l'arrivée. Le
+     ressort qui la suit est hérité du défilement, qu'il lissait ; il reste
+     pour arrondir les demi-tours (un retour en plein vol). Serré sur sa
+     cible, il ne retarde pas le départ. */
+  const flight = useMotionValue(0);
+  const p = useSpring(flight, { stiffness: 200, damping: 18, mass: 0.4 });
+  const run = useRef<AnimationPlaybackControls | null>(null);
+  const fly = (to: number, seconds: number) => {
+    run.current?.stop();
+    run.current = animate(flight, to, { duration: seconds, ease: easeInOut });
+  };
+
+  /* Grand écran ou téléphone : inconnu jusqu'au premier rendu client. */
+  const [wide, setWide] = useState<boolean | null>(null);
+  useEffect(() => {
+    const mq = window.matchMedia(PHONE_MEDIA);
+    const read = () => setWide(!mq.matches);
+    read();
+    mq.addEventListener("change", read);
+    return () => mq.removeEventListener("change", read);
+  }, []);
 
   /* La fenêtre choisie au clic (sinon celle du milieu) : c'est dans celle-là
-     que la caméra vole, avec exactement le même voyage. Revenir tout en haut
-     rend le choix libre. */
+     que la caméra vole. `air` : en vol ou arrivé — le mur n'est plus libre. */
   const [chosen, setChosen] = useState<number | null>(null);
+  const [air, setAir] = useState(false);
   const focus = chosen ?? MIDDLE;
   const focusRef = useRef(focus);
   useEffect(() => {
     focusRef.current = focus;
   }, [focus]);
-  const autoscroll = useRef(false);
-  const chosenRef = useRef<number | null>(chosen);
-  chosenRef.current = chosen;
+  const airRef = useRef(air);
+  airRef.current = air;
+  const shownRef = useRef(false);
+  /* Le vol à rebours est en cours : la caméra rentre au mur. */
+  const homing = useRef(false);
+  /* Les textures de la vue ne sont pas encore chargées : le choix est retenu,
+     le vol part dès qu'elles sont là — jamais vers un écran vide. */
+  const waiting = useRef<{ index: number; push: boolean } | null>(null);
+  const liveRef = useRef(false);
 
-  /* Choisir une fenêtre : le défilement s'y met en route tout seul et joue
-     le vol complet jusqu'à l'arrivée. */
-  const choose = (index: number) => {
+  /* Choisir une fenêtre : le vol part et joue entier jusqu'à l'arrivée. Un
+     clic pendant un vol ne change rien — on ne vole pas vers deux fenêtres. */
+  const depart = (index: number, push: boolean) => {
+    if (push && airRef.current) return;
+    if (!liveRef.current) {
+      waiting.current = { index, push };
+      focusRef.current = index;
+      setChosen(index);
+      return;
+    }
+    waiting.current = null;
+    if (!airRef.current) {
+      airRef.current = true;
+      setAir(true);
+    }
+    homing.current = false;
+    focusRef.current = index;
     setChosen(index);
-    const el = ref.current;
-    if (!el) return;
-    autoscroll.current = true;
-    const range = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: Math.max(1, Math.round(range * 0.82)), behavior: "smooth" });
+    /* Une entrée d'historique pour ce vol : « retour » ramène au mur. */
+    if (push) {
+      try {
+        window.history.pushState({ wsd: index }, "");
+      } catch {
+        /* historique indisponible : le retour passera par le bouton */
+      }
+    }
+    fly(LANDING, FLIGHT_SECONDS);
   };
+  /* Rentrer au mur : le vol à rebours, plus court. */
+  const retreat = () => {
+    if (!airRef.current) return;
+    homing.current = true;
+    fly(0, RETURN_SECONDS);
+  };
+  /* Le retour, d'une seule voix : bouton, Échap et navigateur. Si le vol a
+     son entrée d'historique, on recule dedans — l'événement ramène au mur. */
+  const back = () => {
+    if (!airRef.current) return;
+    if (typeof window.history.state?.wsd === "number") window.history.back();
+    else retreat();
+  };
+  const api = useRef({ depart, back, retreat });
+  api.current = { depart, back, retreat };
+
+  useEffect(() => {
+    /* Retour du navigateur (ou geste de retour) : on remonte le vol ;
+       « avancer » le rejoue. */
+    const onPop = () => {
+      const index = window.history.state?.wsd;
+      if (typeof index === "number") api.current.depart(index, false);
+      else api.current.retreat();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") api.current.back();
+    };
+    window.addEventListener("popstate", onPop);
+    document.addEventListener("keydown", onKey);
+    /* Après un rechargement, l'entrée d'historique du vol ne mène plus à
+       rien : on se remet sur celle du mur, juste dessous. */
+    if (typeof window.history.state?.wsd === "number") window.history.back();
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
 
   const state = useWindowWalk({
     canvasRef,
@@ -1234,18 +1656,33 @@ export function WindowSeatServices() {
     wallRef,
     overRef,
     progress: p,
-    enabled: !reduce,
+    enabled: !reduce && wide !== null,
+    wide: wide === true,
     focusRef,
+    shownRef,
   });
   const live = state === "ready";
+  liveRef.current = live;
+  /* La vue est prête : si un choix attendait, le vol part maintenant. */
+  useEffect(() => {
+    if (!live || !waiting.current) return;
+    const w = waiting.current;
+    waiting.current = null;
+    api.current.depart(w.index, w.push);
+  }, [live]);
   const still = reduce || state === "failed";
+  shownRef.current = live && air;
 
   const [out, setOut] = useState(false);
   useMotionValueEvent(p, "change", (v) => {
     if (v > TITLE_AT && !out) setOut(true);
     if (v < TITLE_AT - 0.06 && out) setOut(false);
-    if (v > 0.12) autoscroll.current = false;
-    if (!autoscroll.current && v < 0.015 && chosenRef.current !== null) setChosen(null);
+    /* Rentré au mur : la caméra y est, exactement — le choix redevient libre. */
+    if (homing.current && v < REST) {
+      homing.current = false;
+      setAir(false);
+      setChosen(null);
+    }
   });
 
   const headOpacity = useTransform(p, (v) => 1 - between(v, HEAD_OUT));
@@ -1255,17 +1692,17 @@ export function WindowSeatServices() {
 
   return (
     <section
-      ref={ref}
-      className={`relative w-full ${still ? "h-[100svh] min-h-[680px]" : "h-[460vh]"}`}
+      className="relative h-[100svh] min-h-[680px] w-full"
       style={{ backgroundColor: WALL, fontFamily: SANS }}
     >
       <style>{STYLES}</style>
       <div
         ref={frameRef}
-        className="sticky top-0 h-[100svh] min-h-[680px] overflow-hidden [container-type:inline-size]"
+        className="wsd-stage relative h-full min-h-[680px] overflow-hidden [container-type:inline-size]"
         style={{ backgroundColor: WALL }}
       >
-        <div ref={wallRef} className="wsd-layer wsd-wall">
+        {/* En vol, le mur n'est plus cliquable ni atteignable au clavier. */}
+        <div ref={wallRef} className="wsd-layer wsd-wall" inert={air}>
           <div data-grain className="wsd-grain" aria-hidden />
           <WindowRow
             part="wall"
@@ -1275,18 +1712,20 @@ export function WindowSeatServices() {
             focus={focus}
             chosenIndex={chosen}
             interactive={!still}
-            onChoose={choose}
+            onChoose={(index) => depart(index, true)}
           />
         </div>
 
+        {/* Le canvas ne paraît qu'en vol : au mur, les fenêtres montrent
+            leurs photos posées en cover. */}
         {!still && (
           <motion.canvas
             ref={canvasRef}
             aria-hidden
             className="pointer-events-none absolute inset-0 z-10 block h-full w-full"
             initial={{ opacity: 0 }}
-            animate={{ opacity: live ? 1 : 0 }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
+            animate={{ opacity: live && air ? 1 : 0 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
           />
         )}
 
@@ -1301,7 +1740,7 @@ export function WindowSeatServices() {
           <div className="absolute inset-x-5 top-[max(5.5rem,11svh)] flex flex-col items-center text-center md:inset-x-[6cqw]">
             <h1
               className="-mb-[0.22em] flex flex-col items-center pb-[0.22em] text-[clamp(2.3rem,5.4cqw,4.9rem)] leading-[1.02] tracking-[-0.035em] md:flex-row md:gap-[0.24em]"
-              style={{ color: HEATHER, ...EDGE_FADE }}
+              style={{ color: ACCENT, ...EDGE_FADE }}
             >
               <MaskLine show={show} delay={0.1} reduce={still} className="font-light">
                 Quatre services,
@@ -1324,19 +1763,26 @@ export function WindowSeatServices() {
               </div>
             )}
           </div>
-          {!still && (
-            <div className="absolute inset-x-0 bottom-6 flex justify-center">
-              <MaskLine show={show} delay={0.9} reduce={false}>
-                <span className="flex items-center gap-2 text-[13px] font-medium opacity-70">
-                  <ArrowDown className="h-3.5 w-3.5" strokeWidth={2} />
-                  Faites défiler — ou choisissez une fenêtre
+          <div className="wsd-hintwrap absolute inset-x-0 bottom-[max(0.75rem,2svh)] flex justify-center">
+            <MaskLine show={show} delay={1.1} reduce={still}>
+              <span className="wsd-hint">
+                <span className="wsd-hint-pad" aria-hidden="true">
+                  <MousePointer2 className="wsd-hint-cursor h-3 w-3" strokeWidth={1.75} />
+                  <Pointer className="wsd-hint-finger h-4 w-4" strokeWidth={1.75} />
                 </span>
-              </MaskLine>
-            </div>
-          )}
+                Choisissez une fenêtre
+              </span>
+            </MaskLine>
+          </div>
         </motion.div>
 
-        {!still && <Arrival show={out} chosenRoute={chosen !== null ? ROUTES[chosen] : null} />}
+        {!still && (
+          <Arrival
+            show={out}
+            route={chosen !== null ? ROUTES[chosen] : null}
+            onBack={back}
+          />
+        )}
       </div>
     </section>
   );
