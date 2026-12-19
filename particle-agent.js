@@ -51,6 +51,7 @@
     "uniform float uTime;",
     "uniform vec3 uTint;",
     "uniform vec3 uPointer;",  // xy en unités, z présence 0..1
+    "uniform vec2 uLook;",    // regard paresseux : toute la forme penche vers le curseur
     "uniform vec4 uBox;",      // cadre de l'image en unités : xmin, xmax, ymin, ymax
     "uniform float uDensity;", // lumière par grain ; moindre quand la forme est petite
     "",
@@ -80,8 +81,9 @@
     "",
     "  // LE POINTEUR écarte la poussière autour du curseur.",
     "  vec2 away = p.xy - uPointer.xy;",
-    "  float near = exp(-dot(away, away) * 14.0) * uPointer.z;",
-    "  p.xy += normalize(away + 0.0001) * near * 0.07;",
+    "  float near = exp(-dot(away, away) * 3.0) * uPointer.z;",
+    "  p.xy += normalize(away + 0.0001) * near * 0.18;",
+    "  p.xy += uLook * 0.05;",
     "",
     "  gl_Position = vec4(uCenter + p.xy * uScale, 0.0, 1.0);",
     "",
@@ -99,7 +101,7 @@
     "",
     "  // Scintillement doux + lumière par grain (petite forme = moins par grain).",
     "  alpha *= 0.78 + 0.28 * sin(uTime * 1.3 + aSeed.x * 40.0);",
-    "  alpha *= border * streamFade * uDensity * mix(1.0, 1.6, near);",
+    "  alpha *= border * streamFade * uDensity * mix(1.0, 2.4, near);",
     "",
     "  gl_PointSize = max(1.0, uSize * (0.8 + 0.6 * aSeed.y));",
     "  vAlpha = clamp(alpha, 0.0, 1.0);",
@@ -395,6 +397,7 @@
     var uTime = gl.getUniformLocation(program, "uTime");
     var uTint = gl.getUniformLocation(program, "uTint");
     var uPointer = gl.getUniformLocation(program, "uPointer");
+    var uLook = gl.getUniformLocation(program, "uLook");
     var uBox = gl.getUniformLocation(program, "uBox");
     var uDensity = gl.getUniformLocation(program, "uDensity");
 
@@ -412,6 +415,8 @@
     var pointerX = 0;
     var pointerY = 0;
     var presence = 0;
+    var lookX = 0;
+    var lookY = 0;
 
     var step = function (dt) {
       var damp = Math.exp(-dt * 7);
@@ -438,6 +443,10 @@
         pointerX *= Math.exp(-dt * 3);
         pointerY *= Math.exp(-dt * 3);
       }
+      // Le regard traîne derrière le curseur : c'est lui qui donne la fluidité.
+      var lazy = Math.min(1, dt * 3);
+      lookX += ((p.on ? clamp(ux / 2.2, -1, 1) : 0) - lookX) * lazy;
+      lookY += ((p.on ? clamp(-uy / 1.8, -1, 1) : 0) - lookY) * lazy;
     };
 
     var place = function () {
@@ -447,6 +456,7 @@
       gl.uniform2f(uScale, (frame.unit * 2) / width, (frame.unit * 2) / height);
       gl.uniform1f(uSize, Math.max(1, frame.unit * 0.0052) * dpr);
       gl.uniform1f(uDensity, clamp((frame.unit / 150) ** 0.9, 0.2, 1));
+      gl.uniform2f(uLook, lookX * 0.5, lookY * 0.24);
       gl.uniform3f(uPointer, pointerX, pointerY, presence);
     };
 
