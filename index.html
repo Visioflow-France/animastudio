@@ -319,21 +319,23 @@
         @keyframes spin { to { transform: rotate(360deg); } }
 
         /* ═══ SECTION « QUATRE EXPERTISES » — animation 100 % pilotée au scroll ═══
-           Section haute (420vh) avec scène épinglée (sticky) : toute la séquence avance et
-           recule avec le défilement, aucun clic requis, l'animation s'arrête dès qu'on arrête.
+           Section haute (320vh) avec scène épinglée (sticky) : toute la séquence avance et
+           recule avec le défilement, aucun clic requis. Les valeurs suivent le scroll avec un
+           léger amorti : les crans de la molette deviennent un glissement continu, et l'état
+           posé reste exactement celui du scroll (pur scrub réversible).
            A · à l'arrivée depuis le hero : « Quatre expertises » en grand + sous-titre ;
-           B · dès qu'on continue : le titre se réduit en surtitre discret, la capsule monte
+           B · dès qu'on continue : le titre se réduit en surtitre discret, l'illustration monte
                prendre l'écran et apparaissent la rangée des quatre expertises (pilule noire
                qui glisse sous le nom actif) et leur description ;
-           C · le reste du scroll fait glisser la capsule d'expertise en expertise (quatre
-               phases avec points de repos), le mot géant d'arrière-plan et la description
-               changeant en même temps qu'elle.
+           C · le reste du scroll fait glisser l'illustration d'expertise en expertise (quatre
+               phases), le mot géant d'arrière-plan — posé plus bas pour rester lisible sous
+               l'image — et la description changeant en même temps.
            La capsule n'est pas cliquable : le bouton « Découvrir ce service » en bas d'écran
            mène à la page services. Mobile : grille 2×2 inchangée. */
         .exp-section {
             position: relative; z-index: 0;
             background: #ffffff; color: #131313;
-            height: 420vh;
+            height: 320vh;
             overflow: clip;
         }
         .exp-pin {
@@ -341,7 +343,7 @@
             height: 100vh; height: 100svh;
             overflow: clip;
         }
-        .exp-title, .exp-sub, .exp-chips, .exp-desc, .exp-slider {
+        .exp-title, .exp-sub, .exp-chips, .exp-desc, .exp-visual {
             position: absolute; left: 50%;
             transform: translate(-50%, -50%);
             white-space: nowrap;
@@ -408,19 +410,21 @@
         }
         .exp-desc-text { display: inline-block; transition: opacity .13s ease, transform .13s ease; }
         .exp-desc-text.swap { opacity: 0; transform: translateY(7px); }
-        .exp-slider { overflow: hidden; opacity: 0; }
-        .exp-track {
-            display: flex; gap: 28px;
-            will-change: transform;
+        /* Illustrations sans fond : glissent et se fondent l'une dans l'autre au fil du scroll */
+        .exp-visual {
+            width: 0; height: 0; /* simple origine : les illustrations sont centrées dessus */
+            pointer-events: none;
+            opacity: 0;
         }
-        .exp-slide {
-            flex: none;
-            border-radius: 999px; overflow: hidden;
-            background: #ffffff;
-            border: 1px solid rgba(140,163,209,.4);
-            -webkit-tap-highlight-color: transparent;
+        .exp-illu {
+            position: absolute; left: 0; top: 0;
+            transform: translate(-50%, -50%);
+            max-width: none; /* sans ceci, le préflight Tailwind (max-width:100% d'un parent 0px) écrase la largeur */
+            opacity: 0;
+            will-change: transform, opacity;
+            pointer-events: none;
+            -webkit-user-drag: none; user-select: none;
         }
-        .exp-slide img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
         /* Version mobile (grille 2×2) : les éléments PC sont masqués */
         .exp-mobile {
             display: none;
@@ -434,6 +438,10 @@
             color: #131313;
         }
         .exp-mobile .exp-sub { margin-top: 12px; }
+        /* La règle partagée PC sort titre et sous-titre du flux en absolu (chorégraphie épinglée) :
+           sur mobile ils repassent dans le flux, sinon ils se chevauchent en haut de section
+           (et .reveal.visible { transform:none } cassait leur centrage) */
+        .exp-mobile .exp-title, .exp-mobile .exp-sub { position: static; left: auto; }
         /* Le bouton « Découvrir nos services » du mobile : même pilule que le PC,
            posée en flux sous la grille, sans chorégraphie. */
         .exp-mobile .exp-cta-btn { margin-top: 38px; }
@@ -1242,11 +1250,12 @@
         <noscript><style>#top .hero-logo, #top .hero-nav, #top .hero-actions, #top .hero-title, #top .hero-sub, #top .hero-cta, #top .hero-visual { opacity: 1 !important; transform: none !important; }</style></noscript>
 
         <!-- ═══════════════ SECTION « QUATRE EXPERTISES » — animation 100 % scroll-driven (PC) ═══════════════
-             PC : la séquence entière est une fonction directe du défilement, dans une scène épinglée.
-             Arrivée : « Quatre expertises » en grand ; en poursuivant, le titre se réduit et la
-             capsule monte. Ensuite chaque portion de scroll fait glisser la capsule vers
-             l'expertise suivante : la pilule noire glisse sous le nom actif de la rangée, le mot
-             géant d'arrière-plan et la description changent en même temps. Aucun clic requis —
+             PC : la séquence entière est une fonction du défilement (avec un léger amorti qui
+             lisse la molette), dans une scène épinglée. Arrivée : « Quatre expertises » en
+             grand ; en poursuivant, le titre se réduit et l'illustration monte. Ensuite chaque
+             portion de scroll fait glisser l'illustration vers l'expertise suivante : la pilule
+             noire glisse sous le nom actif de la rangée, le mot géant d'arrière-plan (posé plus
+             bas, sous l'image) et la description changent en même temps. Aucun clic requis —
              on avance en défiliant, on recule en remontant. Le bouton « Découvrir ce service »
              en bas d'écran mène à services.html. Mobile : grille 2×2 inchangée avec le même modal. -->
         <section id="expertises" class="exp-section">
@@ -1273,22 +1282,13 @@
                     <span class="exp-chip">Gestion des réseaux sociaux</span>
                 </div>
 
-                <div class="exp-slider" id="exp-slider">
-                    <div class="exp-track" id="exp-track">
-                    <div class="exp-slide" data-exp="0">
-                        <img src="expertises/capsule-creation-contenu.png" alt="Création de contenu" draggable="false">
-                    </div>
-                    <div class="exp-slide" data-exp="1">
-                        <img src="expertises/capsule-evenementiel.png" alt="Contenu événementiel" draggable="false">
-                    </div>
-                    <div class="exp-slide" data-exp="2">
-                        <img src="expertises/capsule-photoshoots.png" alt="Photoshoots" draggable="false">
-                    </div>
-                    <div class="exp-slide" data-exp="3">
-                        <img src="expertises/capsule-reseaux-sociaux.png" alt="Gestion des réseaux sociaux" draggable="false">
-                    </div>
+                <!-- Illustrations des expertises, sans fond : glissent et se fondent au scroll -->
+                <div class="exp-visual" id="exp-visual">
+                    <img class="exp-illu" data-exp="0" src="expertises/illu-creation-contenu.png" alt="Création de contenu" draggable="false">
+                    <img class="exp-illu" data-exp="1" src="expertises/illu-evenementiel.png" alt="Contenu événementiel" draggable="false">
+                    <img class="exp-illu" data-exp="2" src="expertises/illu-photoshoots.png" alt="Photoshoots" draggable="false">
+                    <img class="exp-illu" data-exp="3" src="expertises/illu-reseaux-sociaux.png" alt="Gestion des réseaux sociaux" draggable="false">
                 </div>
-            </div>
 
             <!-- Bouton posé dans la scène : il ne bouge pas au défilement, il part avec la section. -->
             <div id="exp-cta">
@@ -1881,17 +1881,16 @@
             const wordEls = bigwordEl ? Array.from(bigwordEl.children) : [];
             const expDescEl = document.getElementById('exp-desc');
             const descText = document.getElementById('exp-desc-text');
-            const sliderEl = document.getElementById('exp-slider');
-            const trackEl = document.getElementById('exp-track');
-            const slides = trackEl ? Array.from(trackEl.children) : [];
-            const COUNT = slides.length;
-            const GAP = 28;
+            const visualEl = document.getElementById('exp-visual');
+            const illuEls = visualEl ? Array.from(visualEl.children) : [];
+            const COUNT = illuEls.length;
             let measureHook = null; // re-mesure appelée au chargement (polices, dimensions réelles)
 
-            if (pinEl && expTitle && sliderEl && COUNT > 0) {
-                let cw = 0, ch = 0;
+            if (pinEl && expTitle && visualEl && COUNT > 0) {
                 const chipRects = chipEls.map(() => ({ l: 0, w: 0 }));
                 let index = 0, swapTimer = 0;
+                const cur = { t: 0 }; // progression lissée : suit la cible du scroll avec un amorti
+                let lastNow = 0;
                 const lerp = (a, b, t) => a + (b - a) * t;
                 const clamp01 = (x) => Math.min(1, Math.max(0, x));
                 const clampNum = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -1901,11 +1900,20 @@
                     const vw = (shell && shell.clientWidth) || window.innerWidth;
                     const vh = window.innerHeight;
                     const scale = Math.min(vw / 1920, vh / 1080);
-                    ch = Math.round(clampNum(400 * scale, 250, 470));
-                    cw = Math.round(ch * 225 / 400);
-                    sliderEl.style.width = cw + 'px';
-                    sliderEl.style.height = ch + 'px';
-                    slides.forEach((s) => { s.style.width = cw + 'px'; s.style.height = ch + 'px'; });
+
+                    // illustrations sans fond, détourées (marges transparentes rognées) : une même
+                    // hauteur visuelle pour les quatre, plus grande que les anciennes bulles,
+                    // recadrée si la largeur vient à manquer
+                    const ih = Math.round(clampNum(330 * scale, 200, 460));
+                    illuEls.forEach((img) => {
+                        if (img.naturalWidth && img.naturalHeight) {
+                            let w = ih * img.naturalWidth / img.naturalHeight;
+                            const maxW = vw * 0.44;
+                            if (w > maxW) w = maxW;
+                            img.style.width = Math.round(w) + 'px';
+                            img.style.height = ih + 'px';
+                        }
+                    });
 
                     // rectangles des noms d'expertise (la pilule glisse entre eux)
                     chipEls.forEach((c, i) => {
@@ -1927,25 +1935,33 @@
                 }
                 measureHook = measure;
 
-                // ── toute la chorégraphie est une fonction directe du scroll : scrub réversible,
-                // l'animation s'arrête quand le scroll s'arrête, recule quand on remonte ──
+                // ── chorégraphie scrubée : la cible vient du scroll, la valeur posée suit avec un
+                // léger amorti — les crans de la molette deviennent un glissement continu, sans
+                // saut ; l'état arrêté reste exactement celui du scroll (scrub réversible) ──
                 const renderLoop = () => {
                     const rect = sectionEl.getBoundingClientRect();
                     const span = sectionEl.offsetHeight - window.innerHeight;
                     const t = span > 0 ? clamp01(-rect.top / span) : 0;
+                    const vw = (shell && shell.clientWidth) || window.innerWidth;
                     const vh = window.innerHeight;
 
-                    // 8 % d'accueil posé, puis morph sur 24 % du scroll (titre → surtitre, capsule monte)
-                    const m = smooth(clamp01((t - 0.08) / 0.24));
+                    const now = performance.now();
+                    const dt = Math.min(0.05, lastNow ? (now - lastNow) / 1000 : 0.016);
+                    lastNow = now;
+                    cur.t += (t - cur.t) * (1 - Math.exp(-9 * dt));
+                    if (Math.abs(t - cur.t) < 0.0005) cur.t = t;
+                    const ts = cur.t;
 
-                    // progression des expertises : de 32 % à 100 % du scroll, trois glissements entre
-                    // quatre phases, chacun avec des points de repos aux deux bouts (repos 30 % du
-                    // segment, glissement aisémé sur les 40 % suivants, repos sur les derniers 30 %)
+                    // 7 % d'accueil posé, puis morph sur 23 % du scroll (titre → surtitre, image monte)
+                    const m = smooth(clamp01((ts - 0.07) / 0.23));
+
+                    // progression des expertises : de 30 % à 100 % du scroll, trois glissements
+                    // entre quatre phases — courts repos aux extrémités, le reste du segment glisse
                     let p = 0;
-                    if (t > 0.32 && COUNT > 1) {
-                        const raw = (t - 0.32) / 0.68 * (COUNT - 1);
+                    if (ts > 0.30 && COUNT > 1) {
+                        const raw = (ts - 0.30) / 0.70 * (COUNT - 1);
                         const i = Math.min(COUNT - 2, Math.floor(raw));
-                        const f = clampNum((raw - i - 0.3) / 0.4, 0, 1);
+                        const f = clampNum((raw - i - 0.22) / 0.56, 0, 1);
                         p = i + smooth(f);
                     }
 
@@ -1979,22 +1995,29 @@
                         });
                     }
 
-                    // mot géant d'arrière-plan : fondu + léger déplacement vertical, synchronisé
-                    // avec le glissement de la capsule
-                    bigwordEl.style.top = (vh * 0.647).toFixed(1) + 'px';
+                    // mot géant : posé plus bas (sous l'illustration) pour rester lisible ; un seul
+                    // mot à la fois — le mot actif tient jusqu'au passage puis laisse place au
+                    // suivant (bref fondu croisé, léger glissement latéral, jamais de chevauchement)
+                    bigwordEl.style.top = (vh * 0.75).toFixed(1) + 'px';
                     wordEls.forEach((w, i) => {
-                        const d = Math.abs(p - i);
-                        const o = clamp01(1 - (d - 0.16) / 0.34);
+                        const d = p - i;
+                        const o = clamp01(1 - (Math.abs(d) - 0.22) / 0.28);
                         w.style.opacity = (o * smooth(m)).toFixed(2);
-                        w.style.transform = 'translate(-50%, calc(-50% + ' + ((i - p) * vh * 0.05).toFixed(1) + 'px))';
+                        w.style.transform = 'translate(calc(-50% + ' + (d * vw * 0.12).toFixed(1) + 'px), calc(-50% + ' + ((i - p) * vh * 0.04).toFixed(1) + 'px))';
                     });
 
-                    // capsule : monte de sous le bas de l'écran vers son slot et grandit en B,
-                    // puis glisse d'expertise en expertise au fil du scroll
-                    sliderEl.style.top = lerp(vh * 1.16, vh * 0.647, m).toFixed(1) + 'px';
-                    sliderEl.style.transform = `translate(-50%, -50%) scale(${lerp(0.86, 1, m).toFixed(3)})`;
-                    sliderEl.style.opacity = lerp(0.45, 1, smooth(m)).toFixed(2);
-                    trackEl.style.transform = `translateX(${(-p * (cw + GAP)).toFixed(2)}px)`;
+                    // illustrations sans fond : montent en B, puis glissent latéralement en se
+                    // croisant (l'une part, l'autre arrive — jamais de centre vide au milieu
+                    // du glissement : opacité + position + léger dé-zoom)
+                    visualEl.style.top = lerp(vh * 1.28, vh * 0.62, m).toFixed(1) + 'px';
+                    visualEl.style.opacity = smooth(m).toFixed(2);
+                    illuEls.forEach((img, i) => {
+                        const d = p - i;
+                        const o = smooth(clamp01(1 - Math.abs(d)));
+                        const s = lerp(0.9, 1, m) * (1 - Math.min(Math.abs(d), 1) * 0.08);
+                        img.style.opacity = o.toFixed(3);
+                        img.style.transform = 'translate(calc(-50% + ' + (d * vw * 0.24).toFixed(1) + 'px), -50%) scale(' + s.toFixed(3) + ')';
+                    });
 
                     // description : bascule quand on franchit le milieu d'un glissement
                     const ni = clampNum(Math.round(p), 0, COUNT - 1);
