@@ -451,7 +451,31 @@
             #page-shell, .panel-layer, .panel-backdrop, .panel-card, .panel-card .p-anim { transition: none !important; }
             body.panel-open #page-shell { transform: none; border-radius: 0; }
         }
+
+        /* ═══ RÉVÉLATION AU DÉFILEMENT (portage vanilla du « Scroll Gradient Reveal »
+           de cycloto, 21st.dev) — colline d'encre qui monte depuis le bas du écran
+           au défilement ; le texte d'accueil s'efface, le texte final apparaît. ═══ */
+        .sgr-track { position: relative; width: 100%; height: 300vh; }
+        .sgr-stage {
+            position: sticky; top: 0; height: 100vh; height: 100lvh;
+            width: 100%; overflow: hidden; background: #ffffff;
+        }
+        .sgr-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+        .sgr-fade { position: absolute; inset: 0; background: #131313; opacity: 0; display: none; }
+        .sgr-text {
+            position: absolute; left: 50%; top: 50%; width: max-content; max-width: 90%;
+            transform: translate(-50%, -50%);
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: 34px; line-height: 1.18; letter-spacing: -0.03em; text-align: center;
+            pointer-events: none; will-change: opacity, transform, filter;
+        }
+        .sgr-text p { margin: 0; }
+        @media (min-width: 810px) { .sgr-text { font-size: 48px; } }
+        @media (min-width: 1200px) { .sgr-text { font-size: 56px; } }
+        .sgr-after { opacity: 0; }
     </style>
+    <!-- Révélation au défilement (portage vanilla du « Scroll Gradient Reveal » de cycloto, 21st.dev) -->
+    <script src="scroll-gradient-reveal.js" defer></script>
 </head>
 <body class="antialiased">
 
@@ -472,24 +496,32 @@
                 <a href="index.html">Accueil</a>
                 <span class="sep" aria-hidden="true"></span>
                 <a href="/services/">Services</a>
-                <span class="sep" aria-hidden="true"></span>
-                <a href="portfolio.html" aria-current="page">Portfolio</a>
             </nav>
 
-            <div class="header-actions flex items-center gap-3 justify-self-end col-start-3">
-                <button onclick="toggleSearch(event)" aria-label="Rechercher sur le site" class="header-search-btn w-10 h-10 rounded-full transition-colors grid place-items-center">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                        <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line>
-                    </svg>
-                </button>
-                <button onclick="toggleMenu(event)" class="header-menu-btn rounded-full px-5 py-2.5 transition-colors">
-                    Menu
-                </button>
-            </div>
         </div>
     </header>
 
     <main id="main" class="flex-grow">
+
+        <!-- ═══════════════ RÉVÉLATION AU DÉFILEMENT — portage vanilla du composant 21st.dev
+             « Scroll Gradient Reveal » de cycloto : une colline monochrome monte depuis le bas
+             au défilement et remplit l'écran d'encre avant de laisser place au portfolio. ═══════════════ -->
+        <section class="sgr" aria-label="Introduction du portfolio">
+            <div class="sgr-track">
+                <div class="sgr-stage">
+                    <canvas class="sgr-canvas" aria-hidden="true"></canvas>
+                    <div class="sgr-fade" aria-hidden="true"></div>
+                    <div class="sgr-text sgr-before">
+                        <p style="color:#131313">Faites défiler</p>
+                        <p style="color:rgba(19,19,19,.45)">pour révéler nos projets</p>
+                    </div>
+                    <div class="sgr-text sgr-after">
+                        <p style="color:#ffffff">Nos réalisations</p>
+                        <p style="color:rgba(255,255,255,.5)">prennent la lumière</p>
+                    </div>
+                </div>
+            </div>
+        </section>
 
         <!-- ═══════════════ EN-TÊTE DE PAGE — une idée par écran + filtres ═══════════════ -->
         <section class="page-head">

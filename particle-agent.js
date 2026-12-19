@@ -99,7 +99,7 @@
     "",
     "  // Scintillement doux + lumière par grain (petite forme = moins par grain).",
     "  alpha *= 0.78 + 0.28 * sin(uTime * 1.3 + aSeed.x * 40.0);",
-    "  alpha *= border * streamFade * uDensity;",
+    "  alpha *= border * streamFade * uDensity * mix(1.0, 1.6, near);",
     "",
     "  gl_PointSize = max(1.0, uSize * (0.8 + 0.6 * aSeed.y));",
     "  vAlpha = clamp(alpha, 0.0, 1.0);",
@@ -527,6 +527,20 @@
   root.appendChild(slot);
   var engine = null;
   var sample = null;
+
+  // LE POINTEUR — comme l'original : la poussière s'écarte et s'encre près du
+  // curseur (souris) ou du doigt (tactile : pointerdown + pointermove).
+  function pointAt(event) {
+    pointer.current = { x: event.clientX, y: event.clientY, on: true };
+  }
+  function pointerOff() {
+    pointer.current.on = false;
+  }
+  root.addEventListener("pointermove", pointAt);
+  root.addEventListener("pointerdown", pointAt);
+  root.addEventListener("pointerleave", pointerOff);
+  root.addEventListener("pointerup", pointerOff);
+  root.addEventListener("pointercancel", pointerOff);
 
   function measure() {
     if (!engine) return;

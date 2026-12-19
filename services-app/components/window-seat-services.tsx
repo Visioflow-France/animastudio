@@ -1533,6 +1533,48 @@ const STYLES = `
 .wsd-back svg { transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
 .wsd-back:hover svg { transform: translateX(-3px); }
 .wsd-back:focus-visible { outline: 2px solid #fff; outline-offset: 5px; border-radius: 4px; }
+
+/* ── Barre de navigation supérieure : même grammaire que le hero de l'accueil
+   (logo à gauche, liens centrés, police Jost, même taille et même position).
+   La barre ne capte pas les clics : seuls le logo et les liens sont actifs,
+   le reste du mur reste entièrement interactif dessous. ── */
+.wsd-nav {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 22px;
+  padding: clamp(18px, 2.45vw, 47px) clamp(24px, 4.17vw, 80px) 0;
+  pointer-events: none;
+}
+.wsd-nav a, .wsd-nav img { pointer-events: auto; }
+.wsd-nav-logo { display: inline-flex; justify-self: start; grid-column: 1; }
+.wsd-nav-logo img { height: clamp(40px, 2.71vw, 52px); width: auto; display: block; }
+.wsd-nav-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(30px, 4.74vw, 91px);
+  grid-column: 2;
+  justify-self: center;
+}
+.wsd-nav-links a {
+  font-family: 'Jost', sans-serif;
+  font-weight: 400;
+  font-size: clamp(14px, 1.25vw, 24px);
+  color: #000000;
+  text-decoration: none;
+  transition: opacity .25s ease;
+}
+.wsd-nav-links a:hover { opacity: .55; }
+.wsd-nav-links a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 4px; }
+@media (max-width: 767px) {
+  .wsd-nav { padding: clamp(16px, 6.3vw, 34px) 8vw 0; }
+  .wsd-nav-logo img { height: clamp(32px, 8.89vw, 48px); }
+  .wsd-nav-links { gap: 26px; }
+  .wsd-nav-links a { font-size: 16px; }
+}
 `;
 
 export function WindowSeatServices() {
@@ -1696,6 +1738,20 @@ export function WindowSeatServices() {
       style={{ backgroundColor: WALL, fontFamily: SANS }}
     >
       <style>{STYLES}</style>
+      {/* Navigation supérieure — même placement que la barre du hero de l'accueil,
+          pour repartir vers l'accueil ou le portfolio depuis la page services. */}
+      <header className="wsd-nav">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400&display=swap" />
+        <a href="/" className="wsd-nav-logo" aria-label="ANIMA Studio — retour à l'accueil">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo_noir_web.png" alt="ANIMA Studio" draggable={false} />
+        </a>
+        <nav className="wsd-nav-links" aria-label="Navigation principale">
+          <a href="/">accueil</a>
+          <a href="/portfolio.html">portfolio</a>
+        </nav>
+        <span aria-hidden="true" />
+      </header>
       <div
         ref={frameRef}
         className="wsd-stage relative h-full min-h-[680px] overflow-hidden [container-type:inline-size]"

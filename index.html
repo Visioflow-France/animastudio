@@ -231,10 +231,11 @@
             display: block;
             width: min(calc(min(43.9svh, 43.85vw) * (1672 / 941)), 96vw);
             aspect-ratio: 1672 / 941;
-            pointer-events: none; user-select: none;
+            user-select: none; -webkit-user-select: none;
+            touch-action: pan-y; /* le doigt fait bouger les particules sans bloquer le scroll */
         }
         .hero-agent[hidden] { display: none; }
-        .hero-agent-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+        .hero-agent-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
         .hero-agent-slot { position: absolute; inset: 0; }
 
         /* ── Fondu du bas du hero : les manches noires de l'image s'arrêtent sur une coupe nette
