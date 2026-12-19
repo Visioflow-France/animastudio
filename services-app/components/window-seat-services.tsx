@@ -48,6 +48,10 @@ type View = {
 type Route = {
   label: string;
   href: string;
+  /* Le titre de l'arrivée, propre à ce service : deux lignes, la seconde
+     portée par la graisse. Et deux phrases d'accroche — ni plus, ni moins. */
+  title: [string, string];
+  pitch: string;
   /* Téléphone : la photo verticale d'origine. Grand écran : la photo large
      « vraie fenêtre » du service. */
   phone: View;
@@ -58,6 +62,9 @@ const ROUTES: Route[] = [
   {
     label: "Création de contenu",
     href: "/services.html#creation-contenu",
+    title: ["Votre marque,", "en pleine lumière"],
+    pitch:
+      "Reels immersifs, photos de marque et formats courts pensés pour votre audience. Chaque publication devient une raison de vous choisir.",
     phone: {
       img: "/images/fenetre-creation.jpg",
       depth: "/images/fenetre-creation-depth.png",
@@ -72,6 +79,9 @@ const ROUTES: Route[] = [
   {
     label: "Gestion des réseaux sociaux",
     href: "/services.html#reseaux-sociaux",
+    title: ["Votre communauté", "prend de l'ampleur"],
+    pitch:
+      "Stratégie, contenus, publication, analyse : nous menons votre présence au quotidien. Vous veillez sur votre métier — votre audience, elle, ne décroche plus.",
     phone: {
       img: "/images/fenetre-reseaux.jpg",
       depth: "/images/fenetre-reseaux-depth.png",
@@ -86,6 +96,9 @@ const ROUTES: Route[] = [
   {
     label: "Contenu événementiel",
     href: "/services.html#evenementiel",
+    title: ["Votre événement,", "immortalisé en direct"],
+    pitch:
+      "Une équipe discrète capte chaque instant fort, du premier verre à la dernière lumière. Et l'aftermovie fait durer la soirée encore longtemps.",
     phone: {
       img: "/images/fenetre-evenementiel.jpg",
       depth: "/images/fenetre-evenementiel-depth.png",
@@ -105,6 +118,9 @@ const ROUTES: Route[] = [
   {
     label: "Photoshoots & direction artistique",
     href: "/services.html#photoshoots",
+    title: ["Des images qui", "durent plus qu'un regard"],
+    pitch:
+      "Moodboard, lumière, retouche : chaque shooting est une pièce de direction artistique. Des images fortes qui installent votre marque dans la durée.",
     phone: {
       img: "/images/fenetre-photoshoots.jpg",
       depth: "/images/fenetre-photoshoots-depth.png",
@@ -1245,18 +1261,22 @@ function Arrival({ show, route, onBack }: { show: boolean; route: Route | null; 
           style={{ color: ACCENT, ...EDGE_FADE }}
         >
           <MaskLine show={show} delay={0} reduce={false} className="font-light" halo>
-            Chaque service est
+            {route ? route.title[0] : "Chaque service est"}
           </MaskLine>
           <MaskLine show={show} delay={0.1} reduce={false} className="font-semibold" halo>
-            une fenêtre
+            {route ? route.title[1] : "une fenêtre"}
           </MaskLine>
         </h2>
       </div>
       <div className="relative flex flex-col gap-6 text-white md:flex-row md:items-end md:justify-between">
         <div className="flex flex-col items-start gap-5">
+          {/* Deux phrases, propres au service traversé : assez courtes pour
+              tenir d'un regard, assez accrocheuses pour donner envie d'un
+              rendez-vous. */}
           <motion.p {...fade(0.3)} className="max-w-[24rem] text-[15px] leading-[1.6] md:text-[17px]">
-            Un premier échange, un brief sous 24h, une proposition sous 48h. Sans engagement, sans
-            surprise.
+            {route
+              ? route.pitch
+              : "Un premier échange, un brief sous 24h, une proposition sous 48h. Sans engagement, sans surprise."}
           </motion.p>
           <motion.button
             type="button"
@@ -1276,7 +1296,6 @@ function Arrival({ show, route, onBack }: { show: boolean; route: Route | null; 
             label={route ? "Découvrir ce service" : "Demander un devis"}
             href={route?.href ?? "mailto:contact@anima.studio.ch"}
           />
-          <span className="text-[14px] font-medium md:text-[15px]">Devis sous 48h</span>
         </motion.div>
       </div>
     </div>
@@ -1328,20 +1347,23 @@ const STYLES = `
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(11svh - 46px);
+  bottom: calc(11svh - 16px);
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
 }
 .wsd-row::-webkit-scrollbar { display: none; }
-/* La rangée tient sur une ligne ; centrée quand ça tient, pannable sinon. */
+/* La rangée tient sur une ligne ; centrée quand ça tient, pannable sinon.
+   Le padding haut garde les titres posés au-dessus des fenêtres dans le
+   cadre de la rangée : plus bas, l'overflow vertical les rognerait. */
 .wsd-rowin {
   display: flex;
   justify-content: center;
-  gap: clamp(56px, 5.5cqw, 120px);
+  gap: clamp(56px, 5.2cqw, 110px);
   width: max-content;
   margin-inline: auto;
-  padding-bottom: 46px;
+  padding-top: 36px;
+  padding-bottom: 16px;
 }
 .wsd-win {
   position: relative;
@@ -1351,7 +1373,7 @@ const STYLES = `
   margin: 0;
 }
 @container (max-width: 640px) {
-  .wsd-row { bottom: calc(15svh - 46px); }
+  .wsd-row { bottom: calc(15svh - 16px); }
   .wsd-rowin { gap: 26px; }
   .wsd-win { width: min(56cqw, 34svh); }
 }
@@ -1360,22 +1382,23 @@ const STYLES = `
 .wsd-winlink .wsd-view { transition: transform 700ms cubic-bezier(0.19, 1, 0.22, 1); }
 .wsd-winlink:hover .wsd-view, .wsd-winlink:focus-visible .wsd-view { transform: scale(1.045); }
 .wsd-winlink:focus-visible { outline: 2px solid rgba(31, 35, 40, 0.55); outline-offset: 6px; }
-/* Le nom du service sous chaque fenêtre : disparaît quand la caméra part. */
+/* Le nom du service au-dessus de chaque fenêtre : en graisse, ni trop gros
+   ni trop petit, et il disparaît quand la caméra part. */
 .wsd-winlabel {
   position: absolute;
-  top: calc(100% + 16px);
+  bottom: calc(100% + 10px);
   left: 0;
   right: 0;
   text-align: center;
-  font-size: 13.5px;
-  line-height: 1.35;
-  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 600;
   letter-spacing: 0.01em;
-  color: rgba(31, 35, 40, 0.72);
+  color: rgba(31, 35, 40, 0.88);
   pointer-events: none;
 }
 /* La fenêtre choisie : son nom passe au noir pur. */
-.wsd-winlabel-chosen { color: ${ACCENT}; font-weight: 600; }
+.wsd-winlabel-chosen { color: ${ACCENT}; }
 /* Au survol, « Entrer » glisse à côté du nom : cliquer ouvre le vol. */
 .wsd-enter {
   display: inline-flex;
@@ -1805,14 +1828,6 @@ export function WindowSeatServices() {
                 une vision
               </MaskLine>
             </h1>
-            <motion.p
-              className="mt-4 max-w-[26rem] text-[15px] leading-[1.55] opacity-75 md:text-[16px]"
-              initial={still ? false : { opacity: 0, y: 10 }}
-              animate={show ? { opacity: 0.75, y: 0 } : { opacity: 0, y: 10 }}
-              transition={still ? { duration: 0 } : { duration: 0.8, ease: EASE, delay: 0.4 }}
-            >
-              Images, réseaux et événements : chaque fenêtre ouvre un de nos services.
-            </motion.p>
             {still && (
               <div className="pointer-events-auto mt-5">
                 <TrackButton label="Demander un devis" href="mailto:contact@anima.studio.ch" dark />
