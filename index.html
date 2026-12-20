@@ -13,6 +13,17 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 
+    <!-- Import map three.js : requis par GLTFLoader (qui importe « three » en interne).
+         Utilisé par mascotte-footer.js (mascotte yeti du footer). -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+        }
+    }
+    </script>
+
     <!-- Google Fonts : Playfair Display (hero, comme l'image), Instrument Serif (wordmark site), Instrument Sans (hero mobile), Inter (sans), Jost (hero ordinateur), IBM Plex Mono (labels) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -844,6 +855,25 @@
             width: clamp(20px, 3.6vw, 70px); height: auto;
             pointer-events: none;
         }
+        /* ── Footer 3D : le wordmark ANIMA STUDIO extrudé + le yeti assis dans le « A »
+           du milieu, dans une SEULE scène 3D (Blender → anima_footer_3d.glb, rendu
+           three.js via mascotte-footer.js). Le canvas est plus large que l'écran
+           (le mot déborde des deux bords comme sur la maquette) et porte le même
+           masque d'estompe vers le bas que le texte d'origine — décalé plus bas
+           pour que le yeti (assis à ~60 % de hauteur) reste bien opaque.
+           Sans WebGL, .has3d n'est pas posé : le texte HTML reste le fallback. ── */
+        .footer-mark-3d {
+            position: absolute;
+            left: 50%; top: 0;
+            width: 110.9vw;                       /* cadre Blender : 19.982 / 2.749 × 15.25vw */
+            height: 15.25vw;                      /* = boîte 1 em du texte (line-height: 1) */
+            transform: translateX(-50%);
+            pointer-events: none;
+            user-select: none; -webkit-user-select: none;
+            -webkit-mask-image: linear-gradient(to bottom, #000 68%, rgba(0,0,0,0) 98%);
+            mask-image: linear-gradient(to bottom, #000 68%, rgba(0,0,0,0) 98%);
+        }
+        .footer-mark.has3d .footer-mark-text { visibility: hidden; }
         /* ── Mobile : mêmes proportions, tailles clampées ; le wordmark suit la largeur ── */
         @media (max-width: 767px) {
             .site-footer { padding-top: 72px; }
@@ -1438,6 +1468,8 @@
                 <circle cx="24" cy="24" r="5" fill="#f5f2ed"/>
             </svg>
             <span class="footer-mark-text">ANIMA STUDIO</span>
+            <!-- Wordmark 3D + yeti (une seule scène) — animé par mascotte-footer.js -->
+            <canvas class="footer-mark-3d" id="footer-yeti" aria-hidden="true"></canvas>
         </div>
     </footer>
 
@@ -3263,5 +3295,7 @@ void main() {
     </script>
     <!-- Agent en particules du hero (WebGL, mode « streaming ») -->
     <script src="particle-agent.js" defer></script>
+    <!-- Mascotte Yeti du footer (three.js, chargé en lazy quand le footer approche) -->
+    <script type="module" src="mascotte-footer.js"></script>
 </body>
 </html>
