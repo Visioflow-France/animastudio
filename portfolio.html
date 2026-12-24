@@ -248,39 +248,35 @@
         .mini-pill:active { transform: scale(.96); }
         .mini-pill:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
 
-        /* ═══ FOOTER — reproduction fidèle de la maquette référence (bandeau beige plein écran) :
-           grand titre noir centré, pilule CTA sombre, rangée de liens sociaux soulignés, puis
-           le wordmark ANIMA STUDIO en gris pâle — géant, débordant des deux bords de l'écran
-           et s'estompant vers le bas, coiffé d'une petite fleur. Toutes les tailles suivent
-           la largeur d'écran (maquette calée sur un viewport de 1178px) ; Inter à chasse
-           serrée remplace SF Pro. ═══ */
+        /* ═══ FOOTER — minimalisme sur blanc pur : titre sobre en graisse légère, pilule CTA
+           contenue, liens sociaux discrets, puis le wordmark ANIMA STUDIO en gris pâle —
+           géant, débordant des deux bords de l'écran et s'estompant vers le bas, coiffé d'une
+           petite fleur (taille du wordmark INCHANGÉE). ═══ */
         .site-footer {
             position: relative; overflow: clip;
-            background:
-                radial-gradient(62% 44% at 50% 14%, #fcfbf8 0%, rgba(252,251,248,0) 100%),
-                #f5f2ed;
+            background: #ffffff;
             color: #141414;
-            padding: clamp(64px, 7.2vw, 140px) 0 clamp(28px, 5vw, 96px);
+            padding: clamp(56px, 6vw, 104px) 0 clamp(24px, 4vw, 72px);
             text-align: center;
         }
         .footer-title {
             margin: 0 auto;
-            font-family: 'Inter', sans-serif; font-weight: 600;
-            font-size: clamp(30px, 5.28vw, 102px);
-            line-height: 1.1; letter-spacing: -0.035em;
-            color: #151515;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: clamp(20px, 2.3vw, 36px);
+            line-height: 1.25; letter-spacing: -0.02em;
+            color: #131313;
         }
         .footer-cta {
             display: inline-flex; align-items: center; justify-content: center;
-            margin-top: clamp(24px, 3.4vw, 66px);
-            padding: 0 clamp(22px, 2.3vw, 44px);
-            height: clamp(38px, 3.5vw, 68px);
+            margin-top: clamp(20px, 2.4vw, 40px);
+            padding: 0 clamp(18px, 1.8vw, 32px);
+            height: clamp(34px, 2.6vw, 48px);
             border: 0; border-radius: 999px; cursor: pointer;
             background: linear-gradient(180deg, #474747 0%, #232323 55%, #1c1c1c 100%);
             box-shadow: 0 10px 24px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.16);
             color: #ffffff;
             font-family: 'Inter', sans-serif; font-weight: 500;
-            font-size: clamp(14px, 1.36vw, 26px); letter-spacing: -0.01em;
+            font-size: clamp(12.5px, 0.95vw, 15px); letter-spacing: -0.01em;
             transition: transform .25s ease, box-shadow .25s ease;
         }
         .footer-cta:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.16); }
@@ -289,13 +285,13 @@
         .footer-social {
             display: flex; justify-content: center; align-items: baseline;
             flex-wrap: wrap;
-            gap: clamp(16px, 5.8vw, 112px);
-            margin-top: clamp(56px, 8.9vw, 172px);
+            gap: clamp(14px, 3vw, 56px);
+            margin-top: clamp(40px, 5vw, 88px);
             padding: 0 24px;
         }
         .footer-social a {
             font-family: 'Inter', sans-serif; font-weight: 400;
-            font-size: clamp(13px, 1.28vw, 25px); letter-spacing: -0.01em;
+            font-size: clamp(12px, 0.85vw, 14px); letter-spacing: -0.01em;
             color: #191919;
             text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
             transition: opacity .25s ease;
@@ -669,7 +665,7 @@
                     <ellipse cx="24" cy="12" rx="5.5" ry="9" transform="rotate(216 24 24)"/>
                     <ellipse cx="24" cy="12" rx="5.5" ry="9" transform="rotate(288 24 24)"/>
                 </g>
-                <circle cx="24" cy="24" r="5" fill="#f5f2ed"/>
+                <circle cx="24" cy="24" r="5" fill="#ffffff"/>
             </svg>
             <span class="footer-mark-text">ANIMA STUDIO</span>
         </div>

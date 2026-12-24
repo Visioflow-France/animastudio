@@ -360,13 +360,13 @@
             white-space: nowrap;
         }
         .exp-title {
-            font-family: 'Jost', sans-serif; font-weight: 500;
-            font-size: 56px; letter-spacing: -0.05em;
+            font-family: 'Inter', sans-serif; font-weight: 600;
+            font-size: clamp(27px, 3.4vw, 45px); letter-spacing: -0.025em;
             color: #131313;
         }
         .exp-sub {
             font-family: 'Montserrat', sans-serif; font-weight: 500;
-            font-size: clamp(14px, 1.05vw, 20px);
+            font-size: clamp(12px, 0.9vw, 15px);
             letter-spacing: -0.01em;
             color: #131313;
         }
@@ -382,7 +382,7 @@
             position: relative; z-index: 1;
             padding: 0.55em 1em;
             font-family: 'Montserrat', sans-serif; font-weight: 600;
-            font-size: clamp(11px, 1.5vw, 20px);
+            font-size: clamp(10px, 1.15vw, 15px);
             letter-spacing: -0.03em;
             color: rgba(19,19,19,.5);
             white-space: nowrap;
@@ -414,7 +414,7 @@
         }
         .exp-desc {
             font-family: 'Inter', sans-serif; font-weight: 500;
-            font-size: clamp(13px, 1.05vw, 20px);
+            font-size: clamp(12px, 0.95vw, 15px);
             letter-spacing: -0.01em;
             color: rgba(19,19,19,.55);
             opacity: 0;
@@ -443,9 +443,9 @@
             flex-direction: column; align-items: center; text-align: center;
         }
         .exp-mobile .exp-title {
-            font-family: 'Montserrat', sans-serif; font-weight: 600;
-            font-size: clamp(30px, 2.5vw, 48px);
-            line-height: 1.1; letter-spacing: -0.05em;
+            font-family: 'Inter', sans-serif; font-weight: 600;
+            font-size: clamp(27px, 6.4vw, 40px);
+            line-height: 1.12; letter-spacing: -0.025em;
             color: #131313;
         }
         .exp-mobile .exp-sub { margin-top: 12px; }
@@ -584,12 +584,11 @@
         /* Verrou de scroll pendant le modal (le site scrolle dans #page-shell) */
         #page-shell.exp-lock { overflow: hidden; }
 
-        /* ═══ SECTION 03 — « NOS RÉALISATIONS » : deux projets phares, esprit Apple ═══
-           Minimalisme strict sur fond blanc pur : étiquette espacée, titre à deux graisses,
-           cartes compactes dont les logos occupent la scène sur fond blanc — coins généreux,
-           ombre diffuse très légère (relief discret), léger soulèvement au survol. Titres
-           centrés sous la vignette. La section se termine par l'accroche et une pilule
-           « Voir plus » qui mène au portfolio.
+        /* ═══ SECTION 03 — « ILS ONT CHOISI ANIMA STUDIO » : deux projets phares, esprit Apple ═══
+           Minimalisme strict sur fond blanc pur : titre à deux graisses, cartes compactes dont
+           les logos occupent la scène sur fond blanc — coins généreux, ombre diffuse très légère
+           (relief discret), léger soulèvement au survol. Titres centrés sous la vignette. La
+           section se termine par l'accroche et une pilule « Voir plus » qui mène au portfolio.
            Deux recadrages par logo : 2:1 pour l'ordinateur, 16:10 pour le mobile (via <picture>). */
         .real-section {
             position: relative; z-index: 0; overflow: hidden;
@@ -598,28 +597,17 @@
         }
         .real-container { max-width: 980px; margin: 0 auto; }
 
-        /* Étiquette du haut : « NOS RÉALISATIONS ─── 2026 », capitales très espacées, gris discret */
-        .real-head {
-            display: flex; align-items: center; justify-content: center;
-            gap: clamp(14px, 2vw, 22px);
-            font-family: 'Inter', sans-serif; font-weight: 500;
-            font-size: 10.5px; letter-spacing: .38em; text-transform: uppercase;
-            color: rgba(19,19,19,.38);
-        }
-        .real-label { margin: 0; }
-        .real-label-line { display: block; width: clamp(34px, 3.6vw, 52px); height: 1px; background: rgba(19,19,19,.18); }
-
-        /* Titre : ligne 1 en graisse pleine, ligne 2 en graisse légère, même corps */
+        /* Titre : « Ils ont choisi » en graisse légère, « Anima Studio » en graisse pleine */
         .real-title {
-            margin: clamp(18px, 2.2vw, 28px) auto 0;
+            margin: 0 auto;
             font-family: 'Inter', sans-serif;
             font-size: clamp(27px, 3.4vw, 45px);
             line-height: 1.14; letter-spacing: -.025em;
             text-align: center; text-wrap: balance;
             color: #131313;
         }
-        .real-title-strong { display: block; font-weight: 600; }
-        .real-title-light { display: block; font-weight: 300; }
+        .real-title-strong { font-weight: 600; }
+        .real-title-light { font-weight: 300; }
 
         /* Cartes projet : vignettes compactes au relief doux (esprit Apple) — coins généreux,
            ombre diffuse très légère qui s'approfondit au survol, léger soulèvement. Logos
@@ -684,7 +672,6 @@
         /* Écrans étroits : une carte par ligne, recadrage 16:10 (via <picture>) */
         @media (max-width: 810px) {
             .real-section { padding: 52px 20px 60px; }
-            .real-head { font-size: 9.5px; letter-spacing: .32em; }
             .real-title { font-size: clamp(24px, 6.6vw, 34px); }
             .real-grid { grid-template-columns: 1fr; gap: 30px; margin-top: 28px; }
             .real-card-meta { padding-top: 13px; }
@@ -798,39 +785,35 @@
             text-decoration: underline; text-underline-offset: 3px;
         }
 
-        /* ═══ FOOTER — reproduction fidèle de la maquette référence (bandeau beige plein écran) :
-           grand titre noir centré, pilule CTA sombre, rangée de liens sociaux soulignés, puis
-           le wordmark ANIMA STUDIO en gris pâle — géant, débordant des deux bords de l'écran
-           et s'estompant vers le bas, coiffé d'une petite fleur. Toutes les tailles suivent
-           la largeur d'écran (maquette calée sur un viewport de 1178px) ; Inter à chasse
-           serrée remplace SF Pro. ═══ */
+        /* ═══ FOOTER — minimalisme sur blanc pur : titre sobre en graisse légère, pilule CTA
+           contenue, liens sociaux discrets, puis le wordmark ANIMA STUDIO en gris pâle —
+           géant, débordant des deux bords de l'écran et s'estompant vers le bas, coiffé d'une
+           petite fleur (taille du wordmark et de sa scène 3D INCHANGÉES). ═══ */
         .site-footer {
             position: relative; overflow: clip;
-            background:
-                radial-gradient(62% 44% at 50% 14%, #fcfbf8 0%, rgba(252,251,248,0) 100%),
-                #f5f2ed;
+            background: #ffffff;
             color: #141414;
-            padding: clamp(64px, 7.2vw, 140px) 0 clamp(28px, 5vw, 96px);
+            padding: clamp(56px, 6vw, 104px) 0 clamp(24px, 4vw, 72px);
             text-align: center;
         }
         .footer-title {
             margin: 0 auto;
-            font-family: 'Inter', sans-serif; font-weight: 600;
-            font-size: clamp(30px, 5.28vw, 102px);
-            line-height: 1.1; letter-spacing: -0.035em;
-            color: #151515;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: clamp(20px, 2.3vw, 36px);
+            line-height: 1.25; letter-spacing: -0.02em;
+            color: #131313;
         }
         .footer-cta {
             display: inline-flex; align-items: center; justify-content: center;
-            margin-top: clamp(24px, 3.4vw, 66px);
-            padding: 0 clamp(22px, 2.3vw, 44px);
-            height: clamp(38px, 3.5vw, 68px);
+            margin-top: clamp(20px, 2.4vw, 40px);
+            padding: 0 clamp(18px, 1.8vw, 32px);
+            height: clamp(34px, 2.6vw, 48px);
             border: 0; border-radius: 999px; cursor: pointer;
             background: linear-gradient(180deg, #474747 0%, #232323 55%, #1c1c1c 100%);
             box-shadow: 0 10px 24px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.16);
             color: #ffffff;
             font-family: 'Inter', sans-serif; font-weight: 500;
-            font-size: clamp(14px, 1.36vw, 26px); letter-spacing: -0.01em;
+            font-size: clamp(12.5px, 0.95vw, 15px); letter-spacing: -0.01em;
             transition: transform .25s ease, box-shadow .25s ease;
         }
         .footer-cta:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.16); }
@@ -839,13 +822,13 @@
         .footer-social {
             display: flex; justify-content: center; align-items: baseline;
             flex-wrap: wrap;
-            gap: clamp(16px, 5.8vw, 112px);
-            margin-top: clamp(56px, 8.9vw, 172px);
+            gap: clamp(14px, 3vw, 56px);
+            margin-top: clamp(40px, 5vw, 88px);
             padding: 0 24px;
         }
         .footer-social a {
             font-family: 'Inter', sans-serif; font-weight: 400;
-            font-size: clamp(13px, 1.28vw, 25px); letter-spacing: -0.01em;
+            font-size: clamp(12px, 0.85vw, 14px); letter-spacing: -0.01em;
             color: #191919;
             text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
             transition: opacity .25s ease;
@@ -1401,16 +1384,7 @@
         <section id="realisations" class="real-section">
             <div class="real-container">
 
-                <div class="real-head reveal">
-                    <p class="real-label">Nos réalisations</p>
-                    <span class="real-label-line" aria-hidden="true"></span>
-                    <p class="real-label">2026</p>
-                </div>
-
-                <h2 class="real-title reveal" style="transition-delay:.08s">
-                    <span class="real-title-strong">Des projets qui</span>
-                    <span class="real-title-light">racontent quelque chose.</span>
-                </h2>
+                <h2 class="real-title reveal"><span class="real-title-light">Ils ont choisi</span> <span class="real-title-strong">Anima Studio</span></h2>
 
                 <div class="real-grid">
                     <a class="real-card reveal" style="transition-delay:.14s" href="portfolio.html" aria-label="Kids Move — club multisport pour les enfants, Lausanne. Voir le projet">
@@ -1520,7 +1494,7 @@
                     <ellipse cx="24" cy="12" rx="5.5" ry="9" transform="rotate(216 24 24)"/>
                     <ellipse cx="24" cy="12" rx="5.5" ry="9" transform="rotate(288 24 24)"/>
                 </g>
-                <circle cx="24" cy="24" r="5" fill="#f5f2ed"/>
+                <circle cx="24" cy="24" r="5" fill="#ffffff"/>
             </svg>
             <span class="footer-mark-text">ANIMA STUDIO</span>
             <!-- Wordmark 3D + yeti (une seule scène) — animé par mascotte-footer.js -->
@@ -2012,16 +1986,16 @@
                         p = i + smooth(f);
                     }
 
-                    // « Quatre expertises » : arrivée en grand (voix du hero, Jost aéré), puis il
-                    // monte en se tassant sur les 7 premiers dixièmes du morph et GROSSIT en se
-                    // posant — c'est le titre de section, à sa taille d'H1 de section
+                    // « Quatre expertises » : même voix que les titres de section (Inter 600,
+                    // taille du titre de la 3e section). Il arrive posé, monte en se tassant sur
+                    // les 7 premiers dixièmes du morph puis se replace à sa taille de titre.
                     const travel = smooth(clamp01(m / 0.7));
                     const settle = smooth(clamp01((m - 0.7) / 0.3));
-                    const aSize = Math.max(34, vh * 0.064);
-                    const titleSize = clampNum(vw * 0.023, 30, 44);
+                    const aSize = Math.max(30, vh * 0.045);
+                    const titleSize = clampNum(vw * 0.034, 27, 45);
                     expTitle.style.top = lerp(vh * 0.40, vh * 0.115, travel).toFixed(1) + 'px';
                     expTitle.style.fontSize = lerp(lerp(aSize, aSize * 0.55, travel), titleSize, settle).toFixed(1) + 'px';
-                    expTitle.style.letterSpacing = lerp(lerp(-1.4, 0.8, travel), -0.05 * titleSize, settle).toFixed(2) + 'px';
+                    expTitle.style.letterSpacing = lerp(lerp(-1.1, 0.6, travel), -0.025 * titleSize, settle).toFixed(2) + 'px';
 
                     // sous-titre : présent en A, effacé plus vite que le reste pour ne pas
                     // croiser la rangée des expertises qui monte à son emplacement

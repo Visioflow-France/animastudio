@@ -1362,7 +1362,7 @@ const STYLES = `
   gap: clamp(56px, 5.2cqw, 110px);
   width: max-content;
   margin-inline: auto;
-  padding-top: 36px;
+  padding-top: 44px;
   padding-bottom: 16px;
 }
 .wsd-win {
@@ -1382,13 +1382,16 @@ const STYLES = `
 .wsd-winlink .wsd-view { transition: transform 700ms cubic-bezier(0.19, 1, 0.22, 1); }
 .wsd-winlink:hover .wsd-view, .wsd-winlink:focus-visible .wsd-view { transform: scale(1.045); }
 .wsd-winlink:focus-visible { outline: 2px solid rgba(31, 35, 40, 0.55); outline-offset: 6px; }
-/* Le nom du service au-dessus de chaque fenêtre : en graisse, ni trop gros
-   ni trop petit, et il disparaît quand la caméra part. */
+/* Le nom du service au-dessus de chaque fenêtre : une seule ligne (jamais
+   rognée par l'overflow de la rangée), centrée sur la fenêtre même quand le
+   libellé dépasse sa largeur — text-align:center déborde des deux côtés de
+   façon symétrique. Il disparaît quand la caméra part. */
 .wsd-winlabel {
   position: absolute;
-  bottom: calc(100% + 10px);
+  bottom: calc(100% + 12px);
   left: 0;
   right: 0;
+  white-space: nowrap;
   text-align: center;
   font-size: 15px;
   line-height: 1.3;
