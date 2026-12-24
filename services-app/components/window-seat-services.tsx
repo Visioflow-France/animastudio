@@ -1076,10 +1076,6 @@ function CabinWindow({
           style={{ opacity: labelOpacity }}
         >
           {route.label}
-          <span className="wsd-enter" aria-hidden="true">
-            Entrer
-            <ArrowRight className="h-3 w-3" strokeWidth={2} />
-          </span>
         </motion.span>
       )}
     </figure>
@@ -1359,7 +1355,7 @@ const STYLES = `
 .wsd-rowin {
   display: flex;
   justify-content: center;
-  gap: clamp(56px, 5.2cqw, 110px);
+  gap: clamp(40px, 3.4cqw, 80px);
   width: max-content;
   margin-inline: auto;
   padding-top: 44px;
@@ -1368,14 +1364,14 @@ const STYLES = `
 .wsd-win {
   position: relative;
   flex: 0 0 auto;
-  width: clamp(220px, min(21cqw, 34svh), 380px);
+  width: clamp(200px, min(18.5cqw, 30svh), 330px);
   aspect-ratio: 0.7;
   margin: 0;
 }
 @container (max-width: 640px) {
   .wsd-row { bottom: calc(15svh - 16px); }
   .wsd-rowin { gap: 26px; }
-  .wsd-win { width: min(56cqw, 34svh); }
+  .wsd-win { width: min(46cqw, 30svh); }
 }
 /* La fenêtre-lien : sans soulignement, zoom doux de la vue au survol. */
 .wsd-winlink { display: block; text-decoration: none; -webkit-tap-highlight-color: transparent; }
@@ -1402,22 +1398,8 @@ const STYLES = `
 }
 /* La fenêtre choisie : son nom passe au noir pur. */
 .wsd-winlabel-chosen { color: ${ACCENT}; }
-/* Au survol, « Entrer » glisse à côté du nom : cliquer ouvre le vol. */
-.wsd-enter {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: 9px;
-  color: ${ACCENT};
-  opacity: 0;
-  transform: translateX(-7px);
-  transition: opacity .25s ease, transform .4s cubic-bezier(.22, 1, .36, 1);
-}
-.wsd-winlink:hover .wsd-enter, .wsd-winlink:focus-visible .wsd-enter { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .wsd-enter { transition: none; display: none; } }
 /* L'invitation à choisir : un mot en capitales, une pastille où le curseur
-   clique en boucle. Elle s'efface dès qu'une fenêtre est survolée —
-   « Entrer » a pris le relais. */
+   clique en boucle. Elle s'efface dès qu'une fenêtre est survolée. */
 .wsd-hintwrap { transition: opacity 600ms ease; }
 .wsd-stage:has(.wsd-winlink:hover) .wsd-hintwrap,
 .wsd-stage:has(.wsd-winlink:focus-visible) .wsd-hintwrap { opacity: 0; }
