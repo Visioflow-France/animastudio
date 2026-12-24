@@ -200,6 +200,12 @@
             transition: color .25s ease;
         }
         .project:hover .proj-title { color: #131313; }
+        .proj-desc {
+            display: block; margin-top: 10px; max-width: 68ch;
+            font-family: 'Inter', sans-serif; font-weight: 400;
+            font-size: 13px; line-height: 1.7; letter-spacing: -.1px;
+            color: rgba(19,19,19,.5);
+        }
         .empty-note { margin: 44px auto 0; text-align: center; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 13px; color: rgba(19,19,19,.4); }
 
         /* ── CTA final ── */
@@ -582,113 +588,43 @@
             </div>
         </section>
 
-        <!-- ═══════════════ EN-TÊTE DE PAGE — une idée par écran + filtres ═══════════════ -->
+        <!-- ═══════════════ EN-TÊTE DE PAGE — une idée par écran ═══════════════ -->
         <section class="page-head">
             <p class="page-eyebrow reveal">Portfolio</p>
             <h1 class="page-title reveal" style="transition-delay:.06s">Réalisations sélectionnées.</h1>
-            <p class="page-sub reveal" style="transition-delay:.12s">Mode, gastronomie, événementiel, digital — chaque projet est construit sur-mesure, de la direction artistique à la diffusion.</p>
+            <p class="page-sub reveal" style="transition-delay:.12s">Nous travaillons peu de projets à la fois — et chacun comme s'il était le seul. Voici les deux enseignes qui nous font confiance aujourd'hui : deux salles lausannoises, deux univers opposés, une même exigence d'image.</p>
             <a class="page-ig reveal" style="transition-delay:.18s" href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer">Plus d'images sur Instagram — @anima.studio.ch <span class="arr">↗</span></a>
-            <div class="filter-row reveal" style="transition-delay:.24s" role="group" aria-label="Filtrer les projets">
-                <button class="filter-btn is-active" data-filter="all" onclick="setFilter('all', this)">Tous</button>
-                <button class="filter-btn" data-filter="mode" onclick="setFilter('mode', this)">Mode &amp; éditorial</button>
-                <button class="filter-btn" data-filter="evenement" onclick="setFilter('evenement', this)">Événementiel</button>
-                <button class="filter-btn" data-filter="gastro" onclick="setFilter('gastro', this)">Gastronomie</button>
-                <button class="filter-btn" data-filter="digital" onclick="setFilter('digital', this)">Digital</button>
-            </div>
         </section>
 
         <!-- ═══════════════ GRILLE PROJETS ═══════════════ -->
         <section class="proj-section">
             <div id="project-grid" class="proj-grid">
 
-                <!-- VEDETTE pleine largeur -->
-                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project project--wide reveal" data-cat="mode">
+                <!-- KIDS MOVE — club multisport pour les enfants, Lausanne -->
+                <a href="https://www.instagram.com/kidsmove.academy/" target="_blank" rel="noopener noreferrer" class="project project--wide reveal" data-cat="contenu">
                     <figure class="proj-fig">
-                        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1600&h=1000&q=80" alt="Lookbook éditorial — mode" loading="lazy" draggable="false">
+                        <img src="assets/projets/kids-move-mobile.jpg" alt="Logo Kids Move — club multisport pour les enfants (arts martiaux, danse, camps de vacances)" loading="lazy" draggable="false">
                     </figure>
                     <p class="proj-cap">
-                        <span class="proj-cat">Mode &amp; éditorial</span>
-                        <span class="proj-title">Lookbook éditorial — Genève</span>
+                        <span class="proj-cat">Club multisport pour les enfants — Lausanne</span>
+                        <span class="proj-title">Kids Move</span>
+                        <span class="proj-desc">Une image chaleureuse pour un club qui déborde d'énergie. Arts martiaux, danse, camps de vacances :
+                        nous transformons chaque session en contenus que les parents reconnaissent au premier regard — et que les
+                        enfants attendent avec impatience. Pas des photos de plus : des souvenirs qui donnent envie de s'inscrire.</span>
                     </p>
                 </a>
 
-                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project reveal" data-cat="gastro">
+                <!-- FIGHT FACTORY — salle de sports de combat, Lausanne -->
+                <a href="https://www.instagram.com/fightfactory._/" target="_blank" rel="noopener noreferrer" class="project project--wide reveal" style="transition-delay:.06s" data-cat="contenu">
                     <figure class="proj-fig">
-                        <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&h=1000&q=80" alt="Curation Instagram — gastronomie" loading="lazy" draggable="false">
+                        <img src="assets/projets/fight-factory-mobile.jpg" alt="Logo Fight Factory — salle de sports de combat (boxe, jiu-jitsu brésilien, kickboxing, MMA)" loading="lazy" draggable="false">
                     </figure>
                     <p class="proj-cap">
-                        <span class="proj-cat">Gastronomie</span>
-                        <span class="proj-title">Curation Instagram — Lausanne</span>
-                    </p>
-                </a>
-
-                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project reveal" data-cat="evenement" style="transition-delay:.05s">
-                    <figure class="proj-fig">
-                        <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&h=1000&q=80" alt="Gala privé — couverture" loading="lazy" draggable="false">
-                    </figure>
-                    <p class="proj-cap">
-                        <span class="proj-cat">Événementiel</span>
-                        <span class="proj-title">Gala privé — Zurich</span>
-                    </p>
-                </a>
-
-                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project reveal" data-cat="evenement">
-                    <figure class="proj-fig">
-                        <img src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=800&h=1000&q=80" alt="Festival — aftermovie" loading="lazy" draggable="false">
-                    </figure>
-                    <p class="proj-cap">
-                        <span class="proj-cat">Événementiel</span>
-                        <span class="proj-title">Festival — aftermovie</span>
-                    </p>
-                </a>
-
-                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project reveal" data-cat="gastro" style="transition-delay:.05s">
-                    <figure class="proj-fig">
-                        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=800&h=1000&q=80" alt="Table gastronomique — shootings menus" loading="lazy" draggable="false">
-                    </figure>
-                    <p class="proj-cap">
-                        <span class="proj-cat">Gastronomie</span>
-                        <span class="proj-title">Maison gastronomique — Lausanne</span>
-                    </p>
-                </a>
-
-                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project reveal" data-cat="mode">
-                    <figure class="proj-fig">
-                        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&h=1000&q=80" alt="Campagne retail — direction artistique" loading="lazy" draggable="false">
-                    </figure>
-                    <p class="proj-cap">
-                        <span class="proj-cat">Mode &amp; éditorial</span>
-                        <span class="proj-title">Campagne retail — Genève</span>
-                    </p>
-                </a>
-
-                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project reveal" data-cat="evenement" style="transition-delay:.05s">
-                    <figure class="proj-fig">
-                        <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=800&h=1000&q=80" alt="Soirée de lancement — Reels live" loading="lazy" draggable="false">
-                    </figure>
-                    <p class="proj-cap">
-                        <span class="proj-cat">Événementiel</span>
-                        <span class="proj-title">Lancement — Reels live</span>
-                    </p>
-                </a>
-
-                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project reveal" data-cat="digital">
-                    <figure class="proj-fig">
-                        <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&h=1000&q=80" alt="Brand assets — e-commerce" loading="lazy" draggable="false">
-                    </figure>
-                    <p class="proj-cap">
-                        <span class="proj-cat">Digital</span>
-                        <span class="proj-title">Brand assets — e-commerce</span>
-                    </p>
-                </a>
-
-                <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer" class="project reveal" data-cat="digital" style="transition-delay:.05s">
-                    <figure class="proj-fig">
-                        <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&h=1000&q=80" alt="Café — identité visuelle sociale" loading="lazy" draggable="false">
-                    </figure>
-                    <p class="proj-cap">
-                        <span class="proj-cat">Digital</span>
-                        <span class="proj-title">Identité sociale — Café, Lausanne</span>
+                        <span class="proj-cat">Salle de sports de combat — Lausanne</span>
+                        <span class="proj-title">Fight Factory</span>
+                        <span class="proj-desc">La combativité ne se raconte pas : elle se montre. Pour Fight Factory, nous construisons une
+                        présence digitale franche et intense, à l'image de la salle — des visuels nets, des formats courts qui frappent
+                        juste, et une communauté qui grandit séance après séance. On ne promet rien : on le filme.</span>
                     </p>
                 </a>
 
