@@ -584,18 +584,19 @@
         /* Verrou de scroll pendant le modal (le site scrolle dans #page-shell) */
         #page-shell.exp-lock { overflow: hidden; }
 
-        /* ═══ SECTION 03 — « NOS RÉALISATIONS » : deux projets phares sur fond blanc ═══
-           Minimalisme du site : fond blanc pur (comme le hero, « Quatre expertises » et la FAQ,
-           aucune frontière visible entre les sections), éléments contenus — étiquette espacée,
-           titre à deux graisses mesuré, cartes dont les logos clients occupent la scène sur fond
-           blanc. Deux recadrages par logo : 2:1 pour l'ordinateur, 16:10 pour le mobile (via
-           <picture>). Toute la carte est un lien vers le portfolio. */
+        /* ═══ SECTION 03 — « NOS RÉALISATIONS » : deux projets phares, esprit Apple ═══
+           Minimalisme strict sur fond blanc pur : étiquette espacée, titre à deux graisses,
+           cartes compactes dont les logos occupent la scène sur fond blanc — coins généreux,
+           ombre diffuse très légère (relief discret), léger soulèvement au survol. Titres
+           centrés sous la vignette. La section se termine par l'accroche et une pilule
+           « Voir plus » qui mène au portfolio.
+           Deux recadrages par logo : 2:1 pour l'ordinateur, 16:10 pour le mobile (via <picture>). */
         .real-section {
             position: relative; z-index: 0; overflow: hidden;
             background: #ffffff; color: #131313;
-            padding: clamp(64px, 6vw, 96px) clamp(24px, 5vw, 64px) clamp(64px, 6vw, 88px);
+            padding: clamp(60px, 5.5vw, 88px) clamp(24px, 5vw, 64px) clamp(60px, 5.5vw, 80px);
         }
-        .real-container { max-width: 1120px; margin: 0 auto; }
+        .real-container { max-width: 980px; margin: 0 auto; }
 
         /* Étiquette du haut : « NOS RÉALISATIONS ─── 2026 », capitales très espacées, gris discret */
         .real-head {
@@ -608,12 +609,11 @@
         .real-label { margin: 0; }
         .real-label-line { display: block; width: clamp(34px, 3.6vw, 52px); height: 1px; background: rgba(19,19,19,.18); }
 
-        /* Titre : ligne 1 en graisse pleine, ligne 2 en graisse légère, même corps — mesure
-           contenue pour rester dans le minimalisme du site (FAQ 15px, titres de pages 30-54px) */
+        /* Titre : ligne 1 en graisse pleine, ligne 2 en graisse légère, même corps */
         .real-title {
-            margin: clamp(18px, 2.2vw, 30px) auto 0;
+            margin: clamp(18px, 2.2vw, 28px) auto 0;
             font-family: 'Inter', sans-serif;
-            font-size: clamp(27px, 3.4vw, 47px);
+            font-size: clamp(27px, 3.4vw, 45px);
             line-height: 1.14; letter-spacing: -.025em;
             text-align: center; text-wrap: balance;
             color: #131313;
@@ -621,85 +621,73 @@
         .real-title-strong { display: block; font-weight: 600; }
         .real-title-light { display: block; font-weight: 300; }
 
-        .real-sub {
-            margin: clamp(14px, 1.8vw, 22px) auto 0;
-            max-width: 440px; text-align: center;
-            font-family: 'Inter', sans-serif; font-weight: 400;
-            font-size: clamp(13px, 1vw, 15px); line-height: 1.68; letter-spacing: -.01em;
-            color: rgba(19,19,19,.45); text-wrap: pretty;
-        }
-
-        /* Cartes projet : recadrage logo 2:1 (ordinateur) / 16:10 (mobile), fin filet de contour,
-           titre + tags à gauche, flèche ↗ à droite. Toute la carte est un lien : la vignette zoome
-           à peine au survol et la flèche s'échappe. */
+        /* Cartes projet : vignettes compactes au relief doux (esprit Apple) — coins généreux,
+           ombre diffuse très légère qui s'approfondit au survol, léger soulèvement. Logos
+           centrés sur fond blanc ; titre et tags centrés dessous. Toute la carte est un lien. */
         .real-grid {
             display: grid; grid-template-columns: repeat(2, 1fr);
-            gap: clamp(22px, 2.6vw, 38px);
-            margin-top: clamp(36px, 3.8vw, 56px);
+            gap: clamp(22px, 2.6vw, 36px);
+            margin-top: clamp(30px, 3.2vw, 44px);
         }
-        .real-card { display: block; text-decoration: none; color: inherit; border-radius: 12px; }
+        .real-card { display: block; text-decoration: none; color: inherit; border-radius: 18px; }
         .real-card:focus-visible { outline: 2px solid #FF4D00; outline-offset: 6px; }
         .real-media {
-            overflow: hidden; border-radius: 10px; aspect-ratio: 2 / 1;
-            background: #ffffff; border: 1px solid #ECECEC;
+            overflow: hidden; border-radius: 18px; aspect-ratio: 2 / 1;
+            background: #ffffff;
+            box-shadow: 0 1px 2px rgba(19,19,19,.05), 0 18px 44px -26px rgba(19,19,19,.22);
+            transition: transform .45s cubic-bezier(.16,1,.3,1), box-shadow .45s cubic-bezier(.16,1,.3,1);
+        }
+        .real-card:hover .real-media {
+            transform: translateY(-5px);
+            box-shadow: 0 2px 4px rgba(19,19,19,.05), 0 30px 64px -28px rgba(19,19,19,.30);
         }
         .real-media img {
             display: block; width: 100%; height: 100%; object-fit: cover;
             transition: transform .8s cubic-bezier(.16,1,.3,1);
         }
-        .real-card:hover .real-media img { transform: scale(1.02); }
-        .real-card-row {
-            display: flex; align-items: flex-start; justify-content: space-between;
-            gap: 14px; padding-top: 14px;
-        }
+        .real-card:hover .real-media img { transform: scale(1.015); }
+        .real-card-meta { text-align: center; padding-top: 16px; }
         .real-card-title {
-            margin: 0; font-family: 'Inter', sans-serif; font-weight: 500;
-            font-size: 15.5px; letter-spacing: -.3px; line-height: 1.25;
-            color: rgba(0,0,0,.85);
+            margin: 0; font-family: 'Inter', sans-serif; font-weight: 600;
+            font-size: clamp(16px, 1.35vw, 19px); letter-spacing: -.3px; line-height: 1.25;
+            color: #131313;
         }
         .real-card-tags {
             margin: 5px 0 0;
             font-family: 'Inter', sans-serif; font-weight: 400;
             font-size: 12px; line-height: 1.45; letter-spacing: -.1px;
-            color: rgba(19,19,19,.42);
+            color: rgba(19,19,19,.45);
         }
-        .real-arrow {
-            flex: none; width: 18px; height: 18px; margin-top: 2px;
-            color: #131313;
-            transition: transform .3s cubic-bezier(.4,0,.2,1);
-        }
-        .real-card:hover .real-arrow { transform: translate(3px, -3px); }
 
-        /* Accroche et pilule CTA noire (ouvre le panneau de réservation, comme la FAQ) */
+        /* Accroche et pilule « Voir plus » qui mène au portfolio */
         .real-cta-line {
-            margin: clamp(48px, 5.4vw, 76px) auto 0; text-align: center;
+            margin: clamp(44px, 4.6vw, 64px) auto 0; text-align: center;
             font-family: 'Inter', sans-serif; font-weight: 300;
-            font-size: clamp(18px, 1.6vw, 22px); letter-spacing: -.02em;
+            font-size: clamp(19px, 1.9vw, 25px); letter-spacing: -.02em;
             color: #131313;
         }
         .real-cta-line strong { font-weight: 600; }
         .real-cta {
-            display: flex; margin: clamp(18px, 2vw, 28px) auto 0;
+            display: flex; width: fit-content; margin: clamp(16px, 1.8vw, 24px) auto 0;
             align-items: center; gap: 9px;
-            padding: 12px 24px; border: 0; border-radius: 999px;
+            padding: 11px 22px; border: 0; border-radius: 999px;
             background: #0E0F12; color: #FFFFFF; cursor: pointer;
             font-family: 'Inter', sans-serif; font-weight: 500; font-size: 13px;
+            text-decoration: none;
             transition: transform .2s cubic-bezier(.4,0,.2,1), opacity .2s cubic-bezier(.4,0,.2,1);
         }
         .real-cta:hover { transform: translateY(-2px); opacity: .92; }
         .real-cta:active { transform: scale(.97); }
         .real-cta:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; }
-        .real-cta svg { width: 13px; height: 13px; }
+        .real-cta svg { width: 12px; height: 12px; }
 
-        /* Écrans étroits : une carte par ligne, recadrage 16:10 (via <picture>) ; la césure du
-           sous-titre redevient un retour naturel */
+        /* Écrans étroits : une carte par ligne, recadrage 16:10 (via <picture>) */
         @media (max-width: 810px) {
-            .real-section { padding: 56px 20px 64px; }
+            .real-section { padding: 52px 20px 60px; }
             .real-head { font-size: 9.5px; letter-spacing: .32em; }
             .real-title { font-size: clamp(24px, 6.6vw, 34px); }
-            .real-sub br { display: none; }
-            .real-grid { grid-template-columns: 1fr; gap: 34px; margin-top: 34px; }
-            .real-card-row { padding-top: 12px; }
+            .real-grid { grid-template-columns: 1fr; gap: 30px; margin-top: 28px; }
+            .real-card-meta { padding-top: 13px; }
         }
 
         /* ═══ ZONE CLAIRE — tout ce qui suit « Soyons honnêtes, » passe sur fond blanc ═══
@@ -1424,54 +1412,41 @@
                     <span class="real-title-light">racontent quelque chose.</span>
                 </h2>
 
-                <p class="real-sub reveal" style="transition-delay:.14s">Derrière chaque collaboration, une vision, une identité<br>
-                et une histoire à mettre en lumière.</p>
-
                 <div class="real-grid">
-                    <a class="real-card reveal" style="transition-delay:.2s" href="portfolio.html" aria-label="Kids Move — club multisport pour les enfants, Lausanne. Voir le projet">
+                    <a class="real-card reveal" style="transition-delay:.14s" href="portfolio.html" aria-label="Kids Move — club multisport pour les enfants, Lausanne. Voir le projet">
                         <div class="real-media">
                             <picture>
                                 <source media="(max-width: 810px)" srcset="assets/projets/kids-move-mobile.jpg">
                                 <img src="assets/projets/kids-move-large.jpg" alt="Logo Kids Move — club multisport pour les enfants (arts martiaux, danse, camps de vacances)" loading="lazy">
                             </picture>
                         </div>
-                        <div class="real-card-row">
-                            <div>
-                                <h3 class="real-card-title">Kids Move</h3>
-                                <p class="real-card-tags">Création de contenu · Réseaux sociaux</p>
-                            </div>
-                            <svg class="real-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M7 17L17 7M8 7h9v9"/>
-                            </svg>
+                        <div class="real-card-meta">
+                            <h3 class="real-card-title">Kids Move</h3>
+                            <p class="real-card-tags">Création de contenu · Réseaux sociaux</p>
                         </div>
                     </a>
 
-                    <a class="real-card reveal" style="transition-delay:.28s" href="portfolio.html" aria-label="Fight Factory — salle de sports de combat, Lausanne. Voir le projet">
+                    <a class="real-card reveal" style="transition-delay:.22s" href="portfolio.html" aria-label="Fight Factory — salle de sports de combat, Lausanne. Voir le projet">
                         <div class="real-media">
                             <picture>
                                 <source media="(max-width: 810px)" srcset="assets/projets/fight-factory-mobile.jpg">
                                 <img src="assets/projets/fight-factory-large.jpg" alt="Logo Fight Factory — salle de sports de combat (boxe, jiu-jitsu brésilien, kickboxing, MMA)" loading="lazy">
                             </picture>
                         </div>
-                        <div class="real-card-row">
-                            <div>
-                                <h3 class="real-card-title">Fight Factory</h3>
-                                <p class="real-card-tags">Photoshoots · Réseaux sociaux</p>
-                            </div>
-                            <svg class="real-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M7 17L17 7M8 7h9v9"/>
-                            </svg>
+                        <div class="real-card-meta">
+                            <h3 class="real-card-title">Fight Factory</h3>
+                            <p class="real-card-tags">Photoshoots · Réseaux sociaux</p>
                         </div>
                     </a>
                 </div>
 
                 <p class="real-cta-line reveal" style="transition-delay:.12s">Et si le <strong>prochain projet</strong> était le vôtre ?</p>
-                <button type="button" class="real-cta reveal" style="transition-delay:.18s" onclick="openDrawer(event)">
-                    Parlons de votre projet
+                <a class="real-cta reveal" style="transition-delay:.18s" href="portfolio.html">
+                    Voir plus
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M7 17L17 7M8 7h9v9"/>
                     </svg>
-                </button>
+                </a>
 
             </div>
         </section>
