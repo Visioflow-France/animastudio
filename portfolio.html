@@ -463,8 +463,8 @@
 
         /* ═══ ÉTUDES DE CAS — feuille plein écran qui se comporte comme une page :
        vraie URL (pushState), retour du navigateur, Échap. Fond noir derrière ;
-       le hero est la photo « mains + tablette » dont l'écran, reprojeté en
-       matrix3d sur la dalle, montre l'univers du client. ═══ */
+       le hero est la photo « mains + tablette » du client — logo posé sur la
+       dalle — fondue dans le blanc de la feuille. ═══ */
         .case-backdrop {
             position: fixed; inset: 0; z-index: 74;
             background: #000000;
@@ -514,28 +514,8 @@
         .case-close:hover { background: #ffffff; color: #131313; }
         .case-close:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
         .case-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; }
-        .case-hero { position: relative; margin: 0; background: #0d0d0f; }
+        .case-hero { position: relative; margin: 0; background: #ffffff; }
         .case-hero > img { display: block; width: 100%; height: auto; user-select: none; }
-        /* L'écran reprojeté : la div couvre la photo entière et la matrice la
-           ramène exactement sur la dalle (coins calibrés). La photo de base a
-           été nettoyée (dalle sombre, stylet et doigts préservés) : ici on ne
-           pose qu'un écran de lancement — le logo — jamais une image pleine. */
-        .case-screen {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            transform-origin: 0 0; will-change: transform;
-        }
-        .case-splash {
-            position: absolute; left: 20%; top: 21%;
-            width: 52%; height: 47%;
-            border-radius: 10px; overflow: hidden;
-            box-shadow: 0 20px 70px rgba(0,0,0,.55), 0 3px 12px rgba(0,0,0,.4);
-        }
-        .case-splash img { width: 100%; height: 100%; display: block; }
-        .case-screen::after {
-            content: ""; position: absolute; inset: 0;
-            background: linear-gradient(125deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.04) 28%, rgba(0,0,0,0) 46%);
-            pointer-events: none;
-        }
         .case-body { max-width: 860px; margin: 0 auto; padding: 26px 24px 96px; text-align: center; }
         .case-crumb {
             display: inline-flex; align-items: center; gap: 10px;
@@ -863,8 +843,8 @@
 
     <!-- ═══════════════ ÉTUDES DE CAS — feuille plein écran (Kids Move · Fight Factory).
          Vraie URL via pushState (?realisation=…), retour du navigateur et Échap la ferment.
-         Le hero est la photo « mains + tablette » ; l'écran de la tablette est reprojeté
-         en matrix3d (coins calibrés) pour montrer l'univers du client. ═══════════════ -->
+         Le hero est la photo « mains + tablette » propre à chaque client (logo posé
+         sur la dalle), qui se fond dans le blanc de la feuille. ═══════════════ -->
     <div id="case-backdrop" class="case-backdrop" aria-hidden="true"></div>
     <!-- Le ✕ vit AU-DESSUS de la feuille, calé sur le viewport comme chez dmadigital
          (centre à ~90px) : ni le scroll ni les transforms de la feuille ne le bougent. -->
@@ -873,10 +853,7 @@
         <span class="case-grab" aria-hidden="true"></span>
         <div class="case-scroll" id="case-scroll">
             <figure class="case-hero" id="case-hero">
-                <img src="assets/projets/cas-tablette-clean.webp" alt="La vitrine du client sur une tablette tenue à deux mains dans un studio clair" draggable="false">
-                <div class="case-screen" id="case-screen" aria-hidden="true">
-                    <div class="case-splash"><img id="case-screen-img" src="" alt=""></div>
-                </div>
+                <img id="case-hero-img" src="assets/projets/cas-tablette-kids-move.webp" alt="Le logo du client dessiné au stylet sur une tablette tenue à deux mains" draggable="false">
             </figure>
             <div class="case-body">
                 <nav class="case-crumb case-anim" style="--cd:.05s" aria-label="Fil d'Ariane">
@@ -1166,22 +1143,17 @@
             const backdrop = document.getElementById('case-backdrop');
             const scroll = document.getElementById('case-scroll');
             const closeBtn = document.getElementById('case-close');
-            const screenEl = document.getElementById('case-screen');
-            const screenImg = document.getElementById('case-screen-img');
+            const heroImg = document.getElementById('case-hero-img');
             if (!sheet) return;
 
             const baseTitle = document.title;
             let current = null;
 
-            /* Coins de la dalle, calibrés sur la photo (en % de l'image affichée) :
-               haut-gauche, haut-droite, bas-droite, bas-gauche. L'overlay couvre
-               la photo entière et une matrice le ramène exactement sur l'écran. */
-            const QUAD = [[25.69, 15.77], [55.00, 7.67], [71.67, 64.59], [40.83, 73.54]];
-
             const CASES = {
                 'kids-move': {
                     title: 'Kids Move',
-                    screen: 'assets/projets/kids-move-mobile.jpg',
+                    tablet: 'assets/projets/cas-tablette-kids-move.webp',
+                    tabletAlt: 'Le logo Kids Move tracé au stylet sur une tablette tenue à deux mains',
                     tags: ['Création de contenu', 'Réseaux sociaux', 'Photographie', 'Formats courts'],
                     manifesto: '<strong>KIDS MOVE</strong><span class="mut"> est un club qui déborde d\'énergie — arts martiaux, danse, camps de vacances. Notre travail : transformer chaque session en contenus que les parents reconnaissent au premier regard.</span>',
                     enjeux: "Le public d'un club pour enfants, ce n'est pas l'enfant : c'est le parent. Il lui faut confiance en quelques secondes, et l'envie d'inscrire maintenant, pas plus tard. Chaque publication est une preuve : une ambiance sincère, une organisation irréprochable, des souvenirs visibles.",
@@ -1196,7 +1168,8 @@
                 },
                 'fight-factory': {
                     title: 'Fight Factory',
-                    screen: 'assets/projets/fight-factory-mobile.jpg',
+                    tablet: 'assets/projets/cas-tablette-fight-factory.webp',
+                    tabletAlt: 'Le logo Fight Factory dessiné au stylet sur une tablette tenue à deux mains',
                     tags: ['Création de contenu', 'Réseaux sociaux', 'Vidéo', 'Photographie'],
                     manifesto: '<strong>FIGHT FACTORY</strong><span class="mut"> est une salle de sports de combat à Lausanne — boxe, jiu-jitsu brésilien, kickboxing, MMA. La combativité ne se raconte pas : elle se montre.</span>',
                     enjeux: "Entre toutes les salles qui promettent, peu montrent. Il faut filmer l'effort sans le maquiller, une communauté sans la surenchère — et convertir l'admiration en séance d'essai. On ne promet rien : on le filme.",
@@ -1211,34 +1184,9 @@
                 }
             };
 
-            /* L'homographie : un carré (la div) → le quadrilatère de la dalle.
-               matrix3d la pose en vraie perspective, à n'importe quelle largeur. */
-            function computeScreen() {
-                const img = document.querySelector('#case-hero > img');
-                const W = img.clientWidth, H = img.clientHeight;
-                if (!W || !H) return;
-                const inset = 0.012;
-                let P = QUAD.map(p => ({ x: p[0] / 100 * W, y: p[1] / 100 * H }));
-                const cx = (P[0].x + P[1].x + P[2].x + P[3].x) / 4;
-                const cy = (P[0].y + P[1].y + P[2].y + P[3].y) / 4;
-                P = P.map(p => ({ x: cx + (p.x - cx) * (1 - inset), y: cy + (p.y - cy) * (1 - inset) }));
-                const p0 = P[0], p1 = P[1], p2 = P[2], p3 = P[3];
-                const dx1 = p1.x - p2.x, dy1 = p1.y - p2.y;
-                const dx2 = p3.x - p2.x, dy2 = p3.y - p2.y;
-                const dx3 = p0.x - p1.x + p2.x - p3.x;
-                const dy3 = p0.y - p1.y + p2.y - p3.y;
-                const den = dx1 * dy2 - dy1 * dx2;
-                const g = (dx3 * dy2 - dy3 * dx2) / den;
-                const h = (dx1 * dy3 - dy1 * dx3) / den;
-                const a = p1.x - p0.x + g * p1.x;
-                const b = p3.x - p0.x + h * p3.x;
-                const c = p0.x;
-                const d = p1.y - p0.y + g * p1.y;
-                const e = p3.y - p0.y + h * p3.y;
-                const f = p0.y;
-                screenEl.style.transform = 'matrix3d(' + (a / W) + ',' + (d / W) + ',0,' + (g / W) + ',' +
-                    (b / H) + ',' + (e / H) + ',0,' + (h / H) + ',0,0,1,0,' + c + ',' + f + ',0,1)';
-            }
+            /* Les deux tablettes sont préchargées : passer d'une étude de cas
+               à l'autre ne fait jamais apparaître le hero à moitié chargé. */
+            Object.values(CASES).forEach(c => { const im = new Image(); im.src = c.tablet; });
 
             function renderCase(id) {
                 const c = CASES[id];
@@ -1257,7 +1205,8 @@
                         '<span class="case-obj-n" aria-hidden="true">0' + (i + 1) + '</span>' +
                     '</button>').join('');
                 document.getElementById('case-ig').href = c.insta;
-                screenImg.src = c.screen;
+                heroImg.src = c.tablet;
+                heroImg.alt = c.tabletAlt;
                 scroll.scrollTop = 0;
                 // Tactile : un tap ouvre la carte, un second la referme (une seule ouverte).
                 sheet.querySelectorAll('.case-obj').forEach(el => {
@@ -1281,7 +1230,6 @@
                 if (!CASES[id]) return;
                 current = id;
                 renderCase(id);
-                computeScreen();
                 sheet.classList.add('open');
                 sheet.setAttribute('aria-hidden', 'false');
                 backdrop.classList.add('open');
@@ -1344,7 +1292,6 @@
                 const id = e.state && e.state.animaSheet;
                 if (id && CASES[id]) openCase(id, false); else closeNow();
             });
-            window.addEventListener('resize', () => { if (sheet.classList.contains('open')) computeScreen(); });
 
             // Lien profond : ?realisation=… ouvre l'étude directement (l'intro saute).
             const want = new URLSearchParams(location.search).get('realisation');
