@@ -31,6 +31,12 @@
 
   var mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
+  /* Lien profond « ?realisation=… » : l'étude de cas s'ouvre par-dessus la page,
+     l'intro n'a pas de raison de jouer — on éclaircit immédiatement. */
+  try {
+    if (new URLSearchParams(window.location.search).get("realisation")) { clearIntro(); return; }
+  } catch (e) { /* URLSearchParams indisponible : on garde l'intro */ }
+
   /* ── Réglages (équivalents des props du composant, palette inversée : noir → blanc) ── */
   var COLORS = ["#000000", "#121212", "#3B3B3B", "#919191", "#ffffff"]; // avant + dégradé + après
   var WAVE_HEIGHT = 0.6;

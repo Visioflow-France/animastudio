@@ -178,6 +178,9 @@
             font-size: 13px; line-height: 1.7; letter-spacing: -.1px;
             color: rgba(19,19,19,.5);
         }
+        /* L'invitation à lire l'étude de cas : sémantique de lien, discret. */
+        .proj-more { display: inline-block; margin-top: 16px; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 13.5px; letter-spacing: -.2px; color: #131313; }
+        .proj-more .arr { transition: transform .3s ease; }
         .empty-note { margin: 44px auto 0; text-align: center; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 13px; color: rgba(19,19,19,.4); }
 
         /* ── CTA final — l'accroche d'accueil + proposition directe (panneau de réservation) ── */
@@ -450,6 +453,170 @@
             .proj-grid { grid-template-columns: 1fr; gap: 36px; }
         }
 
+        /* ═══ ÉTUDES DE CAS — feuille plein écran qui se comporte comme une page :
+       vraie URL (pushState), retour du navigateur, Échap. Fond noir derrière ;
+       le hero est la photo « mains + tablette » dont l'écran, reprojeté en
+       matrix3d sur la dalle, montre l'univers du client. ═══ */
+        .case-backdrop {
+            position: fixed; inset: 0; z-index: 74;
+            background: #000000;
+            opacity: 0; visibility: hidden;
+            transition: opacity .5s ease, visibility 0s linear .5s;
+        }
+        .case-backdrop.open { opacity: 1; visibility: visible; transition: opacity .5s ease; }
+        .case-sheet {
+            position: fixed; left: 0; right: 0; top: 38px; bottom: 0; z-index: 75;
+            background: #ffffff;
+            border-radius: 34px 34px 0 0;
+            box-shadow: 0 -30px 120px rgba(0,0,0,.35);
+            overflow: hidden;
+            transform: translateY(6%);
+            opacity: 0; visibility: hidden;
+            transition: transform .6s cubic-bezier(.32,.72,0,1), opacity .45s ease, visibility 0s linear .6s;
+        }
+        .case-sheet.open { transform: none; opacity: 1; visibility: visible; transition: transform .6s cubic-bezier(.32,.72,0,1), opacity .45s ease; }
+        body.case-open #page-shell { overflow: hidden; }
+        .case-grab {
+            position: absolute; top: 12px; left: 50%; margin-left: -18px;
+            width: 36px; height: 4px; border-radius: 999px;
+            background: rgba(19,19,19,.16); z-index: 3; pointer-events: none;
+        }
+        /* Le bouton est « fixed » DANS la feuille transformée : il suit son cadre,
+           reste posé pendant le défilement, et disparaît avec elle. */
+        .case-close {
+            position: fixed; top: 14px; right: 24px; z-index: 78;
+            width: 38px; height: 38px; border-radius: 999px; border: 0; cursor: pointer;
+            background: rgba(255,255,255,.85);
+            -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+            box-shadow: 0 1px 8px rgba(0,0,0,.14);
+            color: rgba(19,19,19,.7); font-size: 14px; line-height: 1;
+            opacity: 0; transform: scale(.8);
+            transition: opacity .3s ease .2s, transform .4s cubic-bezier(.32,.72,0,1) .2s, background-color .25s ease;
+        }
+        .case-sheet.open .case-close { opacity: 1; transform: none; }
+        .case-close:hover { background: #ffffff; color: #131313; }
+        .case-close:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+        .case-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; }
+        .case-hero { position: relative; margin: 0; background: #0d0d0f; }
+        .case-hero > img { display: block; width: 100%; height: auto; user-select: none; }
+        /* L'écran reprojeté : la div couvre la photo entière et la matrice la
+           ramène exactement sur la dalle (coins calibrés). La photo de base a
+           été nettoyée (dalle sombre, stylet et doigts préservés) : ici on ne
+           pose qu'un écran de lancement — le logo — jamais une image pleine. */
+        .case-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            transform-origin: 0 0; will-change: transform;
+        }
+        .case-splash {
+            position: absolute; left: 20%; top: 21%;
+            width: 52%; height: 47%;
+            border-radius: 10px; overflow: hidden;
+            box-shadow: 0 20px 70px rgba(0,0,0,.55), 0 3px 12px rgba(0,0,0,.4);
+        }
+        .case-splash img { width: 100%; height: 100%; display: block; }
+        .case-screen::after {
+            content: ""; position: absolute; inset: 0;
+            background: linear-gradient(125deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.04) 28%, rgba(0,0,0,0) 46%);
+            pointer-events: none;
+        }
+        .case-body { max-width: 860px; margin: 0 auto; padding: 26px 24px 96px; text-align: center; }
+        .case-crumb {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: #ffffff; border: 1px solid rgba(19,19,19,.08);
+            border-radius: 999px; padding: 9px 18px;
+            font-size: 12.5px; color: rgba(19,19,19,.5);
+        }
+        .case-crumb a { color: inherit; text-decoration: none; transition: color .2s ease; }
+        .case-crumb a:hover { color: #131313; }
+        .case-crumb a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
+        .case-crumb .sep { color: rgba(19,19,19,.25); }
+        .case-crumb .cur { color: #131313; font-weight: 500; }
+        .case-tags {
+            margin: 28px 0 0; display: flex; flex-wrap: wrap; justify-content: center;
+            gap: 10px 28px; font-weight: 500; font-size: 13.5px; color: #131313;
+        }
+        .case-tags span { display: inline-flex; align-items: center; gap: 9px; }
+        .case-tags span::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #131313; opacity: .8; }
+        .case-manifesto {
+            margin: 48px auto 0; max-width: 21em;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: clamp(26px, 3.3vw, 42px);
+            line-height: 1.28; letter-spacing: -0.02em;
+            color: rgba(19,19,19,.4); text-wrap: balance;
+        }
+        .case-manifesto strong { font-weight: 600; color: #131313; }
+        /* Étiquette de section, même facture que les petites capitales du site */
+        .case-k {
+            margin: 56px 0 0;
+            font-family: 'Inter', sans-serif; font-weight: 500;
+            font-size: 10.5px; letter-spacing: .24em; text-indent: .24em;
+            text-transform: uppercase; color: rgba(19,19,19,.35);
+        }
+        .case-enjeux {
+            margin: 44px auto 0; max-width: 58ch;
+            font-family: 'Inter', sans-serif; font-weight: 400;
+            font-size: 15px; line-height: 1.75; color: rgba(19,19,19,.6);
+        }
+        .case-cross { margin: 20px auto 0; max-width: 60ch; font-size: 12.5px; line-height: 1.7; color: rgba(19,19,19,.42); }
+        .case-cross a { color: rgba(19,19,19,.75); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color .2s ease; }
+        .case-cross a:hover { color: #131313; }
+        /* ── Les quatre objectifs : la carte survolée s'étend et révèle sa
+           raison d'être — une seule ouverte à la fois (comme un focus). ── */
+        .case-objs { margin-top: 60px; display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+        .case-obj {
+            position: relative; flex: 1 1 0; min-width: 0; aspect-ratio: .76;
+            background: #f5f5f7; border: 0; border-radius: 18px;
+            padding: 18px 16px; text-align: left; cursor: pointer; font: inherit;
+            transition: flex-grow .55s cubic-bezier(.32,.72,0,1), background-color .3s ease;
+        }
+        .case-obj:hover { background: #f0f0f3; }
+        @media (hover: hover) { .case-obj:hover { flex-grow: 2.1; } }
+        .case-obj.is-open { flex-grow: 2.1; }
+        .case-obj-k { display: block; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase; color: rgba(19,19,19,.35); }
+        .case-obj-body { position: absolute; left: 16px; right: 16px; bottom: 14px; }
+        .case-obj-d {
+            max-height: 0; opacity: 0; transform: translateY(8px);
+            transition: opacity .4s ease, transform .5s cubic-bezier(.32,.72,0,1), max-height .5s ease;
+            font-size: 12.5px; line-height: 1.6; color: rgba(19,19,19,.62);
+        }
+        .case-obj:hover .case-obj-d, .case-obj.is-open .case-obj-d {
+            opacity: 1; transform: none; max-height: 130px;
+            margin-bottom: 12px; padding-top: 12px; border-top: 1px solid rgba(19,19,19,.12);
+        }
+        .case-obj-t { display: block; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 19px; letter-spacing: -0.02em; color: #131313; }
+        .case-obj-n {
+            position: absolute; right: 4px; bottom: -16px;
+            font-family: 'Inter', sans-serif; font-weight: 600;
+            font-size: clamp(60px, 6.5vw, 92px); line-height: 1; letter-spacing: -0.04em;
+            color: rgba(19,19,19,.05); pointer-events: none; user-select: none;
+        }
+        /* ── Fin de l'étude : la porte vers la réservation, jamais un cul-de-sac. ── */
+        .case-end {
+            margin-top: 76px; background: #f5f5f7; border-radius: 22px;
+            padding: 34px 38px; display: flex; align-items: center;
+            justify-content: space-between; gap: 24px 32px; text-align: left;
+        }
+        .case-end h3 { margin: 0; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.02em; color: #131313; }
+        .case-end p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.6; color: rgba(19,19,19,.55); }
+        .case-end-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; flex: none; }
+        .case-end-actions .mini-pill { margin-top: 0; }
+        .case-ig { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 13px; color: rgba(19,19,19,.55); text-decoration: none; transition: color .25s ease; }
+        .case-ig:hover { color: #131313; }
+        .case-ig:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
+        /* Entrées en cascade à l'ouverture, puis révélations au défilement interne. */
+        .case-anim { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .7s cubic-bezier(.16,1,.3,1); transition-delay: var(--cd, 0s); }
+        .case-sheet.open .case-anim { opacity: 1; transform: none; }
+        .case-reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.16,1,.3,1); }
+        .case-reveal.vis { opacity: 1; transform: none; }
+        @media (max-width: 639px) {
+            .case-sheet { top: 24px; border-radius: 24px 24px 0 0; }
+            .case-close { top: 10px; right: 16px; }
+            .case-body { padding: 6px 18px 72px; }
+            .case-obj { flex: 1 1 calc(50% - 7px); aspect-ratio: .92; }
+            .case-end { flex-direction: column; align-items: flex-start; padding: 26px 22px; }
+            .case-end-actions { align-items: flex-start; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 10px 20px; }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
             .reveal { opacity: 1; transform: none; }
@@ -500,8 +667,8 @@
     </style>
     <!-- Révélation au défilement (portage vanilla du « Scroll Gradient Reveal » de cycloto, 21st.dev) -->
     <script src="scroll-gradient-reveal.js" defer></script>
-    <!-- Sans JavaScript : pas d'intro, la page s'affiche directement -->
-    <noscript><style>#intro, #intro-track { display: none !important; }</style></noscript>
+    <!-- Sans JavaScript : pas d'intro ni de feuille d'étude de cas -->
+    <noscript><style>#intro, #intro-track, #case-backdrop, #case-sheet { display: none !important; }</style></noscript>
 </head>
 <body class="antialiased">
 
@@ -540,7 +707,7 @@
             <div id="project-grid" class="proj-grid">
 
                 <!-- KIDS MOVE — club multisport pour les enfants, Lausanne -->
-                <a href="https://www.instagram.com/kidsmove.academy/" target="_blank" rel="noopener noreferrer" class="project project--wide reveal" data-cat="contenu">
+                <a href="portfolio.html?realisation=kids-move" class="project project--wide reveal" data-cat="contenu" data-case="kids-move" aria-label="Kids Move — lire l'étude de cas">
                     <figure class="proj-fig">
                         <img src="assets/projets/kids-move-mobile.jpg" alt="Logo Kids Move — club multisport pour les enfants (arts martiaux, danse, camps de vacances)" loading="lazy" draggable="false">
                     </figure>
@@ -550,11 +717,12 @@
                         <span class="proj-desc">Une image chaleureuse pour un club qui déborde d'énergie. Arts martiaux, danse, camps de vacances :
                         nous transformons chaque session en contenus que les parents reconnaissent au premier regard — et que les
                         enfants attendent avec impatience. Pas des photos de plus : des souvenirs qui donnent envie de s'inscrire.</span>
+                        <span class="proj-more">Lire l'étude de cas <span class="arr">↗</span></span>
                     </p>
                 </a>
 
                 <!-- FIGHT FACTORY — salle de sports de combat, Lausanne -->
-                <a href="https://www.instagram.com/fightfactory._/" target="_blank" rel="noopener noreferrer" class="project project--wide reveal" style="transition-delay:.06s" data-cat="contenu">
+                <a href="portfolio.html?realisation=fight-factory" class="project project--wide reveal" style="transition-delay:.06s" data-cat="contenu" data-case="fight-factory" aria-label="Fight Factory — lire l'étude de cas">
                     <figure class="proj-fig">
                         <img src="assets/projets/fight-factory-mobile.jpg" alt="Logo Fight Factory — salle de sports de combat (boxe, jiu-jitsu brésilien, kickboxing, MMA)" loading="lazy" draggable="false">
                     </figure>
@@ -564,6 +732,7 @@
                         <span class="proj-desc">La combativité ne se raconte pas : elle se montre. Pour Fight Factory, nous construisons une
                         présence digitale franche et intense, à l'image de la salle — des visuels nets, des formats courts qui frappent
                         juste, et une communauté qui grandit séance après séance. On ne promet rien : on le filme.</span>
+                        <span class="proj-more">Lire l'étude de cas <span class="arr">↗</span></span>
                     </p>
                 </a>
 
@@ -672,6 +841,49 @@
             </div>
             <div id="search-results" class="search-list" role="listbox" aria-label="Résultats de recherche"></div>
             <p class="search-hint p-anim" style="--pd:.26s">↑↓ naviguer · ↵ ouvrir · / rechercher depuis n'importe quelle page</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ ÉTUDES DE CAS — feuille plein écran (Kids Move · Fight Factory).
+         Vraie URL via pushState (?realisation=…), retour du navigateur et Échap la ferment.
+         Le hero est la photo « mains + tablette » ; l'écran de la tablette est reprojeté
+         en matrix3d (coins calibrés) pour montrer l'univers du client. ═══════════════ -->
+    <div id="case-backdrop" class="case-backdrop" aria-hidden="true"></div>
+    <div id="case-sheet" class="case-sheet" role="dialog" aria-modal="true" aria-label="Étude de cas" aria-hidden="true">
+        <span class="case-grab" aria-hidden="true"></span>
+        <button type="button" id="case-close" class="case-close" aria-label="Fermer l'étude de cas">✕</button>
+        <div class="case-scroll" id="case-scroll">
+            <figure class="case-hero" id="case-hero">
+                <img src="assets/projets/cas-tablette-clean.webp" alt="La vitrine du client sur une tablette tenue à deux mains dans un studio clair" draggable="false">
+                <div class="case-screen" id="case-screen" aria-hidden="true">
+                    <div class="case-splash"><img id="case-screen-img" src="" alt=""></div>
+                </div>
+            </figure>
+            <div class="case-body">
+                <nav class="case-crumb case-anim" style="--cd:.05s" aria-label="Fil d'Ariane">
+                    <a href="index.html">Accueil</a>
+                    <span class="sep" aria-hidden="true">›</span>
+                    <a href="portfolio.html" data-case-close>Réalisations</a>
+                    <span class="sep" aria-hidden="true">›</span>
+                    <span class="cur" id="case-crumb-cur">—</span>
+                </nav>
+                <p class="case-tags case-anim" style="--cd:.1s" id="case-tags"></p>
+                <p class="case-manifesto case-anim" style="--cd:.16s" id="case-manifesto"></p>
+                <p class="case-k case-anim" style="--cd:.2s">Enjeux</p>
+                <p class="case-enjeux case-anim" style="--cd:.22s" id="case-enjeux"></p>
+                <p class="case-cross case-anim" style="--cd:.26s" id="case-cross"></p>
+                <div class="case-objs case-reveal" id="case-objs"></div>
+                <div class="case-end case-reveal">
+                    <div>
+                        <h3>Un projet comme le vôtre&nbsp;?</h3>
+                        <p>Le rendez-vous est offert et sans engagement. Réponse sous 24h.</p>
+                    </div>
+                    <div class="case-end-actions">
+                        <button type="button" class="mini-pill" onclick="openDrawer(event)">Prendre rendez-vous</button>
+                        <a class="case-ig" id="case-ig" href="#" target="_blank" rel="noopener noreferrer">Voir sur Instagram <span class="arr">↗</span></a>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -926,6 +1138,176 @@
             document.getElementById('contact-form').classList.add('hidden');
             document.getElementById('form-success').classList.remove('hidden');
         }
+    </script>
+
+    <script>
+        // ── Études de cas — feuille plein écran (Kids Move · Fight Factory) ──
+        (function () {
+            const sheet = document.getElementById('case-sheet');
+            const backdrop = document.getElementById('case-backdrop');
+            const scroll = document.getElementById('case-scroll');
+            const closeBtn = document.getElementById('case-close');
+            const screenEl = document.getElementById('case-screen');
+            const screenImg = document.getElementById('case-screen-img');
+            if (!sheet) return;
+
+            const baseTitle = document.title;
+            let current = null;
+
+            /* Coins de la dalle, calibrés sur la photo (en % de l'image affichée) :
+               haut-gauche, haut-droite, bas-droite, bas-gauche. L'overlay couvre
+               la photo entière et une matrice le ramène exactement sur l'écran. */
+            const QUAD = [[25.69, 15.77], [55.00, 7.67], [71.67, 64.59], [40.83, 73.54]];
+
+            const CASES = {
+                'kids-move': {
+                    title: 'Kids Move',
+                    screen: 'assets/projets/kids-move-mobile.jpg',
+                    tags: ['Création de contenu', 'Réseaux sociaux', 'Photographie', 'Formats courts'],
+                    manifesto: '<strong>KIDS MOVE</strong><span class="mut"> est un club qui déborde d\'énergie — arts martiaux, danse, camps de vacances. Notre travail : transformer chaque session en contenus que les parents reconnaissent au premier regard.</span>',
+                    enjeux: "Le public d'un club pour enfants, ce n'est pas l'enfant : c'est le parent. Il lui faut confiance en quelques secondes, et l'envie d'inscrire maintenant, pas plus tard. Chaque publication est une preuve : une ambiance sincère, une organisation irréprochable, des souvenirs visibles.",
+                    cross: 'Pour un projet comparable, voyez nos offres de <a href="/services/">création de contenu</a> et de <a href="/services/">gestion des réseaux sociaux</a>.',
+                    objectifs: [
+                        { t: 'Confiance', d: 'Des images sincères, chaleureuses, qui rassurent les parents dès la première seconde.' },
+                        { t: 'Inscriptions', d: "Chaque contenu porte une évidence : donner envie d'inscrire son enfant maintenant." },
+                        { t: 'Communauté', d: 'Une présence régulière qui rassemble les familles autour de la vie du club.' },
+                        { t: 'Souvenirs', d: 'Des souvenirs plutôt que des photos — ce que les parents partagent et revivent.' }
+                    ],
+                    insta: 'https://www.instagram.com/kidsmove.academy/'
+                },
+                'fight-factory': {
+                    title: 'Fight Factory',
+                    screen: 'assets/projets/fight-factory-mobile.jpg',
+                    tags: ['Création de contenu', 'Réseaux sociaux', 'Vidéo', 'Photographie'],
+                    manifesto: '<strong>FIGHT FACTORY</strong><span class="mut"> est une salle de sports de combat à Lausanne — boxe, jiu-jitsu brésilien, kickboxing, MMA. La combativité ne se raconte pas : elle se montre.</span>',
+                    enjeux: "Entre toutes les salles qui promettent, peu montrent. Il faut filmer l'effort sans le maquiller, une communauté sans la surenchère — et convertir l'admiration en séance d'essai. On ne promet rien : on le filme.",
+                    cross: 'Pour un projet comparable, voyez nos offres de <a href="/services/">création de contenu</a> et de <a href="/services/">gestion des réseaux sociaux</a>.',
+                    objectifs: [
+                        { t: 'Intensité', d: 'Des visuels nets, des formats courts qui frappent juste — sans filtre ni artifice.' },
+                        { t: 'Recrutement', d: "Transformer l'admiration en séance d'essai : chaque publication ouvre la porte." },
+                        { t: 'Communauté', d: 'Une communauté qui grandit séance après séance, portée par ses propres victoires.' },
+                        { t: 'Notoriété', d: 'Installer Fight Factory comme la référence des sports de combat à Lausanne.' }
+                    ],
+                    insta: 'https://www.instagram.com/fightfactory._/'
+                }
+            };
+
+            /* L'homographie : un carré (la div) → le quadrilatère de la dalle.
+               matrix3d la pose en vraie perspective, à n'importe quelle largeur. */
+            function computeScreen() {
+                const img = document.querySelector('#case-hero > img');
+                const W = img.clientWidth, H = img.clientHeight;
+                if (!W || !H) return;
+                const inset = 0.012;
+                let P = QUAD.map(p => ({ x: p[0] / 100 * W, y: p[1] / 100 * H }));
+                const cx = (P[0].x + P[1].x + P[2].x + P[3].x) / 4;
+                const cy = (P[0].y + P[1].y + P[2].y + P[3].y) / 4;
+                P = P.map(p => ({ x: cx + (p.x - cx) * (1 - inset), y: cy + (p.y - cy) * (1 - inset) }));
+                const p0 = P[0], p1 = P[1], p2 = P[2], p3 = P[3];
+                const dx1 = p1.x - p2.x, dy1 = p1.y - p2.y;
+                const dx2 = p3.x - p2.x, dy2 = p3.y - p2.y;
+                const dx3 = p0.x - p1.x + p2.x - p3.x;
+                const dy3 = p0.y - p1.y + p2.y - p3.y;
+                const den = dx1 * dy2 - dy1 * dx2;
+                const g = (dx3 * dy2 - dy3 * dx2) / den;
+                const h = (dx1 * dy3 - dy1 * dx3) / den;
+                const a = p1.x - p0.x + g * p1.x;
+                const b = p3.x - p0.x + h * p3.x;
+                const c = p0.x;
+                const d = p1.y - p0.y + g * p1.y;
+                const e = p3.y - p0.y + h * p3.y;
+                const f = p0.y;
+                screenEl.style.transform = 'matrix3d(' + (a / W) + ',' + (d / W) + ',0,' + (g / W) + ',' +
+                    (b / H) + ',' + (e / H) + ',0,' + (h / H) + ',0,0,1,0,' + c + ',' + f + ',0,1)';
+            }
+
+            function renderCase(id) {
+                const c = CASES[id];
+                document.getElementById('case-crumb-cur').textContent = c.title;
+                document.getElementById('case-tags').innerHTML = c.tags.map(t => '<span>' + t + '</span>').join('');
+                document.getElementById('case-manifesto').innerHTML = c.manifesto;
+                document.getElementById('case-enjeux').textContent = c.enjeux;
+                document.getElementById('case-cross').innerHTML = c.cross;
+                document.getElementById('case-objs').innerHTML = c.objectifs.map((o, i) =>
+                    '<button type="button" class="case-obj" aria-expanded="false">' +
+                        '<span class="case-obj-k">Objectif 0' + (i + 1) + '</span>' +
+                        '<span class="case-obj-body">' +
+                            '<span class="case-obj-d">' + o.d + '</span>' +
+                            '<span class="case-obj-t">' + o.t + '</span>' +
+                        '</span>' +
+                        '<span class="case-obj-n" aria-hidden="true">0' + (i + 1) + '</span>' +
+                    '</button>').join('');
+                document.getElementById('case-ig').href = c.insta;
+                screenImg.src = c.screen;
+                scroll.scrollTop = 0;
+                // Tactile : un tap ouvre la carte, un second la referme (une seule ouverte).
+                sheet.querySelectorAll('.case-obj').forEach(el => {
+                    el.addEventListener('click', () => {
+                        const on = el.classList.contains('is-open');
+                        sheet.querySelectorAll('.case-obj.is-open').forEach(x => { x.classList.remove('is-open'); x.setAttribute('aria-expanded', 'false'); });
+                        el.classList.toggle('is-open', !on);
+                        el.setAttribute('aria-expanded', String(!on));
+                    });
+                });
+                // Révélations au défilement interne de la feuille.
+                const io = new IntersectionObserver((es) => {
+                    es.forEach(en => {
+                        if (en.isIntersecting) { en.target.classList.add('vis'); io.unobserve(en.target); }
+                    });
+                }, { root: scroll, threshold: 0.1 });
+                sheet.querySelectorAll('.case-reveal').forEach(el => io.observe(el));
+            }
+
+            function openCase(id, push) {
+                if (!CASES[id]) return;
+                current = id;
+                renderCase(id);
+                computeScreen();
+                sheet.classList.add('open');
+                sheet.setAttribute('aria-hidden', 'false');
+                backdrop.classList.add('open');
+                document.body.classList.add('case-open');
+                document.title = CASES[id].title + ' — Étude de cas — ANIMA Studio';
+                if (push) history.pushState({ animaSheet: id }, '', 'portfolio.html?realisation=' + id);
+                setTimeout(() => closeBtn.focus(), 380);
+            }
+
+            function closeNow() {
+                if (!sheet.classList.contains('open')) return;
+                current = null;
+                sheet.classList.remove('open');
+                sheet.setAttribute('aria-hidden', 'true');
+                backdrop.classList.remove('open');
+                document.body.classList.remove('case-open');
+                document.title = baseTitle;
+            }
+            // La fermeture passe par l'historique : « retour » du navigateur == ✕.
+            function closeCase() {
+                if (history.state && history.state.animaSheet) history.back();
+                else closeNow();
+            }
+
+            closeBtn.addEventListener('click', closeCase);
+            sheet.querySelector('[data-case-close]').addEventListener('click', (e) => { e.preventDefault(); closeCase(); });
+            document.querySelectorAll('[data-case]').forEach(a => {
+                a.addEventListener('click', (e) => { e.preventDefault(); openCase(a.dataset.case, true); });
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && sheet.classList.contains('open')) closeCase();
+            });
+            window.addEventListener('popstate', (e) => {
+                const id = e.state && e.state.animaSheet;
+                if (id && CASES[id]) openCase(id, false); else closeNow();
+            });
+            window.addEventListener('resize', () => { if (sheet.classList.contains('open')) computeScreen(); });
+
+            // Lien profond : ?realisation=… ouvre l'étude directement (l'intro saute).
+            const want = new URLSearchParams(location.search).get('realisation');
+            if (want && CASES[want]) {
+                openCase(want, false);
+                history.replaceState({ animaSheet: want }, '', location.href);
+            }
+        })();
     </script>
 </body>
 </html>
