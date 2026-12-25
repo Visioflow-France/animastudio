@@ -120,42 +120,6 @@
         .star-spin { display: inline-block; transform-origin: 50% 54%; animation: spin 18s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* ═══ PAGE — une idée par écran (calqué sur les mini-sections de l'accueil) ═══ */
-        .page-head {
-            background: #ffffff; color: #131313;
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            text-align: center; padding: 64px 24px 22px;
-        }
-        .page-eyebrow {
-            font-family: 'Inter', sans-serif; font-weight: 500; font-size: 11px;
-            letter-spacing: .24em; text-transform: uppercase;
-            color: rgba(0,0,0,.32);
-        }
-        .page-title {
-            margin: 16px 0 0;
-            font-family: 'Inter', sans-serif; font-weight: 300;
-            font-size: clamp(30px, 4.6vw, 54px);
-            line-height: 1.18; letter-spacing: -0.03em;
-            color: #131313; text-wrap: balance;
-        }
-        .page-sub {
-            margin: 20px auto 0; max-width: 52ch;
-            font-family: 'Inter', sans-serif; font-weight: 400;
-            font-size: clamp(13.5px, 1.05vw, 15px);
-            line-height: 1.7; letter-spacing: -0.02em;
-            color: rgba(19,19,19,.45); text-wrap: balance;
-        }
-        .page-ig {
-            margin-top: 14px;
-            font-family: 'Inter', sans-serif; font-weight: 400; font-size: 12.5px;
-            color: rgba(19,19,19,.4); text-decoration: none;
-            transition: color .25s ease;
-        }
-        .page-ig:hover { color: #131313; }
-        .page-ig:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
-        .page-ig .arr { color: #FF4D00; }
-
         /* ── Filtres — liens texte, actif souligné d'un filet encre ── */
         .filter-row { margin-top: 44px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 28px; }
         .filter-btn {
@@ -172,7 +136,7 @@
         /* ── Grille projets — vignettes au relief doux (esprit Apple) : coins généreux, ombre
            diffuse très légère qui s'approfondit au survol, léger soulèvement ; légendes centrées
            SOUS l'image (pas de dégradé ni de texte posé sur la photo) ── */
-        .proj-section { background: #ffffff; padding: 40px 24px 120px; }
+        .proj-section { background: #ffffff; padding: 72px 24px 120px; }
         .proj-grid {
             position: relative;
             max-width: 980px; margin: 0 auto;
@@ -506,8 +470,7 @@
         ::-webkit-scrollbar-thumb { background: rgba(19,19,19,.22); border-radius: 999px; }
 
         @media (max-width: 639px) {
-            .page-head { padding-top: 56px; }
-            .proj-section { padding: 30px 20px 100px; }
+            .proj-section { padding: 48px 20px 100px; }
             .proj-grid { grid-template-columns: 1fr; gap: 36px; }
         }
 
@@ -517,18 +480,26 @@
             #site-header { animation: none; }
             #page-shell, .panel-layer, .panel-backdrop, .panel-card, .panel-card .p-anim { transition: none !important; }
             body.panel-open #page-shell { transform: none; border-radius: 0; }
+            #intro, #intro-track { display: none !important; }
         }
 
-        /* ═══ RÉVÉLATION AU DÉFILEMENT (portage vanilla du « Scroll Gradient Reveal »
-           de cycloto, 21st.dev) — colline d'encre qui monte depuis le bas du écran
-           au défilement ; le texte d'accueil s'efface, le texte final apparaît. ═══ */
-        .sgr-track { position: relative; width: 100%; height: 300vh; }
-        .sgr-stage {
-            position: sticky; top: 0; height: 100vh; height: 100lvh;
-            width: 100%; overflow: hidden; background: #ffffff;
+        /* ═══ INTRO DU PORTFOLIO — un voile noir plein écran posé SUR la page.
+           Au chargement : noir pur. Au défilement : une colline de lumière blanche
+           monte depuis le bas et remplit l'écran de blanc pur ; la phrase finale
+           apparaît, puis se dissipe d'elle-même et laisse voir la page qui était
+           posée derrière — sans demander un seul pixel de défilement de plus. ═══ */
+        .intro-veil {
+            position: fixed; inset: 0; z-index: 70;
+            background: #000000;
+            overflow: hidden;
+            touch-action: none;
         }
+        .intro-track { height: 250vh; }
+        /* Écran cinéma : la barre de défilement s'efface pendant l'intro */
+        body.intro-live #page-shell { scrollbar-width: none; }
+        body.intro-live #page-shell::-webkit-scrollbar { width: 0; height: 0; }
         .sgr-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-        .sgr-fade { position: absolute; inset: 0; background: #131313; opacity: 0; display: none; }
+        .sgr-fade { position: absolute; inset: 0; background: #ffffff; opacity: 0; display: none; }
         .sgr-text {
             position: absolute; left: 50%; top: 50%; width: max-content; max-width: 90%;
             transform: translate(-50%, -50%);
@@ -537,12 +508,22 @@
             pointer-events: none; will-change: opacity, transform, filter;
         }
         .sgr-text p { margin: 0; }
+        .sgr-after .serif-line {
+            font-family: 'Instrument Serif', serif; font-style: italic;
+            font-weight: 400; letter-spacing: -0.01em;
+        }
         @media (min-width: 810px) { .sgr-text { font-size: 48px; } }
         @media (min-width: 1200px) { .sgr-text { font-size: 56px; } }
-        .sgr-after { opacity: 0; }
+        /* Souffle discret sur l'invitation au défilement (sur les <p> :
+           la position du bloc reste pilotée par le JS) */
+        .sgr-before p { animation: intro-breathe 3.4s ease-in-out infinite; }
+        .sgr-before p + p { animation-delay: 1.7s; }
+        @keyframes intro-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
     </style>
     <!-- Révélation au défilement (portage vanilla du « Scroll Gradient Reveal » de cycloto, 21st.dev) -->
     <script src="scroll-gradient-reveal.js" defer></script>
+    <!-- Sans JavaScript : pas d'intro, la page s'affiche directement -->
+    <noscript><style>#intro, #intro-track { display: none !important; }</style></noscript>
 </head>
 <body class="antialiased">
 
@@ -570,33 +551,11 @@
 
     <main id="main" class="flex-grow">
 
-        <!-- ═══════════════ RÉVÉLATION AU DÉFILEMENT — portage vanilla du composant 21st.dev
-             « Scroll Gradient Reveal » de cycloto : une colline monochrome monte depuis le bas
-             au défilement et remplit l'écran d'encre avant de laisser place au portfolio. ═══════════════ -->
-        <section class="sgr" aria-label="Introduction du portfolio">
-            <div class="sgr-track">
-                <div class="sgr-stage">
-                    <canvas class="sgr-canvas" aria-hidden="true"></canvas>
-                    <div class="sgr-fade" aria-hidden="true"></div>
-                    <div class="sgr-text sgr-before">
-                        <p style="color:#131313">Faites défiler</p>
-                        <p style="color:rgba(19,19,19,.45)">pour révéler nos projets</p>
-                    </div>
-                    <div class="sgr-text sgr-after">
-                        <p style="color:#ffffff">Nos réalisations</p>
-                        <p style="color:rgba(255,255,255,.5)">prennent la lumière</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ═══════════════ EN-TÊTE DE PAGE — une idée par écran ═══════════════ -->
-        <section class="page-head">
-            <p class="page-eyebrow reveal">Portfolio</p>
-            <h1 class="page-title reveal" style="transition-delay:.06s">Réalisations sélectionnées.</h1>
-            <p class="page-sub reveal" style="transition-delay:.12s">Nous travaillons peu de projets à la fois — et chacun comme s'il était le seul. Voici les deux enseignes qui nous font confiance aujourd'hui : deux salles lausannoises, deux univers opposés, une même exigence d'image.</p>
-            <a class="page-ig reveal" style="transition-delay:.18s" href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer">Plus d'images sur Instagram — @anima.studio.ch <span class="arr">↗</span></a>
-        </section>
+        <!-- ═══════════════ INTRO — piste de défilement. Elle ne fait que donner de la distance
+             pour que le défilement fasse monter la lumière du voile noir (posé SUR la page,
+             plus haut) ; la page vit derrière, invisible. La piste est retirée du DOM dès que
+             la phrase se dissipe : le portfolio s'ouvre directement, en haut de page. ═══════════════ -->
+        <div id="intro-track" class="intro-track" aria-hidden="true"></div>
 
         <!-- ═══════════════ GRILLE PROJETS ═══════════════ -->
         <section class="proj-section">
@@ -672,6 +631,24 @@
     </footer>
 
     </div><!-- /#page-shell -->
+
+    <!-- ═══════════════ INTRO — voile noir plein écran posé SUR la page.
+         Noir pur au chargement ; au défilement, une colline de lumière blanche monte
+         depuis le bas et remplit l'écran de blanc pur. La phrase apparaît, se dissipe
+         d'elle-même, et la page — qui était posée derrière — se dévoile sans défilement
+         supplémentaire. (Piloté par scroll-gradient-reveal.js) ═══════════════ -->
+    <div id="intro" class="intro-veil" aria-hidden="true">
+        <canvas class="sgr-canvas"></canvas>
+        <div class="sgr-fade" aria-hidden="true"></div>
+        <div class="sgr-text sgr-before">
+            <p style="color:#ffffff">Faites défiler</p>
+            <p style="color:rgba(255,255,255,.5)">pour révéler nos projets</p>
+        </div>
+        <div class="sgr-text sgr-after">
+            <p style="color:#000000">Nos réalisations</p>
+            <p class="serif-line" style="color:rgba(0,0,0,.55)">prennent la lumière</p>
+        </div>
+    </div>
 
     <!-- ═══════════════ PANNEAU MENU — carte blanche ≈ demi-page, jaillit de l'icône cliquée ═══════════════ -->
     <div id="menu-overlay" class="panel-layer" role="dialog" aria-modal="true" aria-label="Menu de navigation" aria-hidden="true">
@@ -802,13 +779,18 @@
             card.style.transformOrigin = x + 'px ' + y + 'px';
         }
 
+        // Pendant l'intro (voile noir plein écran), les révélations restent en réserve :
+        // c'est la fin d'intro qui les joue en cascade, quand la page se dévoile.
+        const introLive = () => document.documentElement.classList.contains('intro-live');
+
         const io = new IntersectionObserver((entries) => {
             entries.forEach(e => {
-                if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+                if (e.isIntersecting && !introLive()) { e.target.classList.add('visible'); io.unobserve(e.target); }
             });
         }, { threshold: 0.12 });
         document.querySelectorAll('.reveal').forEach(el => io.observe(el));
         pageShell.addEventListener('scroll', () => {
+            if (introLive()) return;
             document.querySelectorAll('.reveal:not(.visible)').forEach(el => {
                 if (el.getBoundingClientRect().top < innerHeight * 0.9) el.classList.add('visible');
             });

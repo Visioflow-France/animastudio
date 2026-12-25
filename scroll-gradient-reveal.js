@@ -1,31 +1,38 @@
 /*
- * Scroll Gradient Reveal — portage vanilla JS (zéro dépendance) du composant
+ * Intro du portfolio — portage vanilla JS (zéro dépendance) du composant
  * 21st.dev « Scroll Gradient Reveal » de cycloto (https://cycloto.com).
  *
- * Une colline monochrome monte depuis le bas de l'écran au défilement : son
- * bord est une bande dégradée floutée (grain de film anti-banding) et son
- * intérieur finit par remplir l'écran d'encre. Le texte d'accueil s'efface,
- * le texte final apparaît — puis la page continue vers le portfolio.
- * Dessiné en WebGL ; sans WebGL, simple foncé de secours.
+ * Un voile noir pur (#000000) couvre la page au chargement — la page est posée
+ * derrière, invisible. Au défilement, une colline de lumière blanche (#ffffff)
+ * monte depuis le bas de l'écran et le remplit de blanc pur. La phrase
+ * « Nos réalisations prennent la lumière » apparaît — puis se dissipe
+ * d'elle-même : le voile s'efface et laisse voir la page, sans demander le
+ * moindre défilement de plus.
+ * Dessiné en WebGL ; sans WebGL, simple fondu de secours.
  *
- * Adapté à ANIMA Studio : palette monochrome du site (blanc → #131313),
- * texte du portfolio, et écoute du CONTENEUR de défilement #page-shell
- * (le site ne défile pas sur window).
+ * Adapté à ANIMA Studio : noir et blanc purs (inversion exacte de la palette
+ * d'origine), écoute du CONTENEUR de défilement #page-shell (le site ne
+ * défile pas sur window).
  */
 
 (function () {
   "use strict";
 
-  var track = document.querySelector(".sgr-track");
-  var stage = document.querySelector(".sgr-stage");
-  var canvas = document.querySelector(".sgr-canvas");
-  var fadeEl = document.querySelector(".sgr-fade");
-  var beforeEl = document.querySelector(".sgr-before");
-  var afterEl = document.querySelector(".sgr-after");
-  if (!track || !stage || !canvas) return;
+  var veil = document.getElementById("intro");
+  var track = document.getElementById("intro-track");
+  var shell = document.getElementById("page-shell");
+  var canvas = veil ? veil.querySelector(".sgr-canvas") : null;
+  var fadeEl = veil ? veil.querySelector(".sgr-fade") : null;
+  var beforeEl = veil ? veil.querySelector(".sgr-before") : null;
+  var afterEl = veil ? veil.querySelector(".sgr-after") : null;
+  var header = document.getElementById("site-header");
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (!veil || !track || !canvas || !shell) return;
 
-  /* ── Réglages (équivalents des props du composant, palette du site) ── */
-  var COLORS = ["#ffffff", "#EDEDED", "#C4C4C4", "#6E6E6E", "#131313"]; // avant + dégradé + après
+  var mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+
+  /* ── Réglages (équivalents des props du composant, palette inversée : noir → blanc) ── */
+  var COLORS = ["#000000", "#121212", "#3B3B3B", "#919191", "#ffffff"]; // avant + dégradé + après
   var WAVE_HEIGHT = 0.6;
   var WAVE_WIDTH = 0.25;
   var WAVE_POS = 0.5;
@@ -34,13 +41,33 @@
   var SMOOTHNESS = 0.12;
 
   var MAX_COLORS = 8;
+
+  // Le remplissage s'achève à 92 % de la piste ; la fin n'est qu'une réserve
+  // pour déclencher la sortie une fois la phrase posée à l'écran.
+  var TRIGGER = 0.94;
   var clamp01 = function (v) { return Math.min(1, Math.max(0, v)); };
   function smooth(a, b, v) {
     var t = clamp01((v - a) / (b - a));
     return t * t * (3 - 2 * t);
   }
-  // Le dégradé utilise les premiers 85 % du défilement ; le reste est une pose calme.
-  var revealOf = function (raw) { return clamp01(raw / 0.85); };
+  var revealOf = function (raw) { return clamp01(raw / 0.92); };
+
+  /* ── La page vit derrière le voile tant que l'intro est en cours ── */
+  document.documentElement.classList.add("intro-live");
+  if (meta) meta.setAttribute("content", "#000000");
+
+  // Retire le voile et la piste, rend le défilement — la page, déjà en haut.
+  function clearIntro() {
+    if (track.parentNode) track.parentNode.removeChild(track);
+    if (veil.parentNode) veil.parentNode.removeChild(veil);
+    shell.style.overflow = "";
+    if (shell.scrollTop) shell.scrollTop = 0;
+    document.documentElement.classList.remove("intro-live");
+    if (meta) meta.setAttribute("content", "#ffffff");
+  }
+
+  // Mouvement réduit : pas d'intro — la page s'affiche directement.
+  if (mq && mq.matches) { clearIntro(); return; }
 
   var VERT = "attribute vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }";
   var FRAG = [
@@ -152,7 +179,7 @@
   var target = 0; // progression demandée par le défilement
   var raf = 0;
   var visible = true;
-  var mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  var exiting = false;
 
   var draw = function () {
     var reveal = revealOf(shown);
@@ -195,11 +222,67 @@
     place(afterEl, inn, (1 - inn) * 24, (1 - inn) * 6);
   };
 
-  // Jusqu'où la section est défilée, d'après la position de sa piste.
+  /* ── La sortie : la page se dévoile, en cascade, sans un scroll de plus ── */
+  function revealPage() {
+    document.documentElement.classList.remove("intro-live");
+    // Le header rejoue son entrée : il arrive avec le reste de la page.
+    if (header) { header.style.animation = "none"; void header.offsetHeight; header.style.animation = ""; }
+    var vh = window.innerHeight || document.documentElement.clientHeight || 1;
+    var i = 0;
+    document.querySelectorAll(".reveal").forEach(function (el) {
+      if (el.classList.contains("visible")) return;
+      if (el.getBoundingClientRect().top < vh * 0.96) {
+        el.style.transitionDelay = (0.06 + Math.min(i, 7) * 0.085).toFixed(3) + "s";
+        el.classList.add("visible");
+        (function (el) { setTimeout(function () { el.style.transitionDelay = ""; }, 1600); })(el);
+        i++;
+      }
+    });
+  }
+
+  function beginExit() {
+    if (exiting) return;
+    exiting = true;
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    target = 1; shown = 1; draw(); // l'écran est blanc pur
+
+    // La page, déjà remontée en haut et hors de vue derrière le voile opaque :
+    // on retire la piste — plus rien à défiler pour l'atteindre.
+    shell.style.overflow = "hidden";
+    shell.scrollTop = 0;
+    if (track.parentNode) track.parentNode.removeChild(track);
+
+    // 1 — la phrase reste posée un instant, puis se dissipe vers le haut,
+    //     ligne après ligne, comme une lumière qui s'éteint.
+    setTimeout(function () {
+      var lines = afterEl ? afterEl.querySelectorAll("p") : [];
+      Array.prototype.forEach.call(lines, function (p, i) {
+        p.style.transition =
+          "opacity .66s cubic-bezier(.5,.08,.74,.34), transform .72s cubic-bezier(.5,.05,.75,.28), filter .66s ease";
+        p.style.transitionDelay = (i * 90) + "ms";
+      });
+      void (afterEl && afterEl.offsetHeight);
+      Array.prototype.forEach.call(lines, function (p) {
+        p.style.opacity = "0";
+        p.style.transform = "translateY(-30px)";
+        p.style.filter = "blur(10px)";
+      });
+    }, 550);
+
+    // 2 — le voile s'efface (blanc sur blanc : le fondu est invisible) ;
+    //     seule compte l'arrivée de la page, en cascade, dessous.
+    setTimeout(function () {
+      veil.style.transition = "opacity .55s ease";
+      veil.style.opacity = "0";
+      revealPage();
+      setTimeout(clearIntro, 620);
+    }, 1420);
+  }
+
+  // Jusqu'où l'intro est défilée : la distance de la piste, moins un écran.
   var read = function () {
-    var rect = track.getBoundingClientRect();
-    var total = rect.height - stage.offsetHeight;
-    target = total > 0 ? clamp01(-rect.top / total) : 0;
+    var dist = track.offsetHeight - (window.innerHeight || 1);
+    target = dist > 0 ? clamp01((shell.scrollTop || 0) / dist) : 0;
   };
   var tick = function () {
     raf = 0;
@@ -208,15 +291,16 @@
     shown = Math.abs(diff) < 0.0005 ? target : shown + diff * k;
     draw();
     moveText();
+    if (!exiting && shown >= TRIGGER) { beginExit(); return; }
     if (shown !== target) raf = requestAnimationFrame(tick);
   };
   var kick = function () {
-    if (!visible) return;
+    if (!visible || exiting) return;
     read();
     if (!raf) raf = requestAnimationFrame(tick);
   };
 
-  // Ne travailler que lorsque la section est à l'écran.
+  // Ne travailler que lorsque la piste est à l'écran.
   if (typeof IntersectionObserver !== "undefined") {
     var io = new IntersectionObserver(function (entries) {
       visible = entries[0].isIntersecting;
@@ -225,15 +309,39 @@
     io.observe(track);
   }
 
+  /* ── Le voile, en position fixe au-dessus du conteneur, intercepte les gestes :
+     on les transmet au défilement réel (#page-shell) pour que la lumière monte. ── */
+  veil.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    if (!exiting) shell.scrollTop += e.deltaY;
+    kick();
+  }, { passive: false });
+
+  var touchY = null;
+  veil.addEventListener("touchstart", function (e) {
+    touchY = e.touches[0].clientY;
+  }, { passive: true });
+  veil.addEventListener("touchmove", function (e) {
+    if (touchY === null || exiting) return;
+    e.preventDefault();
+    var y = e.touches[0].clientY;
+    shell.scrollTop += touchY - y;
+    touchY = y;
+    kick();
+  }, { passive: false });
+  veil.addEventListener("touchend", function () { touchY = null; }, { passive: true });
+
+  // Clavier : les touches de défilement font aussi monter la lumière.
+  window.addEventListener("keydown", function (e) {
+    if (exiting || e.altKey || e.ctrlKey || e.metaKey) return;
+    var step = 0;
+    if (e.code === "Space" || e.key === "PageDown" || e.key === "ArrowDown") step = window.innerHeight * 0.55;
+    else if (e.key === "PageUp" || e.key === "ArrowUp") step = -window.innerHeight * 0.55;
+    if (step) { e.preventDefault(); shell.scrollTop += step; kick(); }
+  });
+
   // Le site défile dans #page-shell (pas sur window) : écouter le bon conteneur.
-  var scroller = null;
-  var el = track.parentElement;
-  while (el) {
-    var oy = getComputedStyle(el).overflowY;
-    if (oy === "auto" || oy === "scroll" || oy === "overlay") { scroller = el; break; }
-    el = el.parentElement;
-  }
-  (scroller || window).addEventListener("scroll", kick, { passive: true });
+  (shell || window).addEventListener("scroll", kick, { passive: true });
   window.addEventListener("resize", kick);
 
   read();
