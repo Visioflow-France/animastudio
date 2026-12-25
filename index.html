@@ -13,17 +13,6 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Import map three.js : requis par GLTFLoader (qui importe « three » en interne).
-         Utilisé par mascotte-footer.js (mascotte yeti du footer). -->
-    <script type="importmap">
-    {
-        "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
-        }
-    }
-    </script>
-
     <!-- Google Fonts : Playfair Display (hero, comme l'image), Instrument Serif (wordmark site), Instrument Sans (hero mobile), Inter (sans), Jost (hero ordinateur), IBM Plex Mono (labels) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -686,22 +675,33 @@
         /* Verrou de scroll pendant le modal (le site scrolle dans #page-shell) */
         #page-shell.exp-lock { overflow: hidden; }
 
-        /* ═══ SECTION 03 — « ILS ONT CHOISI ANIMA STUDIO » : deux projets phares, esprit Apple ═══
-           Minimalisme strict sur fond blanc pur : titre à deux graisses, cartes compactes dont
-           les logos occupent la scène sur fond blanc — coins généreux, ombre diffuse très légère
-           (relief discret), léger soulèvement au survol. Titres centrés sous la vignette. La
-           section se termine par l'accroche et une pilule « Voir plus » qui mène au portfolio.
-           Deux recadrages par logo : 2:1 pour l'ordinateur, 16:10 pour le mobile (via <picture>). */
+        /* ═══ SECTION 03 — « NOS RÉALISATIONS » ═══
+           Respiration généreuse après la scène épinglée des expertises : une grande marge
+           haute (la coupe d'air d'un grand designer), une étiquette fine en petites
+           capitales qui donne le ton, puis le titre à deux graisses. Les deux bulles projet
+           reprennent exactement la facture du portfolio : vignettes sombres 1.6:1 dans une
+           grille large, dégradé haut/bas portant titre, catégorie et l'invitation « Lire
+           l'étude de cas » — le clic ouvre la même feuille d'étude plein écran qu'au
+           portfolio, sans quitter la page. */
         .real-section {
             position: relative; z-index: 0; overflow: hidden;
             background: #ffffff; color: #131313;
-            padding: clamp(130px, 11vw, 200px) clamp(24px, 5vw, 64px) clamp(60px, 5.5vw, 80px);
+            padding: clamp(170px, 15vw, 280px) clamp(24px, 5vw, 64px) clamp(60px, 5.5vw, 80px);
         }
-        .real-container { max-width: 980px; margin: 0 auto; }
+        .real-container { max-width: 1080px; margin: 0 auto; }
+
+        /* Étiquette de section : même voix que les petites capitales du site */
+        .real-eyebrow {
+            margin: 0 auto;
+            font-family: 'Inter', sans-serif; font-weight: 500;
+            font-size: 11px; letter-spacing: .24em; text-indent: .24em;
+            text-transform: uppercase; text-align: center;
+            color: rgba(19,19,19,.35);
+        }
 
         /* Titre : « Ils ont choisi » en graisse légère, « Anima Studio » en graisse pleine */
         .real-title {
-            margin: 0 auto;
+            margin: clamp(14px, 1.6vw, 24px) auto 0;
             font-family: 'Inter', sans-serif;
             font-size: clamp(34px, 4.7vw, 72px);
             line-height: 1.12; letter-spacing: -.03em;
@@ -711,43 +711,60 @@
         .real-title-strong { font-weight: 600; }
         .real-title-light { font-weight: 300; }
 
-        /* Cartes projet : vignettes compactes au relief doux (esprit Apple) — coins généreux,
-           ombre diffuse très légère qui s'approfondit au survol, léger soulèvement. Logos
-           centrés sur fond blanc ; titre et tags centrés dessous. Toute la carte est un lien. */
+        /* Bulles projet : mêmes proportions que la grille du portfolio — vignettes sombres
+           1.6:1, coins généreux, ombre diffuse, léger soulèvement au survol ; l'image se
+           zoome doucement pendant que l'invitation à lire l'étude de cas attend en bas. */
         .real-grid {
-            display: grid; grid-template-columns: repeat(2, 1fr);
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: clamp(22px, 2.6vw, 36px);
-            margin-top: clamp(30px, 3.2vw, 44px);
+            margin-top: clamp(36px, 3.6vw, 56px);
         }
-        .real-card { display: block; text-decoration: none; color: inherit; border-radius: 18px; }
+        .real-card { display: block; text-decoration: none; color: inherit; border-radius: 20px; }
         .real-card:focus-visible { outline: 2px solid #FF4D00; outline-offset: 6px; }
-        .real-media {
-            overflow: hidden; border-radius: 18px; aspect-ratio: 2 / 1;
-            background: #ffffff;
-            box-shadow: 0 1px 2px rgba(19,19,19,.05), 0 18px 44px -26px rgba(19,19,19,.22);
-            transition: transform .45s cubic-bezier(.16,1,.3,1), box-shadow .45s cubic-bezier(.16,1,.3,1);
+        .real-fig {
+            position: relative; margin: 0; overflow: hidden;
+            border-radius: 20px; aspect-ratio: 1.6 / 1;
+            background: #101013;
+            box-shadow: 0 1px 2px rgba(19,19,19,.05), 0 28px 64px -38px rgba(19,19,19,.30);
+            transition: transform .5s cubic-bezier(.16,1,.3,1), box-shadow .5s cubic-bezier(.16,1,.3,1);
         }
-        .real-card:hover .real-media {
+        .real-fig img {
+            width: 100%; height: 100%; object-fit: cover; display: block;
+            transition: transform .7s cubic-bezier(.16,1,.3,1);
+        }
+        .real-card:hover .real-fig {
             transform: translateY(-5px);
-            box-shadow: 0 2px 4px rgba(19,19,19,.05), 0 30px 64px -28px rgba(19,19,19,.30);
+            box-shadow: 0 2px 4px rgba(19,19,19,.05), 0 40px 84px -40px rgba(19,19,19,.38);
         }
-        .real-media img {
-            display: block; width: 100%; height: 100%; object-fit: cover;
-            transition: transform .8s cubic-bezier(.16,1,.3,1);
+        .real-card:hover .real-fig img { transform: scale(1.03); }
+        /* Dégradés haut/bas : le texte blanc tient sur l'image claire comme sombre */
+        .real-scrim {
+            position: absolute; inset: 0; display: block;
+            background: linear-gradient(180deg, rgba(10,12,16,.62) 0%, rgba(10,12,16,.18) 26%, rgba(10,12,16,0) 44%, rgba(10,12,16,0) 58%, rgba(10,12,16,.66) 100%);
         }
-        .real-card:hover .real-media img { transform: scale(1.015); }
-        .real-card-meta { text-align: center; padding-top: 16px; }
-        .real-card-title {
-            margin: 0; font-family: 'Inter', sans-serif; font-weight: 600;
-            font-size: clamp(17px, 1.5vw, 21px); letter-spacing: -.3px; line-height: 1.25;
-            color: #131313;
+        .real-overlay {
+            position: absolute; inset: 0; display: flex;
+            flex-direction: column; justify-content: space-between;
+            padding: 22px 22px 20px; text-align: left;
         }
-        .real-card-tags {
-            margin: 5px 0 0;
-            font-family: 'Inter', sans-serif; font-weight: 400;
-            font-size: 13px; line-height: 1.5; letter-spacing: -.1px;
-            color: rgba(19,19,19,.45);
+        .real-head { display: block; }
+        .real-overlay-title {
+            display: block;
+            font-family: 'Inter', sans-serif; font-weight: 600;
+            font-size: clamp(20px, 1.8vw, 26px);
+            letter-spacing: -.02em; line-height: 1.15; color: #ffffff;
         }
+        .real-overlay-cat {
+            display: block; margin-top: 6px;
+            font-family: 'Inter', sans-serif; font-weight: 400; font-size: 12.5px;
+            letter-spacing: -.1px; color: rgba(255,255,255,.75);
+        }
+        /* L'invitation à lire l'étude de cas */
+        .real-more {
+            display: inline-block; font-family: 'Inter', sans-serif;
+            font-weight: 600; font-size: 13.5px; letter-spacing: -.2px; color: #ffffff;
+        }
+        .real-more .arr { transition: transform .3s ease; }
 
         /* Accroche et pilule « Voir plus » qui mène au portfolio */
         .real-cta-line {
@@ -771,12 +788,163 @@
         .real-cta:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; }
         .real-cta svg { width: 12px; height: 12px; }
 
-        /* Écrans étroits : une carte par ligne, recadrage 16:10 (via <picture>) */
+        /* Écrans étroits : une bulle par ligne */
         @media (max-width: 810px) {
-            .real-section { padding: 120px 20px 60px; }
+            .real-section { padding: 150px 20px 60px; }
             .real-title { font-size: clamp(28px, 7.6vw, 40px); }
-            .real-grid { grid-template-columns: 1fr; gap: 30px; margin-top: 28px; }
-            .real-card-meta { padding-top: 13px; }
+            .real-grid { grid-template-columns: 1fr; gap: 36px; margin-top: 34px; }
+            .real-overlay { padding: 18px 18px 16px; }
+        }
+
+        /* ═══ ÉTUDES DE CAS — la même feuille plein écran que le portfolio, ouverte depuis
+           les bulles de « Nos réalisations » : vraie URL (pushState ?realisation=…), retour
+           du navigateur, Échap, poignée tactile. Fond noir derrière ; le hero est la photo
+           « mains + tablette » du client — logo posé sur la dalle — fondue dans le blanc. ═══ */
+        .case-backdrop {
+            position: fixed; inset: 0; z-index: 74;
+            background: #000000;
+            opacity: 0; visibility: hidden;
+            transition: opacity .5s ease, visibility 0s linear .5s;
+        }
+        .case-backdrop.open { opacity: 1; visibility: visible; transition: opacity .5s ease; }
+        .case-sheet {
+            position: fixed; left: 0; right: 0; top: 38px; bottom: 0; z-index: 75;
+            background: #ffffff;
+            border-radius: 34px 34px 0 0;
+            box-shadow: 0 -30px 120px rgba(0,0,0,.35);
+            overflow: hidden;
+            transform: translateY(6%);
+            opacity: 0; visibility: hidden;
+            transition: transform .6s cubic-bezier(.32,.72,0,1), opacity .45s ease, visibility 0s linear .6s;
+        }
+        .case-sheet.open { transform: none; opacity: 1; visibility: visible; transition: transform .6s cubic-bezier(.32,.72,0,1), opacity .45s ease; }
+        body.case-open #page-shell { overflow: hidden; }
+        /* La poignée : posée au sommet de la feuille. Zone tactile généreuse — on peut la
+           saisir et tirer vers le bas pour refermer la feuille. */
+        .case-grab {
+            position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+            width: 84px; height: 30px; z-index: 3;
+            display: grid; place-items: center;
+            cursor: grab; touch-action: none; background: transparent;
+        }
+        .case-grab::after {
+            content: ""; width: 36px; height: 4px; border-radius: 999px;
+            background: rgba(19,19,19,.16);
+        }
+        .case-sheet:not(.open) .case-grab { pointer-events: none; }
+        /* Le ✕ : frappe au viewport, AU-DESSUS de tout (z 78) — il ne bouge jamais au scroll. */
+        .case-close {
+            position: fixed; top: 70px; right: 24px; z-index: 78;
+            width: 40px; height: 40px; border-radius: 999px; border: 0; cursor: pointer;
+            background: rgba(255,255,255,.85);
+            -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+            box-shadow: 0 1px 8px rgba(0,0,0,.14);
+            color: rgba(19,19,19,.7); font-size: 14px; line-height: 1;
+            opacity: 0; visibility: hidden; pointer-events: none; transform: scale(.85);
+            transition: opacity .3s ease .18s, transform .45s cubic-bezier(.32,.72,0,1) .18s, visibility 0s linear .5s, background-color .25s ease;
+        }
+        body.case-open .case-close { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition: opacity .3s ease .18s, transform .45s cubic-bezier(.32,.72,0,1) .18s, background-color .25s ease; }
+        .case-close:hover { background: #ffffff; color: #131313; }
+        .case-close:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+        .case-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; }
+        .case-hero { position: relative; margin: 0; background: #ffffff; }
+        .case-hero > img { display: block; width: 100%; height: auto; user-select: none; }
+        .case-body { max-width: 860px; margin: 0 auto; padding: 26px 24px 96px; text-align: center; }
+        .case-crumb {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: #ffffff; border: 1px solid rgba(19,19,19,.08);
+            border-radius: 999px; padding: 9px 18px;
+            font-family: 'Inter', sans-serif; font-size: 12.5px; color: rgba(19,19,19,.5);
+        }
+        .case-crumb a { color: inherit; text-decoration: none; transition: color .2s ease; }
+        .case-crumb a:hover { color: #131313; }
+        .case-crumb a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
+        .case-crumb .sep { color: rgba(19,19,19,.25); }
+        .case-crumb .cur { color: #131313; font-weight: 500; }
+        .case-tags {
+            margin: 28px 0 0; display: flex; flex-wrap: wrap; justify-content: center;
+            gap: 10px 28px; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 13.5px; color: #131313;
+        }
+        .case-tags span { display: inline-flex; align-items: center; gap: 9px; }
+        .case-tags span::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #131313; opacity: .8; }
+        .case-manifesto {
+            margin: 48px auto 0; max-width: 21em;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: clamp(26px, 3.3vw, 42px);
+            line-height: 1.28; letter-spacing: -0.02em;
+            color: rgba(19,19,19,.4); text-wrap: balance;
+        }
+        .case-manifesto strong { font-weight: 600; color: #131313; }
+        /* Étiquette de section, même facture que les petites capitales du site */
+        .case-k {
+            margin: 56px 0 0;
+            font-family: 'Inter', sans-serif; font-weight: 500;
+            font-size: 10.5px; letter-spacing: .24em; text-indent: .24em;
+            text-transform: uppercase; color: rgba(19,19,19,.35);
+        }
+        .case-enjeux {
+            margin: 44px auto 0; max-width: 58ch;
+            font-family: 'Inter', sans-serif; font-weight: 400;
+            font-size: 15px; line-height: 1.75; color: rgba(19,19,19,.6);
+        }
+        .case-cross { margin: 20px auto 0; max-width: 60ch; font-family: 'Inter', sans-serif; font-size: 12.5px; line-height: 1.7; color: rgba(19,19,19,.42); }
+        .case-cross a { color: rgba(19,19,19,.75); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color .2s ease; }
+        .case-cross a:hover { color: #131313; }
+        /* ── Les quatre objectifs : la carte survolée s'étend et révèle sa
+           raison d'être — une seule ouverte à la fois (comme un focus). ── */
+        .case-objs { margin-top: 60px; display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+        .case-obj {
+            position: relative; flex: 1 1 0; min-width: 0; aspect-ratio: .76;
+            background: #f5f5f7; border: 0; border-radius: 18px;
+            padding: 18px 16px; text-align: left; cursor: pointer; font-family: 'Inter', sans-serif; font-size: inherit;
+            transition: flex-grow .55s cubic-bezier(.32,.72,0,1), background-color .3s ease;
+        }
+        .case-obj:hover { background: #f0f0f3; }
+        @media (hover: hover) { .case-obj:hover { flex-grow: 2.1; } }
+        .case-obj.is-open { flex-grow: 2.1; }
+        .case-obj-k { display: block; font-weight: 500; font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase; color: rgba(19,19,19,.35); }
+        .case-obj-body { position: absolute; left: 16px; right: 16px; bottom: 14px; }
+        .case-obj-d {
+            max-height: 0; opacity: 0; transform: translateY(8px);
+            transition: opacity .4s ease, transform .5s cubic-bezier(.32,.72,0,1), max-height .5s ease;
+            font-size: 12.5px; line-height: 1.6; color: rgba(19,19,19,.62);
+        }
+        .case-obj:hover .case-obj-d, .case-obj.is-open .case-obj-d {
+            opacity: 1; transform: none; max-height: 130px;
+            margin-bottom: 12px; padding-top: 12px; border-top: 1px solid rgba(19,19,19,.12);
+        }
+        .case-obj-t { display: block; font-weight: 500; font-size: 19px; letter-spacing: -0.02em; color: #131313; }
+        .case-obj-n {
+            position: absolute; right: 4px; bottom: -16px;
+            font-weight: 600;
+            font-size: clamp(60px, 6.5vw, 92px); line-height: 1; letter-spacing: -0.04em;
+            color: rgba(19,19,19,.05); pointer-events: none; user-select: none;
+        }
+        /* ── Fin de l'étude : la porte vers la réservation, jamais un cul-de-sac. ── */
+        .case-end {
+            margin-top: 76px; background: #f5f5f7; border-radius: 22px;
+            padding: 34px 38px; display: flex; align-items: center;
+            justify-content: space-between; gap: 24px 32px; text-align: left;
+        }
+        .case-end h3 { margin: 0; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.02em; color: #131313; }
+        .case-end p { margin: 8px 0 0; font-family: 'Inter', sans-serif; font-size: 13.5px; line-height: 1.6; color: rgba(19,19,19,.55); }
+        .case-end-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; flex: none; }
+        .case-end-actions .mini-pill { margin-top: 0; }
+        .case-ig { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 13px; color: rgba(19,19,19,.55); text-decoration: none; transition: color .25s ease; }
+        .case-ig:hover { color: #131313; }
+        .case-ig:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
+        /* Entrées en cascade à l'ouverture, puis révélations au défilement interne. */
+        .case-anim { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .7s cubic-bezier(.16,1,.3,1); transition-delay: var(--cd, 0s); }
+        .case-sheet.open .case-anim { opacity: 1; transform: none; }
+        .case-reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.16,1,.3,1); }
+        .case-reveal.vis { opacity: 1; transform: none; }
+        @media (max-width: 639px) {
+            .case-sheet { top: 24px; border-radius: 24px 24px 0 0; }
+            .case-close { top: 58px; right: 16px; }
+            .case-body { padding: 6px 18px 72px; }
+            .case-obj { flex: 1 1 calc(50% - 7px); aspect-ratio: .92; }
+            .case-end { flex-direction: column; align-items: flex-start; padding: 26px 22px; }
+            .case-end-actions { align-items: flex-start; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 10px 20px; }
         }
 
         /* ═══ ZONE CLAIRE — tout ce qui suit « Soyons honnêtes, » passe sur fond blanc ═══
@@ -887,56 +1055,84 @@
             text-decoration: underline; text-underline-offset: 3px;
         }
 
-        /* ═══ FOOTER — minimalisme sur blanc pur : titre sobre en graisse légère, pilule CTA
-           contenue, liens sociaux discrets, puis le wordmark ANIMA STUDIO en gris pâle —
-           géant, débordant des deux bords de l'écran et s'estompant vers le bas, coiffé d'une
-           petite fleur (taille du wordmark et de sa scène 3D INCHANGÉES). ═══ */
+        /* ═══ FOOTER — la même respiration que les sections : titre à deux graisses à
+           l'échelle des titres du site, phrase d'accompagnement, pilule CTA pleine, puis
+           une rangée de boutons sociaux (icône + libellé + flèche, inversion noir au
+           survol) et le wordmark ANIMA STUDIO en gris pâle — géant, débordant des deux
+           bords de l'écran et s'estompant vers le bas, coiffé d'une petite fleur. ═══ */
         .site-footer {
             position: relative; overflow: clip;
             background: #ffffff;
             color: #141414;
-            padding: clamp(56px, 6vw, 104px) 0 clamp(24px, 4vw, 72px);
+            padding: clamp(64px, 7vw, 130px) 0 clamp(24px, 4vw, 72px);
             text-align: center;
         }
         .footer-title {
-            margin: 0 auto;
-            font-family: 'Inter', sans-serif; font-weight: 300;
-            font-size: clamp(26px, 3vw, 46px);
-            line-height: 1.22; letter-spacing: -0.025em;
+            margin: 0 auto; padding: 0 24px;
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(34px, 4.7vw, 72px);
+            line-height: 1.12; letter-spacing: -.03em;
+            text-align: center; text-wrap: balance;
             color: #131313;
+        }
+        .footer-title-light { font-weight: 300; }
+        .footer-title-strong { font-weight: 600; }
+        /* Phrase d'accompagnement : même voix que les descriptions du site */
+        .footer-note {
+            margin: clamp(16px, 1.8vw, 26px) auto 0;
+            max-width: 36em;
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: clamp(14px, 1.05vw, 17px); line-height: 1.7;
+            letter-spacing: -.01em; color: rgba(19,19,19,.55);
         }
         .footer-cta {
             display: inline-flex; align-items: center; justify-content: center;
-            margin-top: clamp(20px, 2.4vw, 40px);
-            padding: 0 clamp(18px, 1.8vw, 32px);
-            height: clamp(34px, 2.6vw, 48px);
+            margin-top: clamp(24px, 2.6vw, 44px);
+            padding: 0 clamp(22px, 2vw, 36px);
+            height: clamp(44px, 3vw, 54px);
             border: 0; border-radius: 999px; cursor: pointer;
             background: linear-gradient(180deg, #474747 0%, #232323 55%, #1c1c1c 100%);
             box-shadow: 0 10px 24px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.16);
             color: #ffffff;
             font-family: 'Inter', sans-serif; font-weight: 500;
-            font-size: clamp(12.5px, 0.95vw, 15px); letter-spacing: -0.01em;
+            font-size: clamp(14px, 1vw, 16px); letter-spacing: -.01em;
             transition: transform .25s ease, box-shadow .25s ease;
         }
         .footer-cta:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.16); }
         .footer-cta:active { transform: scale(.97); }
         .footer-cta:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+        /* Étiquette + boutons sociaux : pill outline avec icône, libellé et flèche —
+           le survol inverse en noir, comme les pilules du site */
+        .footer-social-label {
+            margin: clamp(46px, 5vw, 88px) 24px 0;
+            font-family: 'Inter', sans-serif; font-weight: 500;
+            font-size: 11px; letter-spacing: .24em; text-indent: .24em;
+            text-transform: uppercase; color: rgba(19,19,19,.35);
+        }
         .footer-social {
-            display: flex; justify-content: center; align-items: baseline;
-            flex-wrap: wrap;
-            gap: clamp(14px, 3vw, 56px);
-            margin-top: clamp(40px, 5vw, 88px);
+            display: flex; justify-content: center; align-items: stretch;
+            flex-wrap: wrap; gap: 12px;
+            margin-top: clamp(18px, 2.2vw, 32px);
             padding: 0 24px;
         }
         .footer-social a {
-            font-family: 'Inter', sans-serif; font-weight: 400;
-            font-size: clamp(12px, 0.85vw, 14px); letter-spacing: -0.01em;
-            color: #191919;
-            text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
-            transition: opacity .25s ease;
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 12px clamp(18px, 1.6vw, 24px);
+            border: 1px solid rgba(19,19,19,.16); border-radius: 999px;
+            background: #ffffff;
+            font-family: 'Inter', sans-serif; font-weight: 500;
+            font-size: clamp(13px, 0.95vw, 15px); letter-spacing: -.2px;
+            color: #131313; text-decoration: none;
+            transition: background-color .25s ease, color .25s ease, border-color .25s ease, transform .25s ease;
         }
-        .footer-social a:hover { opacity: .5; }
-        .footer-social a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 2px; }
+        .footer-social a svg { width: 16px; height: 16px; flex: none; }
+        .footer-social a .arr { color: rgba(19,19,19,.35); font-weight: 400; transition: transform .3s ease, color .25s ease; }
+        .footer-social a:hover {
+            background: #131313; border-color: #131313; color: #ffffff;
+            transform: translateY(-2px);
+        }
+        .footer-social a:hover .arr { color: rgba(255,255,255,.7); transform: translate(3px, -3px); }
+        .footer-social a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
         /* Wordmark géant : déborde des deux bords (rogné par overflow: clip du footer)
            et s'estompe vers le bas via un masque dégradé, comme sur la maquette. */
         .footer-mark {
@@ -959,29 +1155,11 @@
             width: clamp(20px, 3.6vw, 70px); height: auto;
             pointer-events: none;
         }
-        /* ── Footer 3D : le wordmark ANIMA STUDIO extrudé + le yeti assis dans le « A »
-           du milieu, dans une SEULE scène 3D (Blender → anima_footer_3d.glb, rendu
-           three.js via mascotte-footer.js). Le canvas est plus large que l'écran
-           (le mot déborde des deux bords comme sur la maquette) et porte le même
-           masque d'estompe vers le bas que le texte d'origine — décalé plus bas
-           pour que le yeti (assis à ~60 % de hauteur) reste bien opaque.
-           Sans WebGL, .has3d n'est pas posé : le texte HTML reste le fallback. ── */
-        .footer-mark-3d {
-            position: absolute;
-            left: 50%; top: 0;
-            width: 110.9vw;                       /* cadre Blender : 19.982 / 2.749 × 15.25vw */
-            height: 15.25vw;                      /* = boîte 1 em du texte (line-height: 1) */
-            transform: translateX(-50%);
-            pointer-events: none;
-            user-select: none; -webkit-user-select: none;
-            -webkit-mask-image: linear-gradient(to bottom, #000 68%, rgba(0,0,0,0) 98%);
-            mask-image: linear-gradient(to bottom, #000 68%, rgba(0,0,0,0) 98%);
-        }
-        .footer-mark.has3d .footer-mark-text { visibility: hidden; }
         /* ── Mobile : mêmes proportions, tailles clampées ; le wordmark suit la largeur ── */
         @media (max-width: 767px) {
-            .site-footer { padding-top: 72px; }
-            .footer-social { gap: 18px 30px; margin-top: 64px; }
+            .site-footer { padding-top: 88px; }
+            .footer-social { gap: 10px; margin-top: 20px; }
+            .footer-social a { padding: 11px 18px; }
         }
 
         /* ═══ HEADER en zone claire : logo noir (crossfade) + liens et boutons sombres ═══ */
@@ -1120,13 +1298,16 @@
 
         /* ═══ BOUTON « DÉCOUVRIR CE SERVICE » — posé dans la scène épinglée de la section
            « Quatre expertises » : il tient sa place, centré en bas de l'écran, sans aucune
-           animation ni déplacement au défilement, et quitte l'écran avec la section. ═══ */
+           animation ni déplacement au défilement, et quitte l'écran avec la section.
+           Pendant l'animation d'entrée (titre + phrase tapée), il reste absent : la boucle
+           de rendu ne le révèle qu'avec la rampe qui fait monter les services. ═══ */
         #float-dock.dock-hidden { display: none !important; }
         #exp-cta {
             position: absolute; left: 50%;
             bottom: max(2rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem));
             z-index: 5; display: flex; justify-content: center;
             transform: translateX(-50%);
+            opacity: 0; /* la boucle de rendu pilote cette valeur (rampe de révélation) */
         }
         .exp-cta-btn {
             display: inline-flex; align-items: center; justify-content: center;
@@ -1218,6 +1399,7 @@
         .panel-foot-links a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
         @media (max-width: 639px) {
             .panel-card { padding: 20px 22px; border-radius: 24px; }
+            .booking-card { padding: 22px 24px 18px; }
         }
 
         /* ── Contenu du panneau MENU ── */
@@ -1288,35 +1470,50 @@
             font-size: 11px; letter-spacing: .05em; color: rgba(19,19,19,.32);
         }
 
-        /* ── Contenu du panneau RÉSERVATION (blanc, filets bas, pilule noire) ── */
-        .booking-card { height: min(640px, 84vh); }
+        /* ── Contenu du panneau RÉSERVATION (blanc, filets bas, pilule noire) ──
+           La même facture que le reste du site : logo « a » du header à la place du
+           wordmark, filet sous l'en-tête, accent étoile orange, champs plus présents
+           (16px) et pilule d'envoi plus généreuse — le tout reste épuré, mais posé. */
+        .booking-card { height: min(640px, 84vh); padding: 30px 40px 24px; }
+        .booking-card .panel-top { padding-bottom: 16px; border-bottom: 1px solid rgba(19,19,19,.08); }
+        .panel-logo { display: block; height: clamp(30px, 3.2vw, 38px); width: auto; }
         .drawer-eyebrow { margin-top: 8px; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 11.5px; color: rgba(19,19,19,.4); }
-        .drawer-form { display: flex; flex-direction: column; gap: 24px; margin: 24px 0 6px; }
+        .drawer-star { font-family: 'Inter', sans-serif; font-weight: 300; color: #FF4D00; margin-right: 5px; }
+        .drawer-form { display: flex; flex-direction: column; gap: 20px; margin: 22px 0 4px; }
         .drawer-form label {
-            display: block; margin-bottom: 8px;
-            font-family: 'Inter', sans-serif; font-weight: 500; font-size: 10.5px;
+            display: block; margin-bottom: 9px;
+            font-family: 'Inter', sans-serif; font-weight: 500; font-size: 11px;
             letter-spacing: .18em; text-transform: uppercase;
-            color: rgba(19,19,19,.38);
+            color: rgba(19,19,19,.42);
         }
         .drawer-form input, .drawer-form select, .drawer-form textarea {
             width: 100%; background: transparent; border: 0;
-            border-bottom: 1px solid rgba(19,19,19,.15);
+            border-bottom: 1px solid rgba(19,19,19,.16);
             border-radius: 0; padding: 6px 0 11px; outline: none;
-            font-family: 'Inter', sans-serif; font-weight: 300; font-size: 15px;
+            font-family: 'Inter', sans-serif; font-weight: 300; font-size: 16px;
             color: #131313; transition: border-color .25s ease;
         }
-        .drawer-form input::placeholder, .drawer-form textarea::placeholder { color: rgba(19,19,19,.28); }
-        .drawer-form input:focus, .drawer-form select:focus, .drawer-form textarea:focus { border-bottom-color: rgba(19,19,19,.7); }
+        .drawer-form input::placeholder, .drawer-form textarea::placeholder { color: rgba(19,19,19,.3); }
+        .drawer-form input:focus, .drawer-form select:focus, .drawer-form textarea:focus { border-bottom-color: #131313; }
         .drawer-form textarea { resize: none; line-height: 1.6; }
         .drawer-form select { appearance: none; -webkit-appearance: none; cursor: pointer; }
         .drawer-form select option { background: #ffffff; color: #131313; }
         .field-select { position: relative; }
         .field-select::after {
-            content: "↓"; position: absolute; right: 2px; top: 8px;
+            content: "↓"; position: absolute; right: 2px; top: 10px;
             font-family: 'Inter', sans-serif; font-size: 12px;
             color: rgba(19,19,19,.4); pointer-events: none;
         }
-        .drawer-form .mini-pill { margin-top: 4px; align-self: flex-start; border: 0; cursor: pointer; }
+        /* Pilule d'envoi : plus présente, hover qui approfondit (comme les pilules du site) */
+        .drawer-form .mini-pill {
+            margin-top: 2px; align-self: flex-start; border: 0; cursor: pointer;
+            height: 46px; padding: 0 30px;
+            font-size: 14.5px; letter-spacing: -.2px;
+            box-shadow: 0 10px 22px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.18);
+            transition: transform .2s ease, box-shadow .25s ease, background-color .25s ease;
+        }
+        .drawer-form .mini-pill:hover { transform: translateY(-1px); background: #000000; }
+        .drawer-form .mini-pill:active { transform: scale(.97); }
         .drawer-success { text-align: center; margin: 26px 0 8px; }
         .drawer-success-t { margin-top: 16px; font-family: 'Inter', sans-serif; font-weight: 400; font-size: 15px; letter-spacing: -0.2px; color: rgba(19,19,19,.85); }
         .drawer-success-s { margin-top: 8px; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 12px; color: rgba(19,19,19,.4); }
@@ -1428,7 +1625,8 @@
              noire glisse sous le nom actif de la rangée, le mot géant d'arrière-plan (posé plus
              bas, sous l'image) et la description changent en même temps. Aucun clic requis —
              on avance en défiliant, on recule en remontant. Le bouton « Découvrir ce service »
-             en bas d'écran mène à services.html. Mobile : grille 2×2 inchangée avec le même modal. -->
+             en bas d'écran n'entre qu'avec les services (jamais pendant l'intro) et mène à
+             services.html. Mobile : grille 2×2 inchangée avec le même modal. -->
         <section id="expertises" class="exp-section">
             <div class="exp-pin">
                 <h2 class="exp-title">Quatre expertises</h2>
@@ -1517,41 +1715,47 @@
             <button type="button" class="exp-close" aria-label="Fermer">&#10005;</button>
         </div>
 
-        <!-- ═══════════════ SECTION 03 — « NOS RÉALISATIONS » : deux projets phares + CTA ═══════════════
-             Reproduction fidèle de la maquette, entièrement en code : étiquette « Nos réalisations — 2026 »,
-             titre à deux graisses, sous-titre, deux cartes projet cliquables (My Chicken / Visio Flow)
-             menant au portfolio, accroche et pilule CTA qui ouvre le formulaire de réservation.
+        <!-- ═══════════════ SECTION 03 — « NOS RÉALISATIONS » : deux bulles projet au format du portfolio ═══════════════
+             Une grande respiration après la scène épinglée des expertises, l'étiquette « Nos
+             réalisations — 2026 », le titre à deux graisses, puis deux bulles larges (1.6:1)
+             portant titre, catégorie et invitation « Lire l'étude de cas ». Le clic ouvre la
+             feuille d'étude de cas plein écran — la même qu'au portfolio — au lieu de mener
+             à la page portfolio. Accroche et pilule CTA qui mènent au portfolio.
              Apparitions au scroll via .reveal (cascade delays), comme la FAQ. -->
         <section id="realisations" class="real-section">
             <div class="real-container">
 
-                <h2 class="real-title reveal"><span class="real-title-light">Ils ont choisi</span> <span class="real-title-strong">Anima Studio</span></h2>
+                <p class="real-eyebrow reveal">Nos réalisations — 2026</p>
+
+                <h2 class="real-title reveal" style="transition-delay:.06s"><span class="real-title-light">Ils ont choisi</span> <span class="real-title-strong">Anima Studio</span></h2>
 
                 <div class="real-grid">
-                    <a class="real-card reveal" style="transition-delay:.14s" href="portfolio.html" aria-label="Kids Move — club multisport pour les enfants, Lausanne. Voir le projet">
-                        <div class="real-media">
-                            <picture>
-                                <source media="(max-width: 810px)" srcset="assets/projets/kids-move-mobile.jpg">
-                                <img src="assets/projets/kids-move-large.jpg" alt="Logo Kids Move — club multisport pour les enfants (arts martiaux, danse, camps de vacances)" loading="lazy">
-                            </picture>
-                        </div>
-                        <div class="real-card-meta">
-                            <h3 class="real-card-title">Kids Move</h3>
-                            <p class="real-card-tags">Création de contenu · Réseaux sociaux</p>
-                        </div>
+                    <a class="real-card reveal" style="transition-delay:.14s" href="portfolio.html?realisation=kids-move" data-case="kids-move" aria-label="Kids Move — club multisport pour les enfants, Lausanne. Lire l'étude de cas">
+                        <figure class="real-fig">
+                            <img src="assets/projets/kids-move-mobile.jpg" alt="Identité Kids Move — club multisport pour les enfants (arts martiaux, danse, camps de vacances)" loading="lazy" draggable="false">
+                            <span class="real-scrim" aria-hidden="true"></span>
+                            <span class="real-overlay">
+                                <span class="real-head">
+                                    <span class="real-overlay-title">Kids Move</span>
+                                    <span class="real-overlay-cat">Club multisport pour les enfants — Lausanne</span>
+                                </span>
+                                <span class="real-more">Lire l'étude de cas <span class="arr">↗</span></span>
+                            </span>
+                        </figure>
                     </a>
 
-                    <a class="real-card reveal" style="transition-delay:.22s" href="portfolio.html" aria-label="Fight Factory — salle de sports de combat, Lausanne. Voir le projet">
-                        <div class="real-media">
-                            <picture>
-                                <source media="(max-width: 810px)" srcset="assets/projets/fight-factory-mobile.jpg">
-                                <img src="assets/projets/fight-factory-large.jpg" alt="Logo Fight Factory — salle de sports de combat (boxe, jiu-jitsu brésilien, kickboxing, MMA)" loading="lazy">
-                            </picture>
-                        </div>
-                        <div class="real-card-meta">
-                            <h3 class="real-card-title">Fight Factory</h3>
-                            <p class="real-card-tags">Photoshoots · Réseaux sociaux</p>
-                        </div>
+                    <a class="real-card reveal" style="transition-delay:.22s" href="portfolio.html?realisation=fight-factory" data-case="fight-factory" aria-label="Fight Factory — salle de sports de combat, Lausanne. Lire l'étude de cas">
+                        <figure class="real-fig">
+                            <img src="assets/projets/fight-factory-mobile.jpg" alt="Identité Fight Factory — salle de sports de combat (boxe, jiu-jitsu brésilien, kickboxing, MMA)" loading="lazy" draggable="false">
+                            <span class="real-scrim" aria-hidden="true"></span>
+                            <span class="real-overlay">
+                                <span class="real-head">
+                                    <span class="real-overlay-title">Fight Factory</span>
+                                    <span class="real-overlay-cat">Salle de sports de combat — Lausanne</span>
+                                </span>
+                                <span class="real-more">Lire l'étude de cas <span class="arr">↗</span></span>
+                            </span>
+                        </figure>
                     </a>
                 </div>
 
@@ -1612,18 +1816,44 @@
 
     </main>
 
-    <!-- ═══════════════ FOOTER — reproduction maquette référence : titre noir, pilule CTA,
-         liens sociaux soulignés, wordmark ANIMA STUDIO géant estompé qui déborde des bords ═══════════════ -->
+    <!-- ═══════════════ FOOTER — titre à l'échelle des sections, phrase d'accompagnement, pilule CTA,
+         boutons sociaux (icône + libellé), wordmark ANIMA STUDIO géant estompé qui déborde des bords ═══════════════ -->
     <footer class="site-footer">
-        <h2 class="footer-title reveal">Votre projet mérite un cadre solide</h2>
-        <button type="button" class="footer-cta reveal" style="transition-delay:.08s" onclick="openDrawer(event)">Prendre rendez-vous</button>
+        <h2 class="footer-title reveal"><span class="footer-title-light">Votre projet mérite</span> <span class="footer-title-strong">un cadre solide</span></h2>
+        <p class="footer-note reveal" style="transition-delay:.06s">Un rendez-vous offert et sans engagement — un brief détaillé sous 24h, puis une proposition de calendrier et de devis. Tout se valide en ligne.</p>
+        <button type="button" class="footer-cta reveal" style="transition-delay:.12s" onclick="openDrawer(event)">Prendre rendez-vous</button>
 
-        <nav class="footer-social reveal" style="transition-delay:.16s" aria-label="Réseaux sociaux">
-            <!-- profils à relier quand les comptes sont prêts -->
-            <a href="#">YouTube</a>
-            <a href="#">TikTok</a>
-            <a href="#">Instagram</a>
-            <a href="mailto:contact@anima.studio.ch">Email</a>
+        <p class="footer-social-label reveal" style="transition-delay:.16s">Suivre le studio</p>
+        <nav class="footer-social reveal" style="transition-delay:.2s" aria-label="Réseaux sociaux">
+            <a href="#">YouTube
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2.5" y="5.5" width="19" height="13" rx="4"/>
+                    <path d="M10 9.2l5 2.8-5 2.8z" fill="currentColor" stroke="none"/>
+                </svg>
+                <span class="arr">↗</span>
+            </a>
+            <a href="#">TikTok
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14.5 4v9.5a4.5 4.5 0 1 1-4.5-4.5c.6 0 1.2.1 1.7.4"/>
+                    <path d="M14.5 4c.4 2.4 2.1 4.2 4.6 4.6"/>
+                </svg>
+                <span class="arr">↗</span>
+            </a>
+            <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer">Instagram
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3.5" y="3.5" width="17" height="17" rx="5"/>
+                    <circle cx="12" cy="12" r="3.8"/>
+                    <circle cx="16.9" cy="7.1" r="1" fill="currentColor" stroke="none"/>
+                </svg>
+                <span class="arr">↗</span>
+            </a>
+            <a href="mailto:contact@anima.studio.ch">Email
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="5.5" width="18" height="13" rx="3"/>
+                    <path d="M4.5 8l7.5 5.5L19.5 8"/>
+                </svg>
+                <span class="arr">↗</span>
+            </a>
         </nav>
 
         <div class="footer-mark reveal" style="transition-delay:.24s" aria-hidden="true">
@@ -1638,8 +1868,6 @@
                 <circle cx="24" cy="24" r="5" fill="#ffffff"/>
             </svg>
             <span class="footer-mark-text">ANIMA STUDIO</span>
-            <!-- Wordmark 3D + yeti (une seule scène) — animé par mascotte-footer.js -->
-            <canvas class="footer-mark-3d" id="footer-yeti" aria-hidden="true"></canvas>
         </div>
     </footer>
 
@@ -1729,14 +1957,56 @@
         </div>
     </div>
 
+    <!-- ═══════════════ ÉTUDES DE CAS — la même feuille plein écran que le portfolio (Kids Move · Fight Factory).
+         Ouverte depuis les bulles de « Nos réalisations » ; vraie URL via pushState (?realisation=…),
+         retour du navigateur, Échap et poignée tactile la ferment. ═══════════════ -->
+    <div id="case-backdrop" class="case-backdrop" aria-hidden="true"></div>
+    <!-- Le ✕ vit AU-DESSUS de la feuille, calé sur le viewport : ni le scroll ni les transforms
+         de la feuille ne le bougent. -->
+    <button type="button" id="case-close" class="case-close" aria-label="Fermer l'étude de cas">✕</button>
+    <div id="case-sheet" class="case-sheet" role="dialog" aria-modal="true" aria-label="Étude de cas" aria-hidden="true" tabindex="-1">
+        <span class="case-grab" aria-hidden="true"></span>
+        <div class="case-scroll" id="case-scroll">
+            <figure class="case-hero" id="case-hero">
+                <img id="case-hero-img" src="assets/projets/cas-tablette-kids-move.webp" alt="Le logo du client dessiné au stylet sur une tablette tenue à deux mains" draggable="false">
+            </figure>
+            <div class="case-body">
+                <nav class="case-crumb case-anim" style="--cd:.05s" aria-label="Fil d'Ariane">
+                    <a href="index.html">Accueil</a>
+                    <span class="sep" aria-hidden="true">›</span>
+                    <a href="portfolio.html">Réalisations</a>
+                    <span class="sep" aria-hidden="true">›</span>
+                    <span class="cur" id="case-crumb-cur">—</span>
+                </nav>
+                <p class="case-tags case-anim" style="--cd:.1s" id="case-tags"></p>
+                <p class="case-manifesto case-anim" style="--cd:.16s" id="case-manifesto"></p>
+                <p class="case-k case-anim" style="--cd:.2s">Enjeux</p>
+                <p class="case-enjeux case-anim" style="--cd:.22s" id="case-enjeux"></p>
+                <p class="case-cross case-anim" style="--cd:.26s" id="case-cross"></p>
+                <div class="case-objs case-reveal" id="case-objs"></div>
+                <div class="case-end case-reveal">
+                    <div>
+                        <h3>Un projet comme le vôtre&nbsp;?</h3>
+                        <p>Le rendez-vous est offert et sans engagement. Réponse sous 24h.</p>
+                    </div>
+                    <div class="case-end-actions">
+                        <button type="button" class="mini-pill" onclick="openDrawer(event)">Prendre rendez-vous</button>
+                        <a class="case-ig" id="case-ig" href="#" target="_blank" rel="noopener noreferrer">Voir sur Instagram <span class="arr">↗</span></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ═══════════════ PANNEAU RÉSERVATION — carte blanche ≈ demi-page, jaillit de l'icône cliquée ═══════════════ -->
     <div id="booking-drawer" class="panel-layer" role="dialog" aria-modal="true" aria-label="Formulaire de réservation" aria-hidden="true">
         <div class="panel-backdrop" onclick="toggleDrawer(false)" aria-hidden="true"></div>
         <div class="panel-card booking-card">
             <div class="panel-top p-anim" style="--pd:.14s">
                 <div>
-                    <p class="panel-brand">Anima<span class="star-spin" aria-hidden="true">✦</span></p>
-                    <p class="drawer-eyebrow">Réservation — réponse sous 24h</p>
+                    <!-- Logo du site (le « a » du header) — même identité que le haut de page -->
+                    <img src="logo_noir_web.png" alt="ANIMA Studio" class="panel-logo" draggable="false">
+                    <p class="drawer-eyebrow"><span class="drawer-star" aria-hidden="true">✦</span>Réservation — réponse sous 24h</p>
                 </div>
                 <button type="button" onclick="toggleDrawer(false)" aria-label="Fermer" class="panel-close">✕</button>
             </div>
@@ -1764,7 +2034,7 @@
                 </div>
                 <div class="p-anim" style="--pd:.38s">
                     <label for="f-msg">Détails du projet</label>
-                    <textarea id="f-msg" name="message" rows="3" placeholder="Attentes, dates, objectifs visuels…"></textarea>
+                    <textarea id="f-msg" name="message" rows="2" placeholder="Attentes, dates, objectifs visuels…"></textarea>
                 </div>
                 <div class="p-anim" style="--pd:.44s">
                     <button type="submit" class="mini-pill">Envoyer la demande</button>
@@ -2083,6 +2353,7 @@
             const expDescEl = document.getElementById('exp-desc');
             const descText = document.getElementById('exp-desc-text');
             const visualEl = document.getElementById('exp-visual');
+            const ctaEl = document.getElementById('exp-cta');
             const illuEls = visualEl ? Array.from(visualEl.children) : [];
             const COUNT = illuEls.length;
             let measureHook = null; // re-mesure appelée au chargement (polices, dimensions réelles)
@@ -2198,6 +2469,10 @@
                     // croiser la rangée des expertises qui monte à son emplacement
                     subEl.style.top = lerp(vh * 0.505, vh * 0.30, m).toFixed(1) + 'px';
                     subEl.style.opacity = (introOn ? 0 : (1 - smooth(clamp01(m * 1.6)))).toFixed(2);
+
+                    // bouton « Découvrir ce service » : absent pendant toute l'intro, il
+                    // apparaît en même temps que les services (rampe de révélation)
+                    if (ctaEl) ctaEl.style.opacity = rvs.toFixed(2);
 
                     // description de l'expertise : invisible en A, monte à son slot en B
                     expDescEl.style.top = (lerp(vh * 0.72, vh * Ld, m) + (1 - rvs) * vh * 0.045).toFixed(1) + 'px';
@@ -2344,6 +2619,172 @@
             if (open) openDrawer(typeof x === 'object' ? x : undefined);
             else closeDrawer();
         }
+
+        // ── Études de cas — feuille plein écran ouverte depuis « Nos réalisations » ──
+        // Exactement la mécanique du portfolio : vraie URL (?realisation=…), retour du
+        // navigateur, Échap, poignée tactile ; les deux tablettes sont préchargées.
+        (function () {
+            const sheet = document.getElementById('case-sheet');
+            const backdrop = document.getElementById('case-backdrop');
+            const scroll = document.getElementById('case-scroll');
+            const closeBtn = document.getElementById('case-close');
+            const heroImg = document.getElementById('case-hero-img');
+            if (!sheet) return;
+
+            const baseTitle = document.title;
+            let current = null;
+
+            const CASES = {
+                'kids-move': {
+                    title: 'Kids Move',
+                    tablet: 'assets/projets/cas-tablette-kids-move.webp',
+                    tabletAlt: 'Le logo Kids Move tracé au stylet sur une tablette tenue à deux mains',
+                    tags: ['Création de contenu', 'Réseaux sociaux', 'Photographie', 'Formats courts'],
+                    manifesto: '<strong>KIDS MOVE</strong><span class="mut"> est un club qui déborde d\'énergie — arts martiaux, danse, camps de vacances. Notre travail : transformer chaque session en contenus que les parents reconnaissent au premier regard.</span>',
+                    enjeux: "Le public d'un club pour enfants, ce n'est pas l'enfant : c'est le parent. Il lui faut confiance en quelques secondes, et l'envie d'inscrire maintenant, pas plus tard. Chaque publication est une preuve : une ambiance sincère, une organisation irréprochable, des souvenirs visibles.",
+                    cross: 'Pour un projet comparable, voyez nos offres de <a href="/services/">création de contenu</a> et de <a href="/services/">gestion des réseaux sociaux</a>.',
+                    objectifs: [
+                        { t: 'Confiance', d: 'Des images sincères, chaleureuses, qui rassurent les parents dès la première seconde.' },
+                        { t: 'Inscriptions', d: "Chaque contenu porte une évidence : donner envie d'inscrire son enfant maintenant." },
+                        { t: 'Communauté', d: 'Une présence régulière qui rassemble les familles autour de la vie du club.' },
+                        { t: 'Souvenirs', d: 'Des souvenirs plutôt que des photos — ce que les parents partagent et revivent.' }
+                    ],
+                    insta: 'https://www.instagram.com/kidsmove.academy/'
+                },
+                'fight-factory': {
+                    title: 'Fight Factory',
+                    tablet: 'assets/projets/cas-tablette-fight-factory.webp',
+                    tabletAlt: 'Le logo Fight Factory dessiné au stylet sur une tablette tenue à deux mains',
+                    tags: ['Création de contenu', 'Réseaux sociaux', 'Vidéo', 'Photographie'],
+                    manifesto: '<strong>FIGHT FACTORY</strong><span class="mut"> est une salle de sports de combat à Lausanne — boxe, jiu-jitsu brésilien, kickboxing, MMA. La combativité ne se raconte pas : elle se montre.</span>',
+                    enjeux: "Entre toutes les salles qui promettent, peu montrent. Il faut filmer l'effort sans le maquiller, une communauté sans la surenchère — et convertir l'admiration en séance d'essai. On ne promet rien : on le filme.",
+                    cross: 'Pour un projet comparable, voyez nos offres de <a href="/services/">création de contenu</a> et de <a href="/services/">gestion des réseaux sociaux</a>.',
+                    objectifs: [
+                        { t: 'Intensité', d: 'Des visuels nets, des formats courts qui frappent juste — sans filtre ni artifice.' },
+                        { t: 'Recrutement', d: "Transformer l'admiration en séance d'essai : chaque publication ouvre la porte." },
+                        { t: 'Communauté', d: 'Une communauté qui grandit séance après séance, portée par ses propres victoires.' },
+                        { t: 'Notoriété', d: 'Installer Fight Factory comme la référence des sports de combat à Lausanne.' }
+                    ],
+                    insta: 'https://www.instagram.com/fightfactory._/'
+                }
+            };
+
+            /* Les deux tablettes sont préchargées : passer d'une étude de cas
+               à l'autre ne fait jamais apparaître le hero à moitié chargé. */
+            Object.values(CASES).forEach(c => { const im = new Image(); im.src = c.tablet; });
+
+            function renderCase(id) {
+                const c = CASES[id];
+                document.getElementById('case-crumb-cur').textContent = c.title;
+                document.getElementById('case-tags').innerHTML = c.tags.map(t => '<span>' + t + '</span>').join('');
+                document.getElementById('case-manifesto').innerHTML = c.manifesto;
+                document.getElementById('case-enjeux').textContent = c.enjeux;
+                document.getElementById('case-cross').innerHTML = c.cross;
+                document.getElementById('case-objs').innerHTML = c.objectifs.map((o, i) =>
+                    '<button type="button" class="case-obj" aria-expanded="false">' +
+                        '<span class="case-obj-k">Objectif 0' + (i + 1) + '</span>' +
+                        '<span class="case-obj-body">' +
+                            '<span class="case-obj-d">' + o.d + '</span>' +
+                            '<span class="case-obj-t">' + o.t + '</span>' +
+                        '</span>' +
+                        '<span class="case-obj-n" aria-hidden="true">0' + (i + 1) + '</span>' +
+                    '</button>').join('');
+                document.getElementById('case-ig').href = c.insta;
+                heroImg.src = c.tablet;
+                heroImg.alt = c.tabletAlt;
+                scroll.scrollTop = 0;
+                // Tactile : un tap ouvre la carte, un second la referme (une seule ouverte).
+                sheet.querySelectorAll('.case-obj').forEach(el => {
+                    el.addEventListener('click', () => {
+                        const on = el.classList.contains('is-open');
+                        sheet.querySelectorAll('.case-obj.is-open').forEach(x => { x.classList.remove('is-open'); x.setAttribute('aria-expanded', 'false'); });
+                        el.classList.toggle('is-open', !on);
+                        el.setAttribute('aria-expanded', String(!on));
+                    });
+                });
+                // Révélations au défilement interne de la feuille.
+                const io = new IntersectionObserver((es) => {
+                    es.forEach(en => {
+                        if (en.isIntersecting) { en.target.classList.add('vis'); io.unobserve(en.target); }
+                    });
+                }, { root: scroll, threshold: 0.1 });
+                sheet.querySelectorAll('.case-reveal').forEach(el => io.observe(el));
+            }
+
+            function openCase(id, push) {
+                if (!CASES[id]) return;
+                current = id;
+                renderCase(id);
+                sheet.classList.add('open');
+                sheet.setAttribute('aria-hidden', 'false');
+                backdrop.classList.add('open');
+                document.body.classList.add('case-open');
+                document.title = CASES[id].title + ' — Étude de cas — ANIMA Studio';
+                if (push) history.pushState({ animaSheet: id }, '', 'index.html?realisation=' + id);
+                setTimeout(() => sheet.focus({ preventScroll: true }), 380);
+            }
+
+            function closeNow() {
+                if (!sheet.classList.contains('open')) return;
+                current = null;
+                sheet.classList.remove('open');
+                sheet.setAttribute('aria-hidden', 'true');
+                backdrop.classList.remove('open');
+                document.body.classList.remove('case-open');
+                document.title = baseTitle;
+            }
+            // La fermeture passe par l'historique : « retour » du navigateur == ✕.
+            function closeCase() {
+                if (history.state && history.state.animaSheet) history.back();
+                else closeNow();
+            }
+
+            closeBtn.addEventListener('click', closeCase);
+            backdrop.addEventListener('click', closeNow);
+
+            // La poignée se saisit : tirer vers le bas referme la feuille
+            // (au-delà de 110px, ou avec une poussée suffisante).
+            (function () {
+                let startY = null, dy = 0, dragging = false;
+                const grab = sheet.querySelector('.case-grab');
+                grab.addEventListener('pointerdown', (e) => {
+                    if (!sheet.classList.contains('open')) return;
+                    dragging = true; startY = e.clientY; dy = 0;
+                    sheet.style.transition = 'none';
+                    try { grab.setPointerCapture(e.pointerId); } catch (err) {}
+                    e.preventDefault();
+                });
+                window.addEventListener('pointermove', (e) => {
+                    if (!dragging) return;
+                    dy = Math.max(0, e.clientY - startY);
+                    sheet.style.transform = 'translateY(' + dy + 'px)';
+                });
+                window.addEventListener('pointerup', () => {
+                    if (!dragging) return;
+                    dragging = false;
+                    sheet.style.transition = '';
+                    sheet.style.transform = '';
+                    if (dy > 110) closeCase();
+                });
+            })();
+            document.querySelectorAll('[data-case]').forEach(a => {
+                a.addEventListener('click', (e) => { e.preventDefault(); openCase(a.dataset.case, true); });
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && sheet.classList.contains('open')) closeCase();
+            });
+            window.addEventListener('popstate', (e) => {
+                const id = e.state && e.state.animaSheet;
+                if (id && CASES[id]) openCase(id, false); else closeNow();
+            });
+
+            // Lien profond : ?realisation=… ouvre l'étude directement.
+            const want = new URLSearchParams(location.search).get('realisation');
+            if (want && CASES[want]) {
+                openCase(want, false);
+                history.replaceState({ animaSheet: want }, '', location.href);
+            }
+        })();
 
         // Lien entrant « ?service=xxx » (ex-pages services) : préselection du service + ouverture du drawer
         (function () {
@@ -2790,8 +3231,6 @@
     </script>
     <!-- Agent en particules du hero (WebGL, mode « streaming ») -->
     <script src="particle-agent.js" defer></script>
-    <!-- Mascotte Yeti du footer (three.js, chargé en lazy quand le footer approche) -->
-    <script type="module" src="mascotte-footer.js"></script>
     <script>
         // ── « Quatre expertises » : entrée en scène ──────────────────────────
         // Dès le chargement, la section est masquée : en descendant depuis le hero,
@@ -2831,7 +3270,10 @@
                 if (mobile) { mobile.classList.add('exp-intro-done'); mobile.classList.remove('exp-intro'); }
                 window.__expIntro.active = false;
                 window.__expIntro.done = true;
-                window.__expIntro.rv = 0;               // la rampe de révélation part de 0
+                // Sans mouvement réduit, la rampe de révélation part de 0 (elle est jouée) ;
+                // avec mouvement réduit, pas de rampe : tout — services et bouton compris —
+                // est révélé d'un coup.
+                window.__expIntro.rv = reduce ? 1 : 0;
                 shell.classList.remove('exp-lock');
                 shell.style.overflow = '';
                 if (window.__expMeasure) window.__expMeasure(); // Tailles revues sans surtitre
@@ -2997,6 +3439,5 @@
             }
         })();
     </script>
-</body>    </script>
 </body>
 </html>
