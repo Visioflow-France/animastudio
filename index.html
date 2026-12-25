@@ -422,42 +422,69 @@
         .exp-desc-text { display: inline-block; transition: opacity .13s ease, transform .13s ease; }
         .exp-desc-text.swap { opacity: 0; transform: translateY(7px); }
 
-        /* ═══ ENTRÉE EN SCÈNE DE « QUATRE EXPERTISES » — le titre arrive posé, la phrase
-           s'écrit lettre à lettre comme sur un clavier, puis les deux s'effacent et
-           laissent la section ouvrir sa chorégraphie (le morph du scrub reprend là où
-           l'intro s'arrête : le titre remonte en surtitre, la rangée et l'image montent). ═══ */
+        /* ═══ ENTRÉE EN SCÈNE DE « QUATRE EXPERTISES » — rien n'est visible pendant la
+           descente ; à l'engagement de l'épingle : le titre arrive posé, la phrase
+           s'écrit lettre à lettre, puis les deux s'effacent en cascade et la section
+           s'ouvre par une rampe (rangée, description, image, mot géant montent en
+           fondu). Le titre disparaît alors définitivement : la composition se
+           recentre sans surtitre. ═══ */
         .exp-section.exp-intro .exp-sub,
         .exp-section.exp-intro .exp-chips,
         .exp-section.exp-intro .exp-desc,
         .exp-section.exp-intro .exp-visual,
-        .exp-section.exp-intro .exp-bigword { opacity: 0 !important; }
-        .exp-section.exp-intro .exp-title { opacity: 0; }
-        .exp-section.exp-intro .exp-title.intro-in,
-        .exp-mobile.exp-intro .exp-title.intro-in {
-            animation: exp-title-in .85s cubic-bezier(.16, 1, .3, 1) both;
-        }
-        @keyframes exp-title-in {
-            from { opacity: 0; transform: translate(-50%, -50%) translateY(30px); filter: blur(10px); }
-            to   { opacity: 1; transform: translate(-50%, -50%); filter: blur(0); }
-        }
+        .exp-section.exp-intro .exp-bigword,
         .exp-mobile.exp-intro .exp-sub,
         .exp-mobile.exp-intro .exp-strip,
-        .exp-mobile.exp-intro .exp-cta-btn { opacity: 0 !important; transition: none !important; }
-        .exp-mobile .exp-typed { margin: 12px auto 0; }
+        .exp-mobile.exp-intro .exp-cta-btn { opacity: 0 !important; }
+        .exp-section.exp-intro .exp-title { opacity: 0; }
+        .exp-mobile.exp-intro .exp-title { opacity: 0; }
+        /* Après l'intro : le titre n'existe plus */
+        .exp-section.exp-intro-done .exp-title,
+        .exp-mobile.exp-intro-done .exp-title { display: none; }
 
+        .exp-section .exp-title.intro-in {
+            animation: exp-title-in 1s cubic-bezier(.16, 1, .3, 1) both;
+        }
+        @keyframes exp-title-in {
+            from { opacity: 0; transform: translate(-50%, -50%) translateY(36px) scale(1.05); filter: blur(12px); }
+            60%  { filter: blur(0); }
+            to   { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0); }
+        }
+        .exp-section .exp-title.intro-out {
+            animation: exp-title-out .7s cubic-bezier(.5, .06, .68, .19) both;
+        }
+        @keyframes exp-title-out {
+            from { opacity: 1; transform: translate(-50%, -50%); filter: blur(0); }
+            to   { opacity: 0; transform: translate(-50%, -50%) translateY(-38px) scale(.94); filter: blur(14px); }
+        }
+        .exp-mobile .exp-title.intro-in {
+            animation: exp-title-in-m .9s cubic-bezier(.16, 1, .3, 1) both;
+        }
+        @keyframes exp-title-in-m {
+            from { opacity: 0; transform: translateY(28px); filter: blur(10px); }
+            to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        .exp-mobile .exp-title.intro-out {
+            animation: exp-title-out-m .6s cubic-bezier(.5, .06, .68, .19) both;
+        }
+        @keyframes exp-title-out-m {
+            to { opacity: 0; transform: translateY(-26px); filter: blur(12px); }
+        }
+
+        .exp-mobile .exp-typed { margin: 12px auto 0; }
         .exp-typed {
             font-family: 'Montserrat', sans-serif; font-weight: 500;
             font-size: clamp(13px, 1.05vw, 17px);
             letter-spacing: -0.01em; color: #131313;
             white-space: nowrap; opacity: 0; pointer-events: none;
-            transition: opacity .5s ease, transform .65s cubic-bezier(.32,.72,0,1), filter .5s ease;
+            transition: opacity .55s ease, transform .7s cubic-bezier(.32,.72,0,1), filter .55s ease;
         }
         .exp-pin .exp-typed {
             position: absolute; left: 50%; transform: translate(-50%, -50%);
         }
         .exp-typed.intro-in { opacity: 1; }
-        .exp-typed.out { opacity: 0; transform: translate(-50%, calc(-50% - 22px)); filter: blur(7px); }
-        .exp-mobile .exp-typed.out { transform: translateY(-16px); }
+        .exp-typed.out { opacity: 0; transform: translate(-50%, calc(-50% - 26px)); filter: blur(8px); }
+        .exp-mobile .exp-typed.out { transform: translateY(-18px); }
         .exp-typed em { font-style: italic; font-weight: 600; }
         .exp-caret {
             display: inline-block; width: 2px; height: 1.02em;
@@ -2049,7 +2076,8 @@
                     // illustrations sans fond, détourées (marges transparentes rognées) : une même
                     // hauteur visuelle pour les quatre, plus grande que les anciennes bulles,
                     // recadrée si la largeur vient à manquer
-                    const ih = Math.round(clampNum(330 * scale, 200, 460));
+                    const mDone = !!(window.__expIntro && window.__expIntro.done);
+                    const ih = Math.round(clampNum((mDone ? 385 : 330) * scale, 200, 470));
                     illuEls.forEach((img) => {
                         if (img.naturalWidth && img.naturalHeight) {
                             let w = ih * img.naturalWidth / img.naturalHeight;
@@ -2079,6 +2107,7 @@
                     renderLoop();
                 }
                 measureHook = measure;
+                window.__expMeasure = measure;
 
                 // ── chorégraphie scrubée : la cible vient du scroll, la valeur posée suit avec un
                 // léger amorti — les crans de la molette deviennent un glissement continu, sans
@@ -2091,10 +2120,17 @@
                     const vh = window.innerHeight;
 
                     // L'intro joue : la chorégraphie reste à son état posé ; elle est jouée :
-                    // le morph est considéré acquis — le scrub ouvre sur le carrousel.
+                    // le morph est acquis et la section s'ouvre par une rampe animée
+                    // (rv : 0 -> 1 pilotée par l'intro), sans le titre — composition recentrée.
                     const intro = window.__expIntro || null;
                     const introOn = !!(intro && intro.active);
                     const introDone = !!(intro && intro.done);
+                    const rvRaw = intro ? (typeof intro.rv === "number" ? intro.rv : 1) : 1;
+                    const rvs = smooth(clamp01(rvRaw));
+                    const Lc = introDone ? 0.365 : 0.307;
+                    const Ld = introDone ? 0.435 : 0.375;
+                    const Lv = introDone ? 0.665 : 0.62;
+                    const Lb = introDone ? 0.78 : 0.75;
 
                     const now = performance.now();
                     const dt = Math.min(0.05, lastNow ? (now - lastNow) / 1000 : 0.016);
@@ -2135,12 +2171,14 @@
                     subEl.style.opacity = (introOn ? 0 : (1 - smooth(clamp01(m * 1.6)))).toFixed(2);
 
                     // description de l'expertise : invisible en A, monte à son slot en B
-                    expDescEl.style.top = lerp(vh * 0.72, vh * 0.375, m).toFixed(1) + 'px';
-                    expDescEl.style.opacity = smooth(m).toFixed(2);
+                    expDescEl.style.top = (lerp(vh * 0.72, vh * Ld, m) + (1 - rvs) * vh * 0.045).toFixed(1) + 'px';
+                    expDescEl.style.opacity = (smooth(m) * rvs).toFixed(2);
+                    if (introDone) expDescEl.style.fontSize = 'clamp(15px, 1.2vw, 19px)';
 
                     // rangée des expertises : apparaît en B, la pilule glisse vers le nom actif
-                    chipsEl.style.top = lerp(vh * 0.64, vh * 0.307, m).toFixed(1) + 'px';
-                    chipsEl.style.opacity = smooth(m).toFixed(2);
+                    chipsEl.style.top = (lerp(vh * 0.64, vh * Lc, m) + (1 - rvs) * vh * 0.05).toFixed(1) + 'px';
+                    chipsEl.style.opacity = (smooth(m) * rvs).toFixed(2);
+                    if (introDone) chipsEl.style.fontSize = 'clamp(12px, 1.35vw, 17px)';
                     if (chipRects.length === COUNT) {
                         const i0 = Math.min(COUNT - 2, Math.floor(p));
                         const f = clampNum(p - i0, 0, 1);
@@ -2159,11 +2197,11 @@
                     // suivant (bref fondu croisé, léger glissement latéral, jamais de chevauchement).
                     // Sens de glissement = celui des illustrations et de la rangée des noms :
                     // l'expertise suivante arrive toujours par la droite
-                    bigwordEl.style.top = (vh * 0.75).toFixed(1) + 'px';
+                    bigwordEl.style.top = (vh * Lb + (1 - rvs) * vh * 0.05).toFixed(1) + 'px';
                     wordEls.forEach((w, i) => {
                         const d = p - i;
                         const o = clamp01(1 - (Math.abs(d) - 0.22) / 0.28);
-                        w.style.opacity = (o * smooth(m)).toFixed(2);
+                        w.style.opacity = (o * smooth(m) * rvs).toFixed(2);
                         w.style.transform = 'translate(calc(-50% + ' + (-d * vw * 0.12).toFixed(1) + 'px), calc(-50% + ' + ((i - p) * vh * 0.04).toFixed(1) + 'px))';
                     });
 
@@ -2171,8 +2209,8 @@
                     // croisant (l'illustration suivante entre par la droite, comme la pilule qui
                     // avance vers le nom suivant — jamais de centre vide au milieu du glissement :
                     // opacité + position + léger dé-zoom)
-                    visualEl.style.top = lerp(vh * 1.28, vh * 0.62, m).toFixed(1) + 'px';
-                    visualEl.style.opacity = smooth(m).toFixed(2);
+                    visualEl.style.top = (lerp(vh * 1.28, vh * Lv, m) + (1 - rvs) * vh * 0.09).toFixed(1) + 'px';
+                    visualEl.style.opacity = (smooth(m) * rvs).toFixed(2);
                     illuEls.forEach((img, i) => {
                         const d = p - i;
                         const o = smooth(clamp01(1 - Math.abs(d)));
@@ -2727,10 +2765,12 @@
     <script type="module" src="mascotte-footer.js"></script>
     <script>
         // ── « Quatre expertises » : entrée en scène ──────────────────────────
-        // À l'arrivée sur la section : le titre arrive posé, la phrase s'écrit
-        // lettre à lettre (comme quelqu'un qui tape), les deux s'effacent —
-        // et la chorégraphie du scrub ouvre sur les quatre expertises, son
-        // morph considéré comme acquis. Une seule fois par chargement.
+        // Dès le chargement, la section est masquée : en descendant depuis le hero,
+        // on ne voit rien. À l'engagement de l'épingle : le titre arrive posé, la
+        // phrase s'écrit lettre à lettre, puis les deux s'effacent en cascade —
+        // et une rampe ouvre la section (rangée, description, image, mot géant
+        // montent en fondu). Le titre disparaît définitivement : la composition
+        // se recentre sans surtitre. Une seule fois par chargement.
         (function () {
             'use strict';
             const shell = document.getElementById('page-shell');
@@ -2738,19 +2778,47 @@
             const pin = section ? section.querySelector('.exp-pin') : null;
             const title = pin ? pin.querySelector('.exp-title') : null;
             const mobile = section ? section.querySelector('.exp-mobile') : null;
+            const titleM = mobile ? mobile.querySelector('.exp-title') : null;
             const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (!shell || !section) return;
 
-            window.__expIntro = { active: false, done: false };
-            if (reduce) { section.classList.add('exp-intro-done'); window.__expIntro.done = true; return; }
+            // Masque posé immédiatement : rien ne se voit pendant la descente.
+            if (section.classList) section.classList.add('exp-intro');
+            if (mobile) mobile.classList.add('exp-intro');
+            window.__expIntro = { active: false, done: false, rv: 1 };
+            if (reduce) { seal(); return; }
 
             const NORM = 'Une seule exigence, ';
             const ITAL = 'la perfection';
             const TYPE_MS = 36;
 
-            let played = false, active = false, timers = [];
+            let played = false, active = false, timers = [], rampRaf = 0;
 
             function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+            function seal() {
+                section.classList.add('exp-intro-done');
+                section.classList.remove('exp-intro');
+                if (mobile) { mobile.classList.add('exp-intro-done'); mobile.classList.remove('exp-intro'); }
+                window.__expIntro.active = false;
+                window.__expIntro.done = true;
+                window.__expIntro.rv = 0;               // la rampe de révélation part de 0
+                shell.classList.remove('exp-lock');
+                shell.style.overflow = '';
+                if (window.__expMeasure) window.__expMeasure(); // Tailles revues sans surtitre
+                active = false;
+            }
+
+            function startRevealRamp() {
+                const t0 = performance.now();
+                const DUR = 950;
+                const ramp = () => {
+                    const k = Math.min(1, (performance.now() - t0) / DUR);
+                    window.__expIntro.rv = k;
+                    if (k < 1) rampRaf = requestAnimationFrame(ramp);
+                };
+                rampRaf = requestAnimationFrame(ramp);
+            }
 
             function buildTyped() {
                 const el = document.createElement('p');
@@ -2772,22 +2840,23 @@
                 })();
             }
 
-            function seal() {
-                section.classList.add('exp-intro-done');
-                section.classList.remove('exp-intro');       // lève le masque : la section s'ouvre
-                if (mobile) mobile.classList.remove('exp-intro');
-                window.__expIntro.active = false;
-                window.__expIntro.done = true;
-                shell.classList.remove('exp-lock');
-                shell.style.overflow = '';
-                active = false;
+            // ── Sortie en cascade : la phrase part, le titre la suit, puis la rampe
+            //    ouvre la section. Le défilement est rendu à l'ouverture. ──
+            function exitAndOpen(typed) {
+                timers.push(setTimeout(() => typed.classList.add('out'), 120));
+                timers.push(setTimeout(() => title.classList.add('intro-out'), 300));
+                timers.push(setTimeout(() => {
+                    seal();                 // masque levé : le scrub passe à la composition sans surtitre
+                    startRevealRamp();      // rangée, description, image, mot géant montent en fondu
+                    timers.push(setTimeout(() => { typed.remove(); }, 650));
+                }, 640));
             }
 
             // ── Desktop : la section épinglée ──
             function startDesktop() {
                 active = true; played = true;
                 window.__expIntro.active = true;
-                section.classList.add('exp-intro');
+                window.__expIntro.rv = 0;
                 shell.classList.add('exp-lock');   // le défilement guidé s'arrête
                 shell.style.overflow = 'hidden';   // et le défilement natif aussi
 
@@ -2802,18 +2871,10 @@
                         typeInto(typed, () => {
                             timers.push(setTimeout(() => {
                                 typed.classList.add('hold');
-                                timers.push(setTimeout(() => {
-                                    // les deux lignes s'effacent, puis le scrub ouvre la section
-                                    typed.classList.add('out');
-                                    timers.push(setTimeout(() => {
-                                        title.classList.remove('intro-in');
-                                        seal();
-                                        typed.remove();
-                                    }, 620));
-                                }, 950));
-                            }, 120));
+                                exitAndOpen(typed);
+                            }, 950));
                         });
-                    }, 800));
+                    }, 850));
                 }));
             }
 
@@ -2821,14 +2882,12 @@
             function startMobile() {
                 active = true; played = true;
                 window.__expIntro.active = true;
-                mobile.classList.add('exp-intro');
+                window.__expIntro.rv = 0;
                 shell.classList.add('exp-lock');
                 shell.style.overflow = 'hidden';
 
                 const typed = buildTyped();
-                const titleM = mobile.querySelector('.exp-title');
-                const subM = mobile.querySelector('.exp-sub');
-                mobile.insertBefore(typed, subM);
+                mobile.insertBefore(typed, mobile.querySelector('.exp-sub'));
 
                 requestAnimationFrame(() => requestAnimationFrame(() => {
                     titleM.classList.add('intro-in');
@@ -2837,31 +2896,34 @@
                         typeInto(typed, () => {
                             timers.push(setTimeout(() => {
                                 typed.classList.add('hold');
+                                // sortie : phrase puis titre, puis la grille se révèle
+                                timers.push(setTimeout(() => typed.classList.add('out'), 120));
+                                timers.push(setTimeout(() => titleM.classList.add('intro-out'), 300));
                                 timers.push(setTimeout(() => {
-                                    typed.classList.add('out');
-                                    timers.push(setTimeout(() => {
-                                        titleM.classList.remove('intro-in');
-                                        seal();
-                                        typed.remove();
-                                    }, 620));
-                                }, 950));
-                            }, 120));
+                                    seal();
+                                    startRevealRamp();
+                                    timers.push(setTimeout(() => { typed.remove(); }, 650));
+                                }, 640));
+                            }, 950));
                         });
-                    }, 800));
+                    }, 850));
                 }));
             }
 
             function cancel() {
                 if (!active) return;
                 clearTimers();
+                if (rampRaf) cancelAnimationFrame(rampRaf);
                 active = false; played = true;
                 window.__expIntro.active = false;
-                window.__expIntro.done = true; // l'intro est sautée : morph acquis
+                window.__expIntro.done = true;
+                window.__expIntro.rv = 1;
                 const t = section.querySelector('.exp-typed');
                 if (t) t.remove();
                 const m = mobile ? mobile.querySelector('.exp-typed') : null;
                 if (m) m.remove();
-                if (title) title.classList.remove('intro-in');
+                if (title) title.classList.remove('intro-in', 'intro-out');
+                if (titleM) titleM.classList.remove('intro-in', 'intro-out');
                 section.classList.add('exp-intro-done');
                 section.classList.remove('exp-intro');
                 if (mobile) mobile.classList.add('exp-intro-done');
@@ -2871,7 +2933,7 @@
             }
 
             // Déclencheurs : l'épingle desktop s'engage (arrivée posée) ;
-            // la grille mobile entre dans le viewport.
+            // le titre de la grille mobile entre dans le viewport.
             function checkDesktop() {
                 if (played) return;
                 const rect = section.getBoundingClientRect();
@@ -2889,9 +2951,6 @@
             window.addEventListener('resize', onScroll);
             checkDesktop();
 
-            // L'intro part quand le TITRE de la grille est bien à l'écran :
-            // la phrase tapée s'écrit sous les yeux, jamais hors champ.
-            const titleM = mobile ? mobile.querySelector('.exp-title') : null;
             if (titleM && 'IntersectionObserver' in window) {
                 const io = new IntersectionObserver((entries) => {
                     entries.forEach((en) => {
@@ -2904,5 +2963,6 @@
             }
         })();
     </script>
+</body>    </script>
 </body>
 </html>
