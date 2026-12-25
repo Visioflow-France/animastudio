@@ -52,6 +52,9 @@ type Route = {
      portée par la graisse. Et deux phrases d'accroche — ni plus, ni moins. */
   title: [string, string];
   pitch: string;
+  /* Le tarif d'entrée, affiché sur l'arrivée juste au-dessus de l'appel à
+     l'action : il éclaire le choix sans faire de bruit. */
+  price: string;
   /* Téléphone : la photo verticale d'origine. Grand écran : la photo large
      « vraie fenêtre » du service. */
   phone: View;
@@ -65,6 +68,7 @@ const ROUTES: Route[] = [
     title: ["Votre marque,", "en pleine lumière"],
     pitch:
       "Reels immersifs, photos de marque et formats courts pensés pour votre audience. Chaque publication devient une raison de vous choisir.",
+    price: "dès 1 800 CHF",
     phone: {
       img: "/images/fenetre-creation.jpg",
       depth: "/images/fenetre-creation-depth.png",
@@ -82,6 +86,7 @@ const ROUTES: Route[] = [
     title: ["Votre communauté", "prend de l'ampleur"],
     pitch:
       "Stratégie, contenus, publication, analyse : nous menons votre présence au quotidien. Vous veillez sur votre métier — votre audience, elle, ne décroche plus.",
+    price: "dès 2 200 CHF / mois",
     phone: {
       img: "/images/fenetre-reseaux.jpg",
       depth: "/images/fenetre-reseaux-depth.png",
@@ -99,6 +104,7 @@ const ROUTES: Route[] = [
     title: ["Votre événement,", "immortalisé en direct"],
     pitch:
       "Une équipe discrète capte chaque instant fort, du premier verre à la dernière lumière. Et l'aftermovie fait durer la soirée encore longtemps.",
+    price: "dès 1 500 CHF",
     phone: {
       img: "/images/fenetre-evenementiel.jpg",
       depth: "/images/fenetre-evenementiel-depth.png",
@@ -121,6 +127,7 @@ const ROUTES: Route[] = [
     title: ["Des images qui", "durent plus qu'un regard"],
     pitch:
       "Moodboard, lumière, retouche : chaque shooting est une pièce de direction artistique. Des images fortes qui installent votre marque dans la durée.",
+    price: "dès 1 500 CHF",
     phone: {
       img: "/images/fenetre-photoshoots.jpg",
       depth: "/images/fenetre-photoshoots-depth.png",
@@ -1190,7 +1197,7 @@ function TrackButton({ label, href, dark }: { label: string; href: string; dark?
     <a
       href={href}
       aria-label={label}
-      className="wsd-track relative inline-flex h-12 items-center overflow-hidden rounded-lg text-[15px] font-semibold"
+      className="wsd-track relative inline-flex h-12 items-center overflow-hidden rounded-full text-[15px] font-semibold"
       style={
         dark ? { backgroundColor: INK, color: "#fff" } : { backgroundColor: "#fff", color: INK }
       }
@@ -1220,6 +1227,9 @@ const EDGE_FADE = { maskImage: EDGE_MASK, WebkitMaskImage: EDGE_MASK };
 /* Le titre de l'arrivée est noir, posé sur une photo : une lumière très douce
    autour des lettres, qui ne se voit que là où la photo est sombre. */
 const HALO = "0 0 1px rgba(255,255,255,0.6), 0 0 0.12em rgba(255,255,255,0.48), 0 0 0.34em rgba(255,255,255,0.26)";
+/* Le même halo, allégé, pour les textes courants de l'arrivée (accroche,
+   retour) : la photo reste lisible, l'encre reste noire. */
+const HALO_SOFT = "0 0 1px rgba(255,255,255,0.7), 0 0 10px rgba(255,255,255,0.6), 0 0 24px rgba(255,255,255,0.35)";
 
 const GRAIN = `url("data:image/svg+xml,${encodeURIComponent(
   "<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>",
@@ -1233,11 +1243,11 @@ function Arrival({ show, route, onBack }: { show: boolean; route: Route | null; 
   });
   return (
     <div
-      className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-between px-5 pb-8 pt-[4.5rem] md:px-[6cqw] md:pb-[max(3.5rem,7svh)] md:pt-[max(4.5rem,8svh)]"
+      className="pointer-events-none absolute inset-0 z-30 flex flex-col px-6 pb-[max(1.75rem,3.5svh)] pt-[max(4.5rem,8svh)] md:px-[6cqw]"
       inert={!show}
     >
-      {/* De l'ombre, tout en bas : le texte blanc tient ainsi sur les photos
-          claires comme sur les sombres. */}
+      {/* Une clarté douce au centre : le bloc de texte noir tient sur la
+          photo, sans voile qui éteigne la vue. */}
       <motion.div
         aria-hidden
         className="wsd-scrim"
@@ -1245,7 +1255,9 @@ function Arrival({ show, route, onBack }: { show: boolean; route: Route | null; 
         animate={{ opacity: show ? 1 : 0 }}
         transition={{ duration: 1.1, ease: EASE, delay: show ? 0.2 : 0 }}
       />
-      <div className="relative">
+      {/* Tout au centre, dans l'ordre du regard : le nom, le titre, la
+          promesse, le tarif, puis un seul appel à l'action. */}
+      <div className="relative flex flex-1 flex-col items-center justify-center text-center">
         {route && (
           /* Le service qu'on a choisi, en toutes petites capitales. */
           <motion.p {...fade(0)} className="wsd-kicker">
@@ -1253,47 +1265,54 @@ function Arrival({ show, route, onBack }: { show: boolean; route: Route | null; 
           </motion.p>
         )}
         <h2
-          className="w-fit max-w-[11em] pb-[0.22em] text-[clamp(2.4rem,6.4cqw,5.5rem)] leading-[1.02] tracking-[-0.035em]"
-          style={{ color: ACCENT, ...EDGE_FADE }}
+          className="w-fit max-w-[12em] pb-[0.22em] text-[clamp(2rem,5cqw,4.4rem)] leading-[1.06] tracking-[-0.035em] [text-wrap:balance]"
+          style={{ color: ACCENT }}
         >
-          <MaskLine show={show} delay={0} reduce={false} className="font-light" halo>
+          <MaskLine show={show} delay={0.06} reduce={false} className="font-light" halo>
             {route ? route.title[0] : "Chaque service est"}
           </MaskLine>
-          <MaskLine show={show} delay={0.1} reduce={false} className="font-semibold" halo>
+          <MaskLine show={show} delay={0.16} reduce={false} className="font-semibold" halo>
             {route ? route.title[1] : "une fenêtre"}
           </MaskLine>
         </h2>
-      </div>
-      <div className="relative flex flex-col gap-6 text-white md:flex-row md:items-end md:justify-between">
-        <div className="flex flex-col items-start gap-5">
-          {/* Deux phrases, propres au service traversé : assez courtes pour
-              tenir d'un regard, assez accrocheuses pour donner envie d'un
-              rendez-vous. */}
-          <motion.p {...fade(0.3)} className="max-w-[24rem] text-[15px] leading-[1.6] md:text-[17px]">
-            {route
-              ? route.pitch
-              : "Un premier échange, un brief sous 24h, une proposition sous 48h. Sans engagement, sans surprise."}
-          </motion.p>
-          <motion.button
-            type="button"
-            className={`wsd-back ${show ? "pointer-events-auto" : ""}`}
-            onClick={onBack}
-            {...fade(0.5)}
-          >
-            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
-            Choisir une autre fenêtre
-          </motion.button>
-        </div>
+        <motion.p
+          {...fade(0.28)}
+          className="mt-6 max-w-[44ch] text-[15px] leading-[1.65] md:text-[16.5px]"
+          style={{ color: "rgba(0, 0, 0, 0.78)", textShadow: HALO_SOFT }}
+        >
+          {route
+            ? route.pitch
+            : "Un premier échange, un brief sous 24h, une proposition sous 48h. Sans engagement, sans surprise."}
+        </motion.p>
+        <motion.p
+          {...fade(0.36)}
+          className="mt-5 text-[12px] font-semibold uppercase tracking-[0.16em]"
+          style={{ color: "rgba(0, 0, 0, 0.62)", textShadow: HALO_SOFT }}
+        >
+          {route ? route.price : "Réponse sous 24h"}
+        </motion.p>
         <motion.div
-          {...fade(0.45)}
-          className={`flex flex-wrap items-center gap-x-5 gap-y-3 ${show ? "pointer-events-auto" : ""}`}
+          {...fade(0.44)}
+          className={`mt-9 ${show ? "pointer-events-auto" : ""}`}
         >
           <TrackButton
             label={route ? "Découvrir ce service" : "Demander un devis"}
             href={route?.href ?? "mailto:contact@anima.studio.ch"}
+            dark
           />
         </motion.div>
       </div>
+      {/* Le retour, tout en bas, seul et discret : c'est la sortie de
+          secours, pas une seconde proposition. */}
+      <motion.button
+        type="button"
+        className={`wsd-back mx-auto ${show ? "pointer-events-auto" : ""}`}
+        onClick={onBack}
+        {...fade(0.55)}
+      >
+        <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
+        Choisir une autre fenêtre
+      </motion.button>
     </div>
   );
 }
@@ -1381,18 +1400,19 @@ const STYLES = `
 /* Le nom du service au-dessus de chaque fenêtre : une seule ligne (jamais
    rognée par l'overflow de la rangée), centrée sur la fenêtre même quand le
    libellé dépasse sa largeur — text-align:center déborde des deux côtés de
-   façon symétrique. Il disparaît quand la caméra part. */
+   façon symétrique. Il disparaît quand la caméra part. Plus petit et plus
+   aéré que le titre : c'est une légende, pas un titre. */
 .wsd-winlabel {
   position: absolute;
-  bottom: calc(100% + 12px);
+  bottom: calc(100% + 16px);
   left: 0;
   right: 0;
   white-space: nowrap;
   text-align: center;
-  font-size: 15px;
+  font-size: 13.5px;
   line-height: 1.3;
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.02em;
   color: rgba(31, 35, 40, 0.88);
   pointer-events: none;
 }
@@ -1504,23 +1524,21 @@ const STYLES = `
 .wsd-track:hover .wsd-track-run, .wsd-track:focus-visible .wsd-track-run { transform: translateX(-50%); }
 .wsd-track:focus-visible { outline: 2px solid ${INK}; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .wsd-track-run { transition: none; } }
-/* L'arrivée : le nom du service en capitales au-dessus du titre, et le
-   chemin du retour, discret. Sur le titre noir et le nom du service, la
-   lumière douce de HALO ; en bas de l'écran, l'ombre du voile. */
+/* L'arrivée : une composition centrée posée sur la vue. Le voile est une
+   clarté — un halo blanc très doux, centré légèrement au-dessus du milieu,
+   qui assoit le bloc de texte noir sans jamais éteindre la photo. */
 .wsd-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    0deg,
-    rgba(8, 12, 16, 0.66) 0%,
-    rgba(8, 12, 16, 0.56) 16%,
-    rgba(8, 12, 16, 0.3) 33%,
-    rgba(8, 12, 16, 0.07) 49%,
-    rgba(8, 12, 16, 0) 59%
+  background: radial-gradient(
+    72% 62% at 50% 46%,
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(255, 255, 255, 0.3) 55%,
+    rgba(255, 255, 255, 0) 78%
   );
 }
 .wsd-kicker {
-  margin-bottom: 1.1rem;
+  margin-bottom: 1.4rem;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.2em;
@@ -1532,15 +1550,21 @@ const STYLES = `
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 13.5px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.82);
-  transition: color .25s ease;
+  color: rgba(0, 0, 0, 0.68);
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  transition: color .25s ease, background-color .25s ease;
 }
-.wsd-back:hover, .wsd-back:focus-visible { color: #fff; }
+.wsd-back:hover, .wsd-back:focus-visible { color: rgba(0, 0, 0, 0.95); background: rgba(255, 255, 255, 0.72); }
 .wsd-back svg { transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
 .wsd-back:hover svg { transform: translateX(-3px); }
-.wsd-back:focus-visible { outline: 2px solid #fff; outline-offset: 5px; border-radius: 4px; }
+.wsd-back:focus-visible { outline: 2px solid ${ACCENT}; outline-offset: 5px; border-radius: 4px; }
 
 /* ── Barre de navigation supérieure : même grammaire que le hero de l'accueil
    (logo à gauche, liens centrés, police Jost, même taille et même position).
@@ -1807,10 +1831,10 @@ export function WindowSeatServices() {
               style={{ color: ACCENT, ...EDGE_FADE }}
             >
               <MaskLine show={show} delay={0.1} reduce={still} className="font-light">
-                Quatre services,
+                Voyagez à travers
               </MaskLine>
               <MaskLine show={show} delay={0.2} reduce={still} className="font-semibold">
-                une vision
+                nos services
               </MaskLine>
             </h1>
             {still && (

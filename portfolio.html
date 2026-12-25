@@ -139,9 +139,9 @@
         .proj-section { background: #ffffff; padding: 72px 24px 120px; }
         .proj-grid {
             position: relative;
-            max-width: 980px; margin: 0 auto;
+            max-width: 760px; margin: 0 auto;
             display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 52px 30px;
+            gap: 44px 26px;
         }
         .project {
             display: block; color: inherit; text-decoration: none;
@@ -212,45 +212,21 @@
         .mini-pill:active { transform: scale(.96); }
         .mini-pill:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
 
-        /* ═══ FOOTER — minimalisme sur blanc pur : titre sobre en graisse légère, pilule CTA
-           contenue, liens sociaux discrets, puis le wordmark ANIMA STUDIO en gris pâle —
-           géant, débordant des deux bords de l'écran et s'estompant vers le bas, coiffé d'une
-           petite fleur (taille du wordmark INCHANGÉE). ═══ */
+        /* ═══ FOOTER — minimalisme sur blanc pur : liens sociaux discrets en tête,
+           puis le wordmark ANIMA STUDIO en gris pâle — géant, débordant des deux
+           bords de l'écran et s'estompant vers le bas, coiffé d'une petite fleur
+           (taille du wordmark INCHANGÉE). ═══ */
         .site-footer {
             position: relative; overflow: clip;
             background: #ffffff;
             color: #141414;
-            padding: clamp(56px, 6vw, 104px) 0 clamp(24px, 4vw, 72px);
+            padding: clamp(40px, 4vw, 68px) 0 clamp(24px, 4vw, 72px);
             text-align: center;
         }
-        .footer-title {
-            margin: 0 auto;
-            font-family: 'Inter', sans-serif; font-weight: 300;
-            font-size: clamp(20px, 2.3vw, 36px);
-            line-height: 1.25; letter-spacing: -0.02em;
-            color: #131313;
-        }
-        .footer-cta {
-            display: inline-flex; align-items: center; justify-content: center;
-            margin-top: clamp(20px, 2.4vw, 40px);
-            padding: 0 clamp(18px, 1.8vw, 32px);
-            height: clamp(34px, 2.6vw, 48px);
-            border: 0; border-radius: 999px; cursor: pointer;
-            background: linear-gradient(180deg, #474747 0%, #232323 55%, #1c1c1c 100%);
-            box-shadow: 0 10px 24px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.16);
-            color: #ffffff;
-            font-family: 'Inter', sans-serif; font-weight: 500;
-            font-size: clamp(12.5px, 0.95vw, 15px); letter-spacing: -0.01em;
-            transition: transform .25s ease, box-shadow .25s ease;
-        }
-        .footer-cta:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.16); }
-        .footer-cta:active { transform: scale(.97); }
-        .footer-cta:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
         .footer-social {
             display: flex; justify-content: center; align-items: baseline;
             flex-wrap: wrap;
             gap: clamp(14px, 3vw, 56px);
-            margin-top: clamp(40px, 5vw, 88px);
             padding: 0 24px;
         }
         .footer-social a {
@@ -286,8 +262,8 @@
         }
         /* ── Mobile : mêmes proportions, tailles clampées ; le wordmark suit la largeur ── */
         @media (max-width: 767px) {
-            .site-footer { padding-top: 72px; }
-            .footer-social { gap: 18px 30px; margin-top: 64px; }
+            .site-footer { padding-top: 52px; }
+            .footer-social { gap: 18px 30px; }
         }
 
                 /* ── Contenu du panneau RÉSERVATION (blanc, filets bas, pilule noire) ── */
@@ -494,7 +470,9 @@
             overflow: hidden;
             touch-action: none;
         }
-        .intro-track { height: 250vh; }
+        /* Piste volontairement courte : ~90vh de défilement suffisent —
+           la lumière monte vite, la phrase arrive tôt. */
+        .intro-track { height: 190vh; }
         /* Écran cinéma : la barre de défilement s'efface pendant l'intro */
         body.intro-live #page-shell { scrollbar-width: none; }
         body.intro-live #page-shell::-webkit-scrollbar { width: 0; height: 0; }
@@ -602,12 +580,10 @@
 
     </main>
 
-    <!-- ═══════════════ FOOTER — grille éditoriale de studio + mot-symbole géant ═══════════════ -->
+    <!-- ═══════════════ FOOTER — réseaux + mot-symbole géant (l'appel à l'action
+         vit déjà dans le CTA final, au-dessus : le footer reste silencieux) ═══════════════ -->
     <footer class="site-footer">
-        <h2 class="footer-title reveal">Votre projet mérite un cadre solide</h2>
-        <button type="button" class="footer-cta reveal" style="transition-delay:.08s" onclick="openDrawer(event)">Prendre rendez-vous</button>
-
-        <nav class="footer-social reveal" style="transition-delay:.16s" aria-label="Réseaux sociaux">
+        <nav class="footer-social reveal" style="transition-delay:.08s" aria-label="Réseaux sociaux">
             <!-- profils à relier quand les comptes sont prêts -->
             <a href="#">YouTube</a>
             <a href="#">TikTok</a>
@@ -615,7 +591,7 @@
             <a href="mailto:contact@anima.studio.ch">Email</a>
         </nav>
 
-        <div class="footer-mark reveal" style="transition-delay:.24s" aria-hidden="true">
+        <div class="footer-mark reveal" style="transition-delay:.14s" aria-hidden="true">
             <svg class="footer-mark-flower" viewBox="0 0 48 48" aria-hidden="true">
                 <g fill="#d8d5cf">
                     <ellipse cx="24" cy="12" rx="5.5" ry="9"/>
@@ -645,8 +621,8 @@
             <p style="color:rgba(255,255,255,.5)">pour révéler nos projets</p>
         </div>
         <div class="sgr-text sgr-after">
-            <p style="color:#000000">Nos réalisations</p>
-            <p class="serif-line" style="color:rgba(0,0,0,.55)">prennent la lumière</p>
+            <p style="color:#000000">Ils nous ont</p>
+            <p class="serif-line" style="color:rgba(0,0,0,.55)">fait confiance</p>
         </div>
     </div>
 
