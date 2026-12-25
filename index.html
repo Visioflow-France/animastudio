@@ -435,7 +435,37 @@
         .exp-section.exp-intro .exp-bigword,
         .exp-mobile.exp-intro .exp-sub,
         .exp-mobile.exp-intro .exp-strip,
-        .exp-mobile.exp-intro .exp-cta-btn { opacity: 0 !important; }
+        .exp-mobile.exp-intro .exp-cta-btn,
+        .exp-section.exp-intro .exp-sectitle,
+        .exp-mobile.exp-intro .exp-sectitle { opacity: 0 !important; }
+
+        /* Titre de section « Des services pensés pour votre image » — même voix
+           (Inter, light + strong, même chasse et même échelle) que « Ils ont
+           choisi Anima Studio ». Il entre quand l'intro est finie. */
+        .exp-sectitle {
+            position: absolute; left: 50%; top: 15.5vh;
+            transform: translate(-50%, calc(-50% + 22px));
+            margin: 0; width: max-content; max-width: 90vw;
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(34px, 4.7vw, 72px);
+            line-height: 1.12; letter-spacing: -.03em;
+            text-align: center; text-wrap: balance;
+            color: #131313; white-space: normal;
+            opacity: 0; pointer-events: none;
+            transition: opacity 1s ease .05s, transform 1.15s cubic-bezier(.16, 1, .3, 1) .05s;
+        }
+        .exp-sectitle .st-light { font-weight: 300; }
+        .exp-sectitle .st-strong { font-weight: 600; }
+        .exp-intro-done .exp-sectitle {
+            opacity: 1;
+            transform: translate(-50%, -50%);
+        }
+        .exp-mobile .exp-sectitle {
+            position: static; transform: none;
+            margin: 8px auto 0;
+            font-size: clamp(28px, 7.6vw, 40px);
+        }
+        .exp-mobile.exp-intro-done .exp-sectitle { opacity: 1; transform: none; }
         .exp-section.exp-intro .exp-title { opacity: 0; }
         .exp-mobile.exp-intro .exp-title { opacity: 0; }
         /* Après l'intro : le titre n'existe plus */
@@ -665,7 +695,7 @@
         .real-section {
             position: relative; z-index: 0; overflow: hidden;
             background: #ffffff; color: #131313;
-            padding: clamp(60px, 5.5vw, 88px) clamp(24px, 5vw, 64px) clamp(60px, 5.5vw, 80px);
+            padding: clamp(130px, 11vw, 200px) clamp(24px, 5vw, 64px) clamp(60px, 5.5vw, 80px);
         }
         .real-container { max-width: 980px; margin: 0 auto; }
 
@@ -743,7 +773,7 @@
 
         /* Écrans étroits : une carte par ligne, recadrage 16:10 (via <picture>) */
         @media (max-width: 810px) {
-            .real-section { padding: 52px 20px 60px; }
+            .real-section { padding: 120px 20px 60px; }
             .real-title { font-size: clamp(28px, 7.6vw, 40px); }
             .real-grid { grid-template-columns: 1fr; gap: 30px; margin-top: 28px; }
             .real-card-meta { padding-top: 13px; }
@@ -1403,6 +1433,7 @@
             <div class="exp-pin">
                 <h2 class="exp-title">Quatre expertises</h2>
                 <p class="exp-sub">Une seule exigence, <em>la perfection</em></p>
+                <h2 class="exp-sectitle" id="exp-sectitle"><span class="st-light">Des services pensés</span> <span class="st-strong">pour votre image</span></h2>
 
                 <!-- Mot géant d'arrière-plan, synchronisé avec la capsule (décoratif) -->
                 <div class="exp-bigword" aria-hidden="true">
@@ -1439,6 +1470,7 @@
 
             <div class="exp-mobile">
                 <h2 class="exp-title reveal">Quatre expertises</h2>
+                <h2 class="exp-sectitle reveal">Des services pensés <strong>pour votre image</strong></h2>
                 <p class="exp-sub reveal" style="transition-delay:.08s">Une seule exigence, <em>la perfection</em></p>
                 <div id="exp-strip" class="exp-strip reveal" style="transition-delay:.16s" role="list">
                     <div class="exp-item" role="listitem">
@@ -1625,9 +1657,6 @@
                 <circle cx="2.6" cy="10.5" r="2.1" fill="currentColor" stroke="none"/>
                 <circle cx="2.6" cy="18.5" r="2.1" fill="currentColor" stroke="none"/>
             </svg>
-        </button>
-        <button type="button" class="dock-pill" onclick="openDrawer(event)">
-            <span class="dock-pill-label">Contact</span>
         </button>
         <button type="button" class="dock-btn" onclick="openDrawer(event)" aria-label="Prendre rendez-vous" style="--by:110px; --br:-90deg; --d:1.2s">
             <svg width="18" height="12" viewBox="0 0 35 24" fill="currentColor" aria-hidden="true">
@@ -2127,10 +2156,10 @@
                     const introDone = !!(intro && intro.done);
                     const rvRaw = intro ? (typeof intro.rv === "number" ? intro.rv : 1) : 1;
                     const rvs = smooth(clamp01(rvRaw));
-                    const Lc = introDone ? 0.365 : 0.307;
-                    const Ld = introDone ? 0.435 : 0.375;
-                    const Lv = introDone ? 0.665 : 0.62;
-                    const Lb = introDone ? 0.78 : 0.75;
+                    const Lc = introDone ? 0.335 : 0.307;
+                    const Ld = introDone ? 0.398 : 0.375;
+                    const Lv = introDone ? 0.635 : 0.62;
+                    const Lb = introDone ? 0.745 : 0.75;
 
                     const now = performance.now();
                     const dt = Math.min(0.05, lastNow ? (now - lastNow) / 1000 : 0.016);
@@ -2846,8 +2875,8 @@
                 timers.push(setTimeout(() => typed.classList.add('out'), 120));
                 timers.push(setTimeout(() => title.classList.add('intro-out'), 300));
                 timers.push(setTimeout(() => {
-                    seal();                 // masque levé : le scrub passe à la composition sans surtitre
-                    startRevealRamp();      // rangée, description, image, mot géant montent en fondu
+                    seal();                 // masque levé : le titre de section entre, puis la rampe
+                    timers.push(setTimeout(startRevealRamp, 300));
                     timers.push(setTimeout(() => { typed.remove(); }, 650));
                 }, 640));
             }
@@ -2901,7 +2930,7 @@
                                 timers.push(setTimeout(() => titleM.classList.add('intro-out'), 300));
                                 timers.push(setTimeout(() => {
                                     seal();
-                                    startRevealRamp();
+                                    timers.push(setTimeout(startRevealRamp, 300));
                                     timers.push(setTimeout(() => { typed.remove(); }, 650));
                                 }, 640));
                             }, 950));
@@ -2947,8 +2976,13 @@
                 tick = true;
                 requestAnimationFrame(() => { tick = false; checkDesktop(); });
             }
+            const placeSectitle = () => {
+                const st = document.getElementById('exp-sectitle');
+                if (st) st.style.top = (window.innerHeight * 0.155).toFixed(1) + 'px';
+            };
             shell.addEventListener('scroll', onScroll, { passive: true });
-            window.addEventListener('resize', onScroll);
+            window.addEventListener('resize', () => { onScroll(); placeSectitle(); });
+            placeSectitle();
             checkDesktop();
 
             if (titleM && 'IntersectionObserver' in window) {
