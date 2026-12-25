@@ -421,6 +421,51 @@
         }
         .exp-desc-text { display: inline-block; transition: opacity .13s ease, transform .13s ease; }
         .exp-desc-text.swap { opacity: 0; transform: translateY(7px); }
+
+        /* ═══ ENTRÉE EN SCÈNE DE « QUATRE EXPERTISES » — le titre arrive posé, la phrase
+           s'écrit lettre à lettre comme sur un clavier, puis les deux s'effacent et
+           laissent la section ouvrir sa chorégraphie (le morph du scrub reprend là où
+           l'intro s'arrête : le titre remonte en surtitre, la rangée et l'image montent). ═══ */
+        .exp-section.exp-intro .exp-sub,
+        .exp-section.exp-intro .exp-chips,
+        .exp-section.exp-intro .exp-desc,
+        .exp-section.exp-intro .exp-visual,
+        .exp-section.exp-intro .exp-bigword { opacity: 0 !important; }
+        .exp-section.exp-intro .exp-title { opacity: 0; }
+        .exp-section.exp-intro .exp-title.intro-in,
+        .exp-mobile.exp-intro .exp-title.intro-in {
+            animation: exp-title-in .85s cubic-bezier(.16, 1, .3, 1) both;
+        }
+        @keyframes exp-title-in {
+            from { opacity: 0; transform: translate(-50%, -50%) translateY(30px); filter: blur(10px); }
+            to   { opacity: 1; transform: translate(-50%, -50%); filter: blur(0); }
+        }
+        .exp-mobile.exp-intro .exp-sub,
+        .exp-mobile.exp-intro .exp-strip,
+        .exp-mobile.exp-intro .exp-cta-btn { opacity: 0 !important; transition: none !important; }
+        .exp-mobile .exp-typed { margin: 12px auto 0; }
+
+        .exp-typed {
+            font-family: 'Montserrat', sans-serif; font-weight: 500;
+            font-size: clamp(13px, 1.05vw, 17px);
+            letter-spacing: -0.01em; color: #131313;
+            white-space: nowrap; opacity: 0; pointer-events: none;
+            transition: opacity .5s ease, transform .65s cubic-bezier(.32,.72,0,1), filter .5s ease;
+        }
+        .exp-pin .exp-typed {
+            position: absolute; left: 50%; transform: translate(-50%, -50%);
+        }
+        .exp-typed.intro-in { opacity: 1; }
+        .exp-typed.out { opacity: 0; transform: translate(-50%, calc(-50% - 22px)); filter: blur(7px); }
+        .exp-mobile .exp-typed.out { transform: translateY(-16px); }
+        .exp-typed em { font-style: italic; font-weight: 600; }
+        .exp-caret {
+            display: inline-block; width: 2px; height: 1.02em;
+            margin-left: 4px; vertical-align: -0.14em;
+            background: #131313;
+            animation: exp-caret .85s steps(1) infinite;
+        }
+        @keyframes exp-caret { 50% { opacity: 0; } }
         /* Illustrations sans fond : glissent et se fondent l'une dans l'autre au fil du scroll */
         .exp-visual {
             width: 0; height: 0; /* simple origine : les illustrations sont centrées dessus */
@@ -909,22 +954,24 @@
            scaleX/scaleY) et les 2 boutons latéraux convergent depuis le centre en
            blur + rotation ±90°, en cascade (delays 1.05s → 1.2s), easing [.32,.72,0,1]. */
         #float-dock {
-            position: fixed; left: 50%;
-            bottom: max(2rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem));
-            z-index: 40; display: none; align-items: flex-end; gap: 6px;
-            transform: translate(-50%, 800px); opacity: 0;
+            position: fixed; right: clamp(10px, 1.2vw, 20px);
+            top: 50%;
+            z-index: 40; display: none;
+            flex-direction: column; align-items: center; gap: 8px;
+            transform: translate(150px, -50%); opacity: 0;
             will-change: transform, opacity;
         }
         #float-dock.is-in { display: flex; animation: dock-rise 1.1s both; }
         @media (min-width: 640px) { #float-dock.is-in { gap: 12px; } }
 
-        /* Montée du dock : courbes de l'original (easeOut / linéaire / easeIn par segment) */
+        /* Entrée du dock : il glisse depuis le bord droit avec overshoot,
+           mêmes courbes que l'original (easeOut / linéaire / easeIn par segment) */
         @keyframes dock-rise {
-            0%  { transform: translate(-50%, 800px); opacity: 0; animation-timing-function: cubic-bezier(0, 0, .58, 1); }
+            0%  { transform: translate(150px, -50%); opacity: 0; animation-timing-function: cubic-bezier(0, 0, .58, 1); }
             13% { opacity: 1; }
-            40% { transform: translate(-50%, -60px); animation-timing-function: linear; }
-            58% { transform: translate(-50%, -60px); animation-timing-function: cubic-bezier(.42, 0, 1, 1); }
-            80%, 100% { transform: translate(-50%, 0); opacity: 1; }
+            40% { transform: translate(-16px, -50%); animation-timing-function: linear; }
+            58% { transform: translate(-16px, -50%); animation-timing-function: cubic-bezier(.42, 0, 1, 1); }
+            80%, 100% { transform: translate(0, -50%); opacity: 1; }
         }
 
         .dock-btn {
@@ -939,7 +986,7 @@
             animation-delay: var(--d, 1s);
         }
         @keyframes dock-btn-in {
-            from { opacity: 0; transform: translate(var(--bx, 0px), 0) scale(.3) rotate(var(--br, 90deg)); filter: blur(12px); }
+            from { opacity: 0; transform: translate(0, var(--by, 0px)) scale(.3) rotate(var(--br, 90deg)); filter: blur(12px); }
             to   { opacity: 1; transform: none; filter: blur(0); }
         }
         .dock-btn svg { transition: transform .25s ease; }
@@ -979,6 +1026,41 @@
 
         .dock-btn:focus-visible, .dock-pill:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
 
+        /* ── Sommaire du site : popover à gauche de la nav verticale ── */
+        .dock-menu {
+            position: absolute; right: calc(100% + 16px); top: 50%;
+            min-width: 250px;
+            background: #ffffff; color: #131313;
+            border-radius: 20px; overflow: hidden;
+            box-shadow: 0 30px 80px -30px rgba(0,0,0,.45);
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transform: translateY(-50%) translateX(16px) scale(.96);
+            transform-origin: 100% 50%;
+            transition: opacity .3s ease, transform .5s cubic-bezier(.32,.72,0,1), visibility 0s linear .5s;
+        }
+        .dock-menu.open {
+            opacity: 1; visibility: visible; pointer-events: auto;
+            transform: translateY(-50%) translateX(0) scale(1);
+            transition: opacity .3s ease, transform .5s cubic-bezier(.32,.72,0,1);
+        }
+        .dock-menu a {
+            display: flex; align-items: baseline; gap: 14px;
+            padding: 15px 20px; text-decoration: none;
+            border-bottom: 1px solid rgba(19,19,19,.07);
+            transition: background-color .2s ease;
+        }
+        .dock-menu a:last-child { border-bottom: 0; }
+        .dock-menu a:hover { background: rgba(19,19,19,.04); }
+        .dock-menu .n { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 11px; color: rgba(19,19,19,.32); flex: none; }
+        .dock-menu .w { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 15.5px; letter-spacing: -.2px; color: rgba(19,19,19,.78); transition: color .2s ease, transform .3s cubic-bezier(.16,1,.3,1); }
+        .dock-menu .arr { margin-left: auto; color: rgba(19,19,19,.3); transition: color .2s ease, transform .3s ease; }
+        .dock-menu a:hover .w, .dock-menu a:focus-visible .w { color: #FF4D00; transform: translateX(6px); }
+        .dock-menu a:hover .arr, .dock-menu a:focus-visible .arr { color: #FF4D00; transform: translate(3px, -3px); }
+        .dock-menu a:focus-visible { outline: none; }
+        .dock-menu a[aria-current="page"] .n { color: #FF4D00; }
+        .dock-menu a[aria-current="page"] .w { color: #131313; font-weight: 600; }
+        .dock-menu a:focus-visible { outline: none; box-shadow: inset 0 0 0 2px #FF4D00; }
+
         /* ═══ BOUTON « DÉCOUVRIR CE SERVICE » — posé dans la scène épinglée de la section
            « Quatre expertises » : il tient sa place, centré en bas de l'écran, sans aucune
            animation ni déplacement au défilement, et quitte l'écran avec la section. ═══ */
@@ -1007,7 +1089,7 @@
 
         /* Mouvement réduit : le dock apparaît sans chorégraphie */
         @media (prefers-reduced-motion: reduce) {
-            #float-dock.is-in { animation: none; transform: translate(-50%, 0); opacity: 1; }
+            #float-dock.is-in { animation: none; transform: translate(0, -50%); opacity: 1; }
             #float-dock.is-in .dock-btn { animation: none; opacity: 1; transform: none; filter: none; }
             #float-dock.is-in .dock-pill { animation: none; width: 148px; border-radius: 999px; }
             #float-dock.is-in .dock-pill-label { animation: none; opacity: 1; }
@@ -1502,24 +1584,42 @@
         </div>
     </footer>
 
-    <!-- ═══════════════ DOCK FLOTTANT — actions rapides en bas d'écran (chorégraphie portée de tekiyo.eu) ═══════════════
-         Trois bulles équilibrées autour de la pilule : WhatsApp à gauche · Contact (pilule centrale) ·
-         Caméra (rendez-vous) à droite. Dans le shell : il recule et flotte avec la page quand un panneau s'ouvre. -->
-    <nav id="float-dock" aria-label="Actions rapides">
-        <a class="dock-btn" href="https://wa.me/41790000000" target="_blank" rel="noopener noreferrer"
-           aria-label="WhatsApp" style="--bx:110px; --br:90deg; --d:1.15s">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/>
+    <!-- ═══════════════ NAV VERTICALE FLOTTANTE — à droite, centrée (chorégraphie portée de tekiyo.eu) ═══════════════
+         Sommaire du site (popover vers les pages) · Contact (pilule centrale) · Caméra (rendez-vous).
+         Dans le shell : il recule et flotte avec la page quand un panneau s'ouvre. -->
+    <nav id="float-dock" aria-label="Navigation rapide">
+        <button type="button" class="dock-btn" id="dock-sommaire" aria-haspopup="true" aria-expanded="false"
+                aria-label="Sommaire du site" style="--by:-110px; --br:90deg; --d:1.15s">
+            <svg width="17" height="15" viewBox="0 0 24 21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <line x1="9" y1="2.5" x2="23" y2="2.5"/>
+                <line x1="9" y1="10.5" x2="23" y2="10.5"/>
+                <line x1="9" y1="18.5" x2="23" y2="18.5"/>
+                <circle cx="2.6" cy="2.5" r="2.1" fill="currentColor" stroke="none"/>
+                <circle cx="2.6" cy="10.5" r="2.1" fill="currentColor" stroke="none"/>
+                <circle cx="2.6" cy="18.5" r="2.1" fill="currentColor" stroke="none"/>
             </svg>
-        </a>
+        </button>
         <button type="button" class="dock-pill" onclick="openDrawer(event)">
             <span class="dock-pill-label">Contact</span>
         </button>
-        <button type="button" class="dock-btn" onclick="openDrawer(event)" aria-label="Prendre rendez-vous" style="--bx:-110px; --br:-90deg; --d:1.2s">
+        <button type="button" class="dock-btn" onclick="openDrawer(event)" aria-label="Prendre rendez-vous" style="--by:110px; --br:-90deg; --d:1.2s">
             <svg width="18" height="12" viewBox="0 0 35 24" fill="currentColor" aria-hidden="true">
                 <path d="M5.60547 23.4805C2.67969 23.4805 0.984375 21.9082 0.984375 19.0234V5.50195C0.984375 2.63086 2.77539 0.976562 5.60547 0.976562H20.125C23.0508 0.976562 24.6367 2.63086 24.6367 5.50195V18.9551C24.6367 21.8262 22.9414 23.4805 20.0156 23.4805H5.60547ZM26.6328 16.5898V7.92188L31.3359 3.875C31.8965 3.38281 32.4844 3.08203 33.0449 3.08203C34.1523 3.08203 34.9043 3.875 34.9043 5.06445V19.4473C34.9043 20.6367 34.1523 21.4297 33.0449 21.4297C32.4844 21.4297 31.8965 21.1289 31.3359 20.6504L26.6328 16.5898Z"/>
             </svg>
         </button>
+
+        <!-- Sommaire : changer de page depuis la nav -->
+        <div class="dock-menu" id="dock-menu" aria-hidden="true">
+            <a href="index.html" aria-current="page">
+                <span class="n">01</span><span class="w">Accueil</span><span class="arr">→</span>
+            </a>
+            <a href="/services/">
+                <span class="n">02</span><span class="w">Services</span><span class="arr">→</span>
+            </a>
+            <a href="portfolio.html">
+                <span class="n">03</span><span class="w">Portfolio</span><span class="arr">→</span>
+            </a>
+        </div>
     </nav>
 
     </div><!-- /#page-shell -->
@@ -1726,6 +1826,30 @@
             }, { passive: true });
             window.addEventListener('resize', updateDockZone);
             updateDockZone();
+
+            // ── Sommaire : le popover qui permet de changer de page depuis la nav ──
+            const sommaireBtn = document.getElementById('dock-sommaire');
+            const sommaireMenu = document.getElementById('dock-menu');
+            if (sommaireBtn && sommaireMenu) {
+                let menuOpen = false;
+                const setOpen = (x) => {
+                    menuOpen = x;
+                    sommaireMenu.classList.toggle('open', x);
+                    sommaireMenu.setAttribute('aria-hidden', String(!x));
+                    sommaireBtn.setAttribute('aria-expanded', String(x));
+                };
+                sommaireBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    setOpen(!menuOpen);
+                });
+                document.addEventListener('click', (e) => {
+                    if (menuOpen && !sommaireMenu.contains(e.target)) setOpen(false);
+                });
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && menuOpen) { setOpen(false); sommaireBtn.focus(); }
+                });
+                sommaireMenu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+            }
         })();
 
         // ── HERO : naissance à l'arrivée sur la page (le layout est 100% CSS fluide) ──
@@ -1966,12 +2090,20 @@
                     const vw = (shell && shell.clientWidth) || window.innerWidth;
                     const vh = window.innerHeight;
 
+                    // L'intro joue : la chorégraphie reste à son état posé ; elle est jouée :
+                    // le morph est considéré acquis — le scrub ouvre sur le carrousel.
+                    const intro = window.__expIntro || null;
+                    const introOn = !!(intro && intro.active);
+                    const introDone = !!(intro && intro.done);
+
                     const now = performance.now();
                     const dt = Math.min(0.05, lastNow ? (now - lastNow) / 1000 : 0.016);
                     lastNow = now;
                     cur.t += (t - cur.t) * (1 - Math.exp(-9 * dt));
                     if (Math.abs(t - cur.t) < 0.0005) cur.t = t;
-                    const ts = cur.t;
+                    let ts = cur.t;
+                    if (introOn) ts = 0;
+                    else if (introDone) ts = 0.30 + ts * 0.70;
 
                     // 7 % d'accueil posé, puis morph sur 23 % du scroll (titre → surtitre, image monte)
                     const m = smooth(clamp01((ts - 0.07) / 0.23));
@@ -2000,7 +2132,7 @@
                     // sous-titre : présent en A, effacé plus vite que le reste pour ne pas
                     // croiser la rangée des expertises qui monte à son emplacement
                     subEl.style.top = lerp(vh * 0.505, vh * 0.30, m).toFixed(1) + 'px';
-                    subEl.style.opacity = (1 - smooth(clamp01(m * 1.6))).toFixed(2);
+                    subEl.style.opacity = (introOn ? 0 : (1 - smooth(clamp01(m * 1.6)))).toFixed(2);
 
                     // description de l'expertise : invisible en A, monte à son slot en B
                     expDescEl.style.top = lerp(vh * 0.72, vh * 0.375, m).toFixed(1) + 'px';
@@ -2593,5 +2725,184 @@
     <script src="particle-agent.js" defer></script>
     <!-- Mascotte Yeti du footer (three.js, chargé en lazy quand le footer approche) -->
     <script type="module" src="mascotte-footer.js"></script>
+    <script>
+        // ── « Quatre expertises » : entrée en scène ──────────────────────────
+        // À l'arrivée sur la section : le titre arrive posé, la phrase s'écrit
+        // lettre à lettre (comme quelqu'un qui tape), les deux s'effacent —
+        // et la chorégraphie du scrub ouvre sur les quatre expertises, son
+        // morph considéré comme acquis. Une seule fois par chargement.
+        (function () {
+            'use strict';
+            const shell = document.getElementById('page-shell');
+            const section = document.getElementById('expertises');
+            const pin = section ? section.querySelector('.exp-pin') : null;
+            const title = pin ? pin.querySelector('.exp-title') : null;
+            const mobile = section ? section.querySelector('.exp-mobile') : null;
+            const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!shell || !section) return;
+
+            window.__expIntro = { active: false, done: false };
+            if (reduce) { section.classList.add('exp-intro-done'); window.__expIntro.done = true; return; }
+
+            const NORM = 'Une seule exigence, ';
+            const ITAL = 'la perfection';
+            const TYPE_MS = 36;
+
+            let played = false, active = false, timers = [];
+
+            function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+            function buildTyped() {
+                const el = document.createElement('p');
+                el.className = 'exp-typed';
+                el.setAttribute('aria-hidden', 'true');
+                el.innerHTML = '<span class="t-n"></span><em class="t-i"></em><span class="exp-caret" aria-hidden="true"></span>';
+                return el;
+            }
+
+            function typeInto(el, done) {
+                const nEl = el.querySelector('.t-n');
+                const iEl = el.querySelector('.t-i');
+                let i = 0, j = 0;
+                (function step() {
+                    if (!active) return;
+                    if (i < NORM.length) { nEl.textContent += NORM[i++]; timers.push(setTimeout(step, TYPE_MS)); }
+                    else if (j < ITAL.length) { iEl.textContent += ITAL[j++]; timers.push(setTimeout(step, TYPE_MS)); }
+                    else if (done) done();
+                })();
+            }
+
+            function seal() {
+                section.classList.add('exp-intro-done');
+                section.classList.remove('exp-intro');       // lève le masque : la section s'ouvre
+                if (mobile) mobile.classList.remove('exp-intro');
+                window.__expIntro.active = false;
+                window.__expIntro.done = true;
+                shell.classList.remove('exp-lock');
+                shell.style.overflow = '';
+                active = false;
+            }
+
+            // ── Desktop : la section épinglée ──
+            function startDesktop() {
+                active = true; played = true;
+                window.__expIntro.active = true;
+                section.classList.add('exp-intro');
+                shell.classList.add('exp-lock');   // le défilement guidé s'arrête
+                shell.style.overflow = 'hidden';   // et le défilement natif aussi
+
+                const typed = buildTyped();
+                typed.style.top = (window.innerHeight * 0.505).toFixed(1) + 'px';
+                pin.appendChild(typed);
+
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    title.classList.add('intro-in');
+                    timers.push(setTimeout(() => {
+                        typed.classList.add('intro-in');
+                        typeInto(typed, () => {
+                            timers.push(setTimeout(() => {
+                                typed.classList.add('hold');
+                                timers.push(setTimeout(() => {
+                                    // les deux lignes s'effacent, puis le scrub ouvre la section
+                                    typed.classList.add('out');
+                                    timers.push(setTimeout(() => {
+                                        title.classList.remove('intro-in');
+                                        seal();
+                                        typed.remove();
+                                    }, 620));
+                                }, 950));
+                            }, 120));
+                        });
+                    }, 800));
+                }));
+            }
+
+            // ── Mobile : la grille en flux, même séquence ──
+            function startMobile() {
+                active = true; played = true;
+                window.__expIntro.active = true;
+                mobile.classList.add('exp-intro');
+                shell.classList.add('exp-lock');
+                shell.style.overflow = 'hidden';
+
+                const typed = buildTyped();
+                const titleM = mobile.querySelector('.exp-title');
+                const subM = mobile.querySelector('.exp-sub');
+                mobile.insertBefore(typed, subM);
+
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    titleM.classList.add('intro-in');
+                    timers.push(setTimeout(() => {
+                        typed.classList.add('intro-in');
+                        typeInto(typed, () => {
+                            timers.push(setTimeout(() => {
+                                typed.classList.add('hold');
+                                timers.push(setTimeout(() => {
+                                    typed.classList.add('out');
+                                    timers.push(setTimeout(() => {
+                                        titleM.classList.remove('intro-in');
+                                        seal();
+                                        typed.remove();
+                                    }, 620));
+                                }, 950));
+                            }, 120));
+                        });
+                    }, 800));
+                }));
+            }
+
+            function cancel() {
+                if (!active) return;
+                clearTimers();
+                active = false; played = true;
+                window.__expIntro.active = false;
+                window.__expIntro.done = true; // l'intro est sautée : morph acquis
+                const t = section.querySelector('.exp-typed');
+                if (t) t.remove();
+                const m = mobile ? mobile.querySelector('.exp-typed') : null;
+                if (m) m.remove();
+                if (title) title.classList.remove('intro-in');
+                section.classList.add('exp-intro-done');
+                section.classList.remove('exp-intro');
+                if (mobile) mobile.classList.add('exp-intro-done');
+                if (mobile) mobile.classList.remove('exp-intro');
+                shell.classList.remove('exp-lock');
+                shell.style.overflow = '';
+            }
+
+            // Déclencheurs : l'épingle desktop s'engage (arrivée posée) ;
+            // la grille mobile entre dans le viewport.
+            function checkDesktop() {
+                if (played) return;
+                const rect = section.getBoundingClientRect();
+                const vh = window.innerHeight;
+                if (rect.top <= 2 && rect.top > -vh * 0.30) startDesktop();
+                else if (rect.top <= -vh * 0.30) cancel();
+            }
+            let tick = false;
+            function onScroll() {
+                if (tick || played) return;
+                tick = true;
+                requestAnimationFrame(() => { tick = false; checkDesktop(); });
+            }
+            shell.addEventListener('scroll', onScroll, { passive: true });
+            window.addEventListener('resize', onScroll);
+            checkDesktop();
+
+            // L'intro part quand le TITRE de la grille est bien à l'écran :
+            // la phrase tapée s'écrit sous les yeux, jamais hors champ.
+            const titleM = mobile ? mobile.querySelector('.exp-title') : null;
+            if (titleM && 'IntersectionObserver' in window) {
+                const io = new IntersectionObserver((entries) => {
+                    entries.forEach((en) => {
+                        if (en.isIntersecting && !played) { io.disconnect(); startMobile(); }
+                    });
+                }, { threshold: 0.4 });
+                io.observe(titleM);
+            } else if (mobile) {
+                played = true;
+            }
+        })();
+    </script>
 </body>
 </html>
