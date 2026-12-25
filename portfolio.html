@@ -133,53 +133,61 @@
         .filter-btn.is-active { color: #131313; font-weight: 500; border-bottom-color: #131313; }
         .filter-btn:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
 
-        /* ── Grille projets — vignettes au relief doux (esprit Apple) : coins généreux, ombre
-           diffuse très légère qui s'approfondit au survol, léger soulèvement ; légendes centrées
-           SOUS l'image (pas de dégradé ni de texte posé sur la photo) ── */
+        /* ── Grille projets — deux cartes côte à côte, esthétique éditoriale :
+           le nom et l'invitation sont posés SUR l'image (dégradés haut/bas
+           pour la lisibilité), comme les cartes de la référence. ── */
         .proj-section { background: #ffffff; padding: 72px 24px 120px; }
         .proj-grid {
             position: relative;
-            max-width: 760px; margin: 0 auto;
+            max-width: 1080px; margin: 0 auto;
             display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 44px 26px;
+            gap: 30px;
         }
         .project {
             display: block; color: inherit; text-decoration: none;
             transition: opacity .45s ease, transform .45s cubic-bezier(.16,1,.3,1);
         }
         .project.is-hidden { opacity: 0; transform: scale(.97); pointer-events: none; position: absolute; visibility: hidden; }
-        .project--wide { grid-column: 1 / -1; }
         .proj-fig {
-            margin: 0; border-radius: 24px; overflow: hidden;
-            aspect-ratio: 4 / 5; background: #ffffff;
+            position: relative; margin: 0; border-radius: 20px; overflow: hidden;
+            aspect-ratio: 1.6 / 1; background: #101013;
             box-shadow: 0 1px 2px rgba(19,19,19,.05), 0 28px 64px -38px rgba(19,19,19,.30);
             transition: transform .5s cubic-bezier(.16,1,.3,1), box-shadow .5s cubic-bezier(.16,1,.3,1);
         }
-        .project--wide .proj-fig { aspect-ratio: 16 / 10; }
         .proj-fig img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .7s cubic-bezier(.16,1,.3,1); }
         .project:hover .proj-fig {
             transform: translateY(-5px);
             box-shadow: 0 2px 4px rgba(19,19,19,.05), 0 40px 84px -40px rgba(19,19,19,.38);
         }
-        .project:hover .proj-fig img { transform: scale(1.02); }
-        .project:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; border-radius: 24px; }
-        .proj-cap { margin-top: 20px; text-align: center; }
-        .proj-cat { display: block; font-family: 'Inter', sans-serif; font-weight: 400; font-size: 11.5px; color: rgba(0,0,0,.32); }
-        .proj-title {
+        .project:hover .proj-fig img { transform: scale(1.03); }
+        .project:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; border-radius: 20px; }
+        /* Dégradés haut/bas : le texte blanc tient sur l'image claire comme sombre */
+        .proj-scrim {
+            position: absolute; inset: 0; display: block;
+            background: linear-gradient(180deg, rgba(10,12,16,.62) 0%, rgba(10,12,16,.18) 26%, rgba(10,12,16,0) 44%, rgba(10,12,16,0) 58%, rgba(10,12,16,.66) 100%);
+        }
+        .proj-overlay {
+            position: absolute; inset: 0; display: flex;
+            flex-direction: column; justify-content: space-between;
+            padding: 22px 22px 20px; text-align: left;
+        }
+        .proj-head { display: block; }
+        .proj-cat {
             display: block; margin-top: 6px;
-            font-family: 'Inter', sans-serif; font-weight: 600; font-size: clamp(16px, 1.35vw, 18px);
-            letter-spacing: -0.3px; color: #131313;
-            transition: color .25s ease;
+            font-family: 'Inter', sans-serif; font-weight: 400; font-size: 12.5px;
+            letter-spacing: -.1px; color: rgba(255,255,255,.75);
         }
-        .project:hover .proj-title { color: rgba(19,19,19,.72); }
-        .proj-desc {
-            display: block; margin: 10px auto 0; max-width: 62ch;
-            font-family: 'Inter', sans-serif; font-weight: 400;
-            font-size: 13px; line-height: 1.7; letter-spacing: -.1px;
-            color: rgba(19,19,19,.5);
+        .proj-title {
+            display: block;
+            font-family: 'Inter', sans-serif; font-weight: 600;
+            font-size: clamp(20px, 1.8vw, 26px);
+            letter-spacing: -.02em; line-height: 1.15; color: #ffffff;
         }
-        /* L'invitation à lire l'étude de cas : sémantique de lien, discret. */
-        .proj-more { display: inline-block; margin-top: 16px; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 13.5px; letter-spacing: -.2px; color: #131313; }
+        /* L'invitation à lire l'étude de cas */
+        .proj-more {
+            display: inline-block; font-family: 'Inter', sans-serif;
+            font-weight: 600; font-size: 13.5px; letter-spacing: -.2px; color: #ffffff;
+        }
         .proj-more .arr { transition: transform .3s ease; }
         .empty-note { margin: 44px auto 0; text-align: center; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 13px; color: rgba(19,19,19,.4); }
 
@@ -476,24 +484,33 @@
         }
         .case-sheet.open { transform: none; opacity: 1; visibility: visible; transition: transform .6s cubic-bezier(.32,.72,0,1), opacity .45s ease; }
         body.case-open #page-shell { overflow: hidden; }
+        /* La poignée : posée au sommet de la feuille (viewport ~47px, comme la
+           référence). Zone tactile généreuse — on peut la saisir et tirer vers
+           le bas pour refermer la feuille. */
         .case-grab {
-            position: absolute; top: 12px; left: 50%; margin-left: -18px;
-            width: 36px; height: 4px; border-radius: 999px;
-            background: rgba(19,19,19,.16); z-index: 3; pointer-events: none;
+            position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+            width: 84px; height: 30px; z-index: 3;
+            display: grid; place-items: center;
+            cursor: grab; touch-action: none; background: transparent;
         }
-        /* Le bouton est « fixed » DANS la feuille transformée : il suit son cadre,
-           reste posé pendant le défilement, et disparaît avec elle. */
+        .case-grab::after {
+            content: ""; width: 36px; height: 4px; border-radius: 999px;
+            background: rgba(19,19,19,.16);
+        }
+        .case-sheet:not(.open) .case-grab { pointer-events: none; }
+        /* Le ✕ : frappe au viewport, AU-DESSUS de tout (z 78) — exactement la
+           place de la référence (centre à ~90px), il ne bouge jamais au scroll. */
         .case-close {
-            position: fixed; top: 14px; right: 24px; z-index: 78;
-            width: 38px; height: 38px; border-radius: 999px; border: 0; cursor: pointer;
+            position: fixed; top: 70px; right: 24px; z-index: 78;
+            width: 40px; height: 40px; border-radius: 999px; border: 0; cursor: pointer;
             background: rgba(255,255,255,.85);
             -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
             box-shadow: 0 1px 8px rgba(0,0,0,.14);
             color: rgba(19,19,19,.7); font-size: 14px; line-height: 1;
-            opacity: 0; transform: scale(.8);
-            transition: opacity .3s ease .2s, transform .4s cubic-bezier(.32,.72,0,1) .2s, background-color .25s ease;
+            opacity: 0; visibility: hidden; pointer-events: none; transform: scale(.85);
+            transition: opacity .3s ease .18s, transform .45s cubic-bezier(.32,.72,0,1) .18s, visibility 0s linear .5s, background-color .25s ease;
         }
-        .case-sheet.open .case-close { opacity: 1; transform: none; }
+        body.case-open .case-close { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition: opacity .3s ease .18s, transform .45s cubic-bezier(.32,.72,0,1) .18s, background-color .25s ease; }
         .case-close:hover { background: #ffffff; color: #131313; }
         .case-close:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
         .case-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; }
@@ -610,7 +627,7 @@
         .case-reveal.vis { opacity: 1; transform: none; }
         @media (max-width: 639px) {
             .case-sheet { top: 24px; border-radius: 24px 24px 0 0; }
-            .case-close { top: 10px; right: 16px; }
+            .case-close { top: 58px; right: 16px; }
             .case-body { padding: 6px 18px 72px; }
             .case-obj { flex: 1 1 calc(50% - 7px); aspect-ratio: .92; }
             .case-end { flex-direction: column; align-items: flex-start; padding: 26px 22px; }
@@ -707,33 +724,33 @@
             <div id="project-grid" class="proj-grid">
 
                 <!-- KIDS MOVE — club multisport pour les enfants, Lausanne -->
-                <a href="portfolio.html?realisation=kids-move" class="project project--wide reveal" data-cat="contenu" data-case="kids-move" aria-label="Kids Move — lire l'étude de cas">
+                <a href="portfolio.html?realisation=kids-move" class="project reveal" data-cat="contenu" data-case="kids-move" aria-label="Kids Move — lire l'étude de cas">
                     <figure class="proj-fig">
-                        <img src="assets/projets/kids-move-mobile.jpg" alt="Logo Kids Move — club multisport pour les enfants (arts martiaux, danse, camps de vacances)" loading="lazy" draggable="false">
+                        <img src="assets/projets/kids-move-mobile.jpg" alt="Identité Kids Move — club multisport pour les enfants (arts martiaux, danse, camps de vacances)" loading="lazy" draggable="false">
+                        <span class="proj-scrim" aria-hidden="true"></span>
+                        <span class="proj-overlay">
+                            <span class="proj-head">
+                                <span class="proj-title">Kids Move</span>
+                                <span class="proj-cat">Club multisport pour les enfants — Lausanne</span>
+                            </span>
+                            <span class="proj-more">Lire l'étude de cas <span class="arr">↗</span></span>
+                        </span>
                     </figure>
-                    <p class="proj-cap">
-                        <span class="proj-cat">Club multisport pour les enfants — Lausanne</span>
-                        <span class="proj-title">Kids Move</span>
-                        <span class="proj-desc">Une image chaleureuse pour un club qui déborde d'énergie. Arts martiaux, danse, camps de vacances :
-                        nous transformons chaque session en contenus que les parents reconnaissent au premier regard — et que les
-                        enfants attendent avec impatience. Pas des photos de plus : des souvenirs qui donnent envie de s'inscrire.</span>
-                        <span class="proj-more">Lire l'étude de cas <span class="arr">↗</span></span>
-                    </p>
                 </a>
 
                 <!-- FIGHT FACTORY — salle de sports de combat, Lausanne -->
-                <a href="portfolio.html?realisation=fight-factory" class="project project--wide reveal" style="transition-delay:.06s" data-cat="contenu" data-case="fight-factory" aria-label="Fight Factory — lire l'étude de cas">
+                <a href="portfolio.html?realisation=fight-factory" class="project reveal" style="transition-delay:.06s" data-cat="contenu" data-case="fight-factory" aria-label="Fight Factory — lire l'étude de cas">
                     <figure class="proj-fig">
-                        <img src="assets/projets/fight-factory-mobile.jpg" alt="Logo Fight Factory — salle de sports de combat (boxe, jiu-jitsu brésilien, kickboxing, MMA)" loading="lazy" draggable="false">
+                        <img src="assets/projets/fight-factory-mobile.jpg" alt="Identité Fight Factory — salle de sports de combat (boxe, jiu-jitsu brésilien, kickboxing, MMA)" loading="lazy" draggable="false">
+                        <span class="proj-scrim" aria-hidden="true"></span>
+                        <span class="proj-overlay">
+                            <span class="proj-head">
+                                <span class="proj-title">Fight Factory</span>
+                                <span class="proj-cat">Salle de sports de combat — Lausanne</span>
+                            </span>
+                            <span class="proj-more">Lire l'étude de cas <span class="arr">↗</span></span>
+                        </span>
                     </figure>
-                    <p class="proj-cap">
-                        <span class="proj-cat">Salle de sports de combat — Lausanne</span>
-                        <span class="proj-title">Fight Factory</span>
-                        <span class="proj-desc">La combativité ne se raconte pas : elle se montre. Pour Fight Factory, nous construisons une
-                        présence digitale franche et intense, à l'image de la salle — des visuels nets, des formats courts qui frappent
-                        juste, et une communauté qui grandit séance après séance. On ne promet rien : on le filme.</span>
-                        <span class="proj-more">Lire l'étude de cas <span class="arr">↗</span></span>
-                    </p>
                 </a>
 
             </div>
@@ -849,9 +866,11 @@
          Le hero est la photo « mains + tablette » ; l'écran de la tablette est reprojeté
          en matrix3d (coins calibrés) pour montrer l'univers du client. ═══════════════ -->
     <div id="case-backdrop" class="case-backdrop" aria-hidden="true"></div>
-    <div id="case-sheet" class="case-sheet" role="dialog" aria-modal="true" aria-label="Étude de cas" aria-hidden="true">
+    <!-- Le ✕ vit AU-DESSUS de la feuille, calé sur le viewport comme chez dmadigital
+         (centre à ~90px) : ni le scroll ni les transforms de la feuille ne le bougent. -->
+    <button type="button" id="case-close" class="case-close" aria-label="Fermer l'étude de cas">✕</button>
+    <div id="case-sheet" class="case-sheet" role="dialog" aria-modal="true" aria-label="Étude de cas" aria-hidden="true" tabindex="-1">
         <span class="case-grab" aria-hidden="true"></span>
-        <button type="button" id="case-close" class="case-close" aria-label="Fermer l'étude de cas">✕</button>
         <div class="case-scroll" id="case-scroll">
             <figure class="case-hero" id="case-hero">
                 <img src="assets/projets/cas-tablette-clean.webp" alt="La vitrine du client sur une tablette tenue à deux mains dans un studio clair" draggable="false">
@@ -1269,7 +1288,7 @@
                 document.body.classList.add('case-open');
                 document.title = CASES[id].title + ' — Étude de cas — ANIMA Studio';
                 if (push) history.pushState({ animaSheet: id }, '', 'portfolio.html?realisation=' + id);
-                setTimeout(() => closeBtn.focus(), 380);
+                setTimeout(() => sheet.focus({ preventScroll: true }), 380);
             }
 
             function closeNow() {
@@ -1289,6 +1308,32 @@
 
             closeBtn.addEventListener('click', closeCase);
             sheet.querySelector('[data-case-close]').addEventListener('click', (e) => { e.preventDefault(); closeCase(); });
+
+            // La poignée se saisit : tirer vers le bas referme la feuille
+            // (au-delà de 110px, ou avec une poussée suffisante).
+            (function () {
+                let startY = null, dy = 0, dragging = false;
+                const grab = sheet.querySelector('.case-grab');
+                grab.addEventListener('pointerdown', (e) => {
+                    if (!sheet.classList.contains('open')) return;
+                    dragging = true; startY = e.clientY; dy = 0;
+                    sheet.style.transition = 'none';
+                    try { grab.setPointerCapture(e.pointerId); } catch (err) {}
+                    e.preventDefault();
+                });
+                window.addEventListener('pointermove', (e) => {
+                    if (!dragging) return;
+                    dy = Math.max(0, e.clientY - startY);
+                    sheet.style.transform = 'translateY(' + dy + 'px)';
+                });
+                window.addEventListener('pointerup', () => {
+                    if (!dragging) return;
+                    dragging = false;
+                    sheet.style.transition = '';
+                    sheet.style.transform = '';
+                    if (dy > 110) closeCase();
+                });
+            })();
             document.querySelectorAll('[data-case]').forEach(a => {
                 a.addEventListener('click', (e) => { e.preventDefault(); openCase(a.dataset.case, true); });
             });
