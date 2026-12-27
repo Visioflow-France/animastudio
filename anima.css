@@ -1,0 +1,437 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ANIMA STUDIO — socle partagé par les trois pages (accueil, portfolio, services)
+   1 · Jetons            2 · Barre de navigation      3 · Fondus blanc ↔ gris
+   4 · Footer            5 · Animations de texte      6 · Mouvement réduit
+   Le comportement vit dans anima.js.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · JETONS ─────────────────────────────────────────────────────────── */
+:root {
+    --encre: #131313;
+    --gris: #F5F5F7;
+    --filet: #E5E5E7;
+
+    --doux: cubic-bezier(.16, 1, .3, 1);
+    --glisse: cubic-bezier(.32, .72, 0, 1);
+    /* Ressort amorti (ζ ≈ .66) : ~6 % de dépassement, puis il se pose. */
+    --ressort: cubic-bezier(.3, 1.3, .5, 1);
+
+    /* Hauteur d'un passage blanc ↔ gris, et ses paliers (courbe en S : départ et
+       arrivée à pente nulle, donc aucune ligne visible aux deux bouts). */
+    --fondu: clamp(160px, 14vw, 240px);
+    --vers-gris:
+        #fff 0px,
+        color-mix(in srgb, var(--gris) 1%, #fff) calc(var(--fondu) * .1),
+        color-mix(in srgb, var(--gris) 6%, #fff) calc(var(--fondu) * .2),
+        color-mix(in srgb, var(--gris) 16%, #fff) calc(var(--fondu) * .3),
+        color-mix(in srgb, var(--gris) 32%, #fff) calc(var(--fondu) * .4),
+        color-mix(in srgb, var(--gris) 50%, #fff) calc(var(--fondu) * .5),
+        color-mix(in srgb, var(--gris) 68%, #fff) calc(var(--fondu) * .6),
+        color-mix(in srgb, var(--gris) 84%, #fff) calc(var(--fondu) * .7),
+        color-mix(in srgb, var(--gris) 94%, #fff) calc(var(--fondu) * .8),
+        color-mix(in srgb, var(--gris) 99%, #fff) calc(var(--fondu) * .9),
+        var(--gris) var(--fondu);
+    --vers-blanc:
+        var(--gris) calc(100% - var(--fondu)),
+        color-mix(in srgb, var(--gris) 99%, #fff) calc(100% - var(--fondu) * .9),
+        color-mix(in srgb, var(--gris) 94%, #fff) calc(100% - var(--fondu) * .8),
+        color-mix(in srgb, var(--gris) 84%, #fff) calc(100% - var(--fondu) * .7),
+        color-mix(in srgb, var(--gris) 68%, #fff) calc(100% - var(--fondu) * .6),
+        color-mix(in srgb, var(--gris) 50%, #fff) calc(100% - var(--fondu) * .5),
+        color-mix(in srgb, var(--gris) 32%, #fff) calc(100% - var(--fondu) * .4),
+        color-mix(in srgb, var(--gris) 16%, #fff) calc(100% - var(--fondu) * .3),
+        color-mix(in srgb, var(--gris) 6%, #fff) calc(100% - var(--fondu) * .2),
+        color-mix(in srgb, var(--gris) 1%, #fff) calc(100% - var(--fondu) * .1),
+        #fff 100%;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+    :root { --ressort: linear(0, 0.03932 3%, 0.1366 6%, 0.2658 9%, 0.4069 12%, 0.5456 15%, 0.6725 18%, 0.782 21%, 0.8973 25%, 0.9779 29%, 1.028 33%, 1.054 37%, 1.063 41%, 1.061 45%, 1.049 50%, 1.034 55%, 1.016 62%, 1.002 70%, 0.9963 80%, 0.9966 90%, 1); }
+}
+
+/* ── 2 · BARRE DE NAVIGATION ────────────────────────────────────────────────
+   En haut de page : logo à gauche, liens au centre, réservation à droite, posés
+   sur la page. Dès les premiers pixels de défilement, ces MÊMES éléments
+   glissent vers le centre et une plaque de verre se forme sous eux.
+
+   Tout est disposé dans la barre formée ; l'état « haut de page » n'est qu'un
+   décalage (transform) calculé en CSS. Rien à mesurer, rien à remettre en page.
+   La barre vit HORS de #page-shell : le transform de celui-ci (panneau ouvert)
+   ne peut donc pas la décrocher de l'écran — elle recule du même mouvement. */
+.site-nav {
+    --marge-x: clamp(24px, 4.17vw, 80px);
+    --marge-y: clamp(18px, 2.45vw, 47px);
+    --logo-h: clamp(40px, 2.71vw, 52px);
+    --barre-l: 580px;
+    --barre-h: 60px;
+    --barre-y: 16px;
+    --ecran: calc(100vw - var(--ascenseur, 0px));
+    --barre-x: calc((var(--ecran) - var(--barre-l)) / 2);
+    /* Du centre de la barre formée au centre de la ligne « haut de page ». */
+    --descente: calc(var(--marge-y) + var(--logo-h) / 2 - var(--barre-y) - var(--barre-h) / 2);
+    --ecart: clamp(8px, 1.9vw, 40px);
+    /* Barre formée : les liens se posent au milieu de l'espace laissé entre logo et bouton. */
+    --recentre: -66px;
+
+    position: fixed; inset: 0; z-index: 60;
+    pointer-events: none;
+    transform-origin: 50% 36%;
+    transition: transform .65s cubic-bezier(.3, 1, .32, 1);
+    font-family: 'Instrument Sans', 'Inter', sans-serif;
+}
+body.panel-open .site-nav { transform: scale(.92) translateY(-1.5vh); }
+
+.nav-bar {
+    position: absolute; left: var(--barre-x); top: var(--barre-y);
+    width: var(--barre-l); height: var(--barre-h);
+}
+.site-nav.est-formee .nav-bar { pointer-events: auto; }
+.nav-bar a, .nav-bar button { pointer-events: auto; }
+
+/* La plaque de verre */
+.nav-glass {
+    position: absolute; inset: 0; border-radius: 999px;
+    background: rgba(255, 255, 255, .44);
+    /* contrast + brightness ne touchent pas au blanc mais relèvent les noirs qui passent
+       derrière : le texte noir garde un contraste AA même sur une photo très sombre. */
+    -webkit-backdrop-filter: blur(20px) saturate(180%) contrast(.8) brightness(1.2);
+    backdrop-filter: blur(20px) saturate(180%) contrast(.8) brightness(1.2);
+    border: 1px solid rgba(255, 255, 255, .6);
+    box-shadow: 0 0 0 .5px rgba(0, 0, 0, .07), 0 10px 30px -12px rgba(0, 0, 0, .14);
+    opacity: 0; transform: scale(1.22, .9);
+    transition: opacity .34s ease, transform .56s var(--doux);
+}
+.site-nav.est-formee .nav-glass { opacity: 1; transform: none; transition-delay: .06s, 0s; }
+
+/* Les éléments qui voyagent */
+.nav-logo, .nav-actions, .nav-link, .nav-pill, .nav-menu { will-change: transform; }
+.nav-logo, .nav-actions, .nav-link { transition: transform .56s var(--doux); }
+
+.nav-logo {
+    position: absolute; left: 0; top: calc(50% - var(--logo-h) / 2);
+    display: block; height: var(--logo-h); border-radius: 8px;
+    transform-origin: 0 50%;
+    transform: translate(calc(var(--marge-x) - var(--barre-x)), var(--descente));
+}
+.nav-logo img { height: 100%; width: auto; max-width: none; display: block; }
+.site-nav.est-formee .nav-logo { transform: translate(20px, 0) scale(.72); }
+
+.nav-actions {
+    position: absolute; right: 0; top: 0; height: 100%;
+    display: flex; align-items: center; gap: 8px;
+    transform: translate(calc(var(--barre-x) - var(--marge-x)), var(--descente));
+}
+.site-nav.est-formee .nav-actions { transform: translate(-10px, 0); }
+
+.nav-links {
+    position: absolute; left: 50%; top: 0; height: 100%;
+    display: flex; align-items: center; gap: 4px;
+    transform: translateX(-50%);
+}
+.nav-link {
+    position: relative; z-index: 1;
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 40px; padding: 0 17px; border: 0; border-radius: 999px;
+    background: none; cursor: pointer; white-space: nowrap; text-decoration: none;
+    font: 500 15px/1 'Instrument Sans', 'Inter', sans-serif; letter-spacing: -.01em;
+    color: #000;
+    transform: translate(calc(var(--sens) * var(--ecart)), var(--descente));
+}
+#nav-services { --sens: -1; }
+.nav-link[data-nav="portfolio"] { --sens: 1; }
+.site-nav.est-formee .nav-link { transform: translate(var(--recentre), 0); }
+
+/* Page active : un point sous le nom */
+.nav-link::after {
+    content: ""; position: absolute; left: 50%; bottom: 4px;
+    width: 4px; height: 4px; margin-left: -2px; border-radius: 50%;
+    background: #000; opacity: 0;
+}
+.nav-link[aria-current]::after { opacity: 1; }
+
+.nav-chevron { width: 10px; height: 10px; flex: none; transition: transform .6s var(--ressort); }
+#nav-services[aria-expanded="true"] .nav-chevron { transform: rotate(180deg); }
+
+/* La pastille partagée : une seule pour toute la barre, elle glisse d'un lien à l'autre */
+.nav-pill {
+    position: absolute; z-index: 0; left: 0; top: 50%; width: 80px; height: 40px;
+    margin-top: -20px; border-radius: 999px;
+    background: rgba(0, 0, 0, .05);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08);
+    opacity: 0; pointer-events: none;
+    transform: translateY(var(--descente));
+    transition: left .6s var(--ressort), width .6s var(--ressort), opacity .22s ease;
+}
+.site-nav.est-formee .nav-pill { transform: none; }
+.nav-pill.est-la { opacity: 1; }
+.nav-pill.sans-elan { transition: opacity .22s ease; }
+
+/* « Planifier un échange » : gris posé en haut de page, encre dans la barre */
+.nav-plan {
+    height: clamp(40px, 2.4vw, 46px); padding: 0 20px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    background: #d9d9d9; color: #000;
+    font: 500 15px/1 'Instrument Sans', 'Inter', sans-serif; letter-spacing: -.01em;
+    transition: background-color .4s ease, color .4s ease;
+}
+.nav-plan:hover { background: #c8c8c8; }
+.site-nav.est-formee .nav-plan { background: var(--encre); color: #fff; height: 40px; }
+.site-nav.est-formee .nav-plan:hover { background: #000; }
+
+.nav-burger {
+    display: none; align-items: center; justify-content: center;
+    width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+    background: rgba(0, 0, 0, .05); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08);
+    color: #000;
+}
+
+.nav-bar a:focus-visible, .nav-bar button:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
+.site-nav.est-formee .nav-plan:focus-visible { outline-offset: 3px; }
+
+/* Le menu des quatre services */
+.nav-menu {
+    position: absolute; left: 50%; top: calc(100% + 10px); z-index: 3;
+    width: 432px; margin-left: -216px; padding: 8px;
+    border-radius: 26px;
+    background: rgba(255, 255, 255, .88);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, .7);
+    box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 28px 60px -26px rgba(0, 0, 0, .28);
+    transform-origin: 50% 0;
+    translate: 0 var(--descente);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateY(-14px) scale(.94);
+    transition: opacity .2s ease, transform .26s ease, visibility 0s linear .26s;
+}
+.site-nav.est-formee .nav-menu { translate: 0 0; }
+/* Passerelle invisible : la souris va du lien au menu sans le refermer */
+.nav-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -22px; height: 24px; }
+.nav-menu.est-ouvert {
+    opacity: 1; visibility: visible; pointer-events: auto; transform: none;
+    transition: opacity .22s ease, transform .6s var(--ressort), visibility 0s;
+}
+.nav-menu ul { list-style: none; margin: 0; padding: 0; }
+.nav-menu li, .nav-menu-pied {
+    opacity: 0; transform: translateY(-8px);
+    transition: opacity .16s ease, transform .16s ease;
+}
+.nav-menu.est-ouvert li, .nav-menu.est-ouvert .nav-menu-pied {
+    opacity: 1; transform: none;
+    transition: opacity .32s ease, transform .6s var(--ressort);
+    transition-delay: calc(60ms + var(--i) * 40ms);
+}
+.nav-menu a {
+    display: flex; align-items: center; gap: 16px;
+    padding: 12px 14px 13px 16px; border-radius: 18px;
+    color: #000; text-decoration: none;
+    transition: background-color .22s ease;
+}
+.nav-menu a:hover, .nav-menu a:focus-visible { background: rgba(0, 0, 0, .05); }
+.nav-menu a > span:first-child { flex: 1; min-width: 0; }
+.nav-menu-nom { display: block; font-weight: 500; font-size: 15px; line-height: 1.3; letter-spacing: -.01em; }
+.nav-menu-desc { display: block; margin-top: 2px; font-weight: 400; font-size: 13px; line-height: 1.4; color: rgba(0, 0, 0, .6); }
+.nav-menu .arr { font-size: 14px; color: rgba(0, 0, 0, .45); transition: transform .3s ease, color .2s ease; }
+.nav-menu a:hover .arr, .nav-menu a:focus-visible .arr { color: #000; transform: translate(3px, -3px); }
+.nav-menu-pied { margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(0, 0, 0, .07); }
+.nav-menu-pied a { padding: 11px 14px 11px 16px; font-weight: 500; font-size: 13px; letter-spacing: -.01em; }
+
+/* Entrée au chargement (décalage par « translate », indépendant du transform de la barre).
+   Sur le portfolio, elle attend la fin de l'intro. */
+.nav-entre { animation: nav-entre .9s var(--doux) backwards; animation-delay: var(--da, 0s); }
+@keyframes nav-entre { from { opacity: 0; translate: 0 24px; } }
+html.intro-live .nav-entre { animation: none; opacity: 0; }
+
+/* Liens des services dans le panneau MENU (mobile : le menu déroulant n'existe pas) */
+.menu-sous { display: none; }
+
+@media (max-width: 767px) {
+    .site-nav {
+        --marge-x: 8vw;
+        --marge-y: clamp(16px, 6.3vw, 34px);
+        --logo-h: clamp(32px, 8.89vw, 48px);
+        --barre-l: min(100vw - 24px, 440px);
+        --barre-h: 56px;
+        --barre-y: 12px;
+    }
+    .nav-links { display: none; }
+    .nav-burger { display: inline-flex; }
+    .site-nav.est-formee .nav-logo { transform: translate(18px, 0) scale(.86); }
+    .site-nav.est-formee .nav-actions { transform: translate(-8px, 0); }
+    .nav-plan { height: 40px; padding: 0 17px; font-size: 14.5px; }
+
+    .menu-sous { display: grid; gap: 2px; padding: 4px 0 14px 32px; border-bottom: 1px solid rgba(19, 19, 19, .07); }
+    .menu-sous a {
+        display: flex; align-items: center; min-height: 36px;
+        font: 400 14.5px/1.3 'Inter', sans-serif; letter-spacing: -.01em;
+        color: rgba(19, 19, 19, .66); text-decoration: none;
+    }
+    .menu-sous a:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; border-radius: 6px; }
+    .menu-link:has(+ .menu-sous) { border-bottom: 0; padding-bottom: 6px; }
+    #menu-overlay .menu-link { padding-block: 12px; }
+    #menu-overlay .panel-card { height: min(620px, 86vh); height: min(620px, 86dvh); }
+}
+
+/* ── 3 · FONDUS BLANC ↔ GRIS ────────────────────────────────────────────────
+   Le gris arrive et repart dans les marges vides des sections, jamais derrière
+   un texte : le retrait des sections grises commence toujours APRÈS le fondu. */
+/* Un seul dégradé continu par section : aucun aplat gris dessous, donc pas de filet
+   quand une section tombe sur une fraction de pixel. */
+.fond-gris { background: var(--gris); }
+.fond-gris.fondu-haut { background: linear-gradient(to bottom, var(--vers-gris)); }
+.fond-gris.fondu-haut.fondu-bas { background: linear-gradient(to bottom, var(--vers-gris), var(--vers-blanc)); }
+
+/* ── 4 · FOOTER — le même sur les trois pages ───────────────────────────────
+   Titre à deux graisses, phrase, pilule de réservation, réseaux, puis le
+   wordmark ANIMA STUDIO géant qui déborde des bords et s'estompe vers le bas,
+   coiffé d'une petite fleur. */
+.site-footer {
+    position: relative; overflow: clip;
+    color: #141414;
+    padding: calc(var(--fondu) + clamp(24px, 3vw, 56px)) 0 clamp(24px, 4vw, 72px);
+    text-align: center;
+}
+.footer-title {
+    margin: 0 auto; padding: 0 24px;
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(34px, 4.7vw, 72px);
+    line-height: 1.12; letter-spacing: -.03em;
+    text-align: center; text-wrap: balance;
+    color: var(--encre);
+}
+.footer-title-light { font-weight: 300; }
+.footer-title-strong { font-weight: 600; }
+.footer-note {
+    margin: clamp(16px, 1.8vw, 26px) auto 0;
+    max-width: 36em; padding: 0 24px; box-sizing: content-box;
+    font-family: 'Inter', sans-serif; font-weight: 300;
+    font-size: clamp(14px, 1.05vw, 17px); line-height: 1.7;
+    letter-spacing: -.01em; color: rgba(19, 19, 19, .68);
+}
+.footer-cta {
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-top: clamp(24px, 2.6vw, 44px);
+    padding: 0 clamp(22px, 2vw, 36px);
+    height: clamp(44px, 3vw, 54px);
+    border: 0; border-radius: 999px; cursor: pointer;
+    background: linear-gradient(180deg, #474747 0%, #232323 55%, #1c1c1c 100%);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .16);
+    color: #ffffff;
+    font-family: 'Inter', sans-serif; font-weight: 500;
+    font-size: clamp(14px, 1vw, 16px); letter-spacing: -.01em;
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+.footer-cta:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .16); }
+.footer-cta:active { transform: scale(.97); }
+.footer-cta:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+.footer-social-label {
+    margin: clamp(46px, 5vw, 88px) 24px 0;
+    font-family: 'Inter', sans-serif; font-weight: 500;
+    font-size: 11px; letter-spacing: .24em; text-indent: .24em;
+    text-transform: uppercase; color: rgba(19, 19, 19, .62);
+}
+.footer-social {
+    display: flex; justify-content: center; align-items: stretch;
+    flex-wrap: wrap; gap: 12px;
+    margin-top: clamp(18px, 2.2vw, 32px);
+    padding: 0 24px;
+}
+.footer-social a {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 12px clamp(18px, 1.6vw, 24px);
+    border: 1px solid rgba(19, 19, 19, .12); border-radius: 999px;
+    background: #ffffff;
+    font-family: 'Inter', sans-serif; font-weight: 500;
+    font-size: clamp(13px, 0.95vw, 15px); letter-spacing: -.2px;
+    color: var(--encre); text-decoration: none;
+    transition: background-color .25s ease, color .25s ease, border-color .25s ease, transform .25s ease;
+}
+.footer-social a svg { width: 16px; height: 16px; flex: none; }
+.footer-social a .arr { color: rgba(19, 19, 19, .4); font-weight: 400; transition: transform .3s ease, color .25s ease; }
+.footer-social a:hover { background: var(--encre); border-color: var(--encre); color: #ffffff; transform: translateY(-2px); }
+.footer-social a:hover .arr { color: rgba(255, 255, 255, .7); transform: translate(3px, -3px); }
+.footer-social a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+.footer-mark { position: relative; margin-top: clamp(58px, 10vw, 196px); line-height: 1; }
+.footer-mark-text {
+    /* Plus large que l'écran : centré par transform, il déborde autant à gauche qu'à droite */
+    display: block; width: max-content; margin-left: 50%; transform: translateX(-50%);
+    white-space: nowrap;
+    font-family: 'Inter', sans-serif; font-weight: 600;
+    font-size: 15.25vw; letter-spacing: -0.02em;
+    color: #dedee2;
+    -webkit-mask-image: linear-gradient(to bottom, #000 40%, rgba(0, 0, 0, 0) 90%);
+    mask-image: linear-gradient(to bottom, #000 40%, rgba(0, 0, 0, 0) 90%);
+    pointer-events: none; user-select: none;
+}
+.footer-mark-flower {
+    position: absolute; left: 61%; bottom: 88%;
+    width: clamp(20px, 3.6vw, 70px); height: auto;
+    pointer-events: none;
+}
+.footer-mark-flower g { fill: #cfcfd4; }
+.footer-mark-flower circle { fill: var(--gris); }
+@media (max-width: 767px) {
+    .footer-social { gap: 10px; margin-top: 20px; }
+    .footer-social a { padding: 11px 18px; }
+}
+
+/* ── 5 · ANIMATIONS DE TEXTE ────────────────────────────────────────────────
+   Un effet par rôle, posé en HTML par data-anim. L'état de départ n'existe que
+   sous html.anim (posé dans le <head> si le mouvement est permis) : sans
+   JavaScript, tout est visible. anima.js ajoute .est-vu une seule fois. */
+
+/* Grands titres — chaque mot monte derrière un masque */
+.mot-cache {
+    display: inline-block; overflow: hidden; vertical-align: bottom;
+    padding: .12em .04em .16em; margin: -.12em -.04em -.16em;
+}
+.mot-monte { display: inline-block; }
+html.anim [data-anim="titre"]:not(.est-pret) { opacity: 0; }
+html.anim [data-anim="titre"] .mot-monte {
+    transform: translateY(118%);
+    transition: transform .9s var(--doux);
+    transition-delay: calc(var(--i) * 60ms);
+}
+html.anim [data-anim="titre"].est-vu .mot-monte { transform: none; }
+
+/* Phrases d'accroche — les mots passent du gris à l'encre au rythme du défilement */
+[data-anim="accroche"] .mot-encre { opacity: calc(.46 + .54 * var(--e, 1)); }
+
+/* Petits libellés — l'espacement se resserre en fondu */
+html.anim [data-anim="libelle"] { opacity: 0; letter-spacing: .46em; transition: opacity .7s ease, letter-spacing .9s var(--doux); }
+html.anim [data-anim="libelle"].est-vu { opacity: 1; letter-spacing: .24em; }
+
+/* Paragraphes — lignes en fondu, le flou se dissipe */
+.ligne { display: block; white-space: nowrap; }
+html.anim [data-anim="lignes"]:not(.est-pret) { opacity: 0; }
+html.anim [data-anim="lignes"] .ligne, html.anim [data-anim="lignes"].en-bloc {
+    opacity: 0; filter: blur(5px);
+    transition: opacity .7s ease, filter .7s ease;
+    transition-delay: calc(var(--i, 0) * 80ms);
+}
+html.anim [data-anim="lignes"].est-vu .ligne, html.anim [data-anim="lignes"].en-bloc.est-vu { opacity: 1; filter: blur(0); }
+
+/* FAQ — le numéro, puis la question, puis la réponse */
+html.anim [data-anim="faq"] > * { opacity: 0; }
+html.anim [data-anim="faq"] > :nth-child(1) { transform: translateX(-10px); transition: opacity .5s ease, transform .6s var(--doux); }
+html.anim [data-anim="faq"] > :nth-child(2) { transform: translateY(12px); transition: opacity .55s ease .12s, transform .7s var(--doux) .12s; }
+html.anim [data-anim="faq"] > :nth-child(3) { filter: blur(4px); transition: opacity .7s ease .26s, filter .7s ease .26s; }
+html.anim [data-anim="faq"].est-vu > * { opacity: 1; transform: none; filter: blur(0); }
+
+/* Cartes — légère montée, échelle .96 → 1 */
+html.anim [data-anim="carte"] {
+    opacity: 0; transform: translateY(28px) scale(.96);
+    transition: opacity .7s ease, transform .9s var(--doux);
+    transition-delay: calc(var(--i, 0) * 90ms);
+}
+html.anim [data-anim="carte"].est-vu { opacity: 1; transform: none; }
+
+/* Boutons et liens — un simple fondu */
+html.anim [data-anim="fondu"] { opacity: 0; transition: opacity .6s ease; transition-delay: calc(var(--i, 0) * 70ms); }
+html.anim [data-anim="fondu"].est-vu { opacity: 1; }
+
+/* ── 6 · MOUVEMENT RÉDUIT ───────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    .site-nav, .site-nav *, .nav-menu { transition: none !important; animation: none !important; }
+    body.panel-open .site-nav { transform: none; }
+}

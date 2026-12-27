@@ -38,6 +38,11 @@
         }
     </script>
 
+    <!-- Socle partagé : jetons, barre de navigation, fondus gris, footer, animations de texte -->
+    <link rel="stylesheet" href="/anima.css">
+    <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anim');</script>
+    <script src="/anima.js" defer onerror="document.documentElement.classList.remove('anim')"></script>
+
     <style>
         html { scroll-behavior: smooth; }
         /* ═══ CADRE DE PAGE — le site vit dans #page-shell, le conteneur qui scroll.
@@ -96,67 +101,14 @@
             width: 100%;
         }
 
-        /* ── Barre du haut : LOGO à gauche | liens au centre | « Planifier un échange » à droite ──
-           Grille 1fr auto 1fr avec placement explicite. Sur mobile la grille se replie :
-           logo centré en absolu, loupe + MENU aux extrémités. */
+        /* ── Barre du haut : la vraie navigation (.site-nav, anima.css) flotte par-dessus la page ;
+           ici, seule la place qu'elle occupe est réservée, pour que la composition du hero
+           et le déclenchement du dock restent exactement les mêmes. ── */
         .hero-bar {
-            flex: none;
-            display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-            gap: 22px;
-            padding: clamp(18px, 2.45vw, 47px) clamp(24px, 4.17vw, 80px) 0;
+            flex: none; box-sizing: content-box;
+            height: clamp(40px, 2.71vw, 52px);
+            padding-top: clamp(18px, 2.45vw, 47px);
         }
-        .hero-logo { display: inline-flex; grid-column: 1; justify-self: start; }
-        .hero-logo img { height: clamp(40px, 2.71vw, 52px); width: auto; display: block; }
-
-        /* Nav du hero : liens simples, minuscules, sans bande (maquette Figma) */
-        .hero-nav {
-            display: none; align-items: center;
-            gap: clamp(30px, 4.74vw, 91px);
-            grid-column: 2; justify-self: center;
-        }
-        @media (min-width: 768px) { .hero-nav { display: flex; } }
-        .hero-nav a {
-            font-family: 'Jost', sans-serif; font-weight: 400;
-            font-size: clamp(14px, 1.25vw, 24px);
-            color: #000000; text-decoration: none;
-            transition: opacity .25s ease;
-        }
-        .hero-nav a:hover { opacity: .55; }
-        .hero-nav a:focus-visible, .hero-actions button:focus-visible, .h-plan:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
-
-        .hero-actions { display: flex; align-items: center; gap: 14px; flex: none; grid-column: 3; justify-self: end; }
-
-        /* Bouton « Planifier un échange » — pilule grise claire, ouvre le formulaire de réservation */
-        .h-plan {
-            display: inline-flex; align-items: center; justify-content: center;
-            height: clamp(40px, 2.4vw, 46px);
-            padding: 0 clamp(16px, 1.35vw, 26px);
-            border: 0; border-radius: 25px;
-            background: #d9d9d9;
-            font-family: 'Jost', sans-serif; font-weight: 400;
-            font-size: clamp(14px, 1.04vw, 20px);
-            letter-spacing: -0.09em;
-            color: #000000; cursor: pointer; white-space: nowrap;
-            transition: background .25s ease;
-        }
-        .h-plan:hover { background: #c8c8c8; }
-
-        /* Bouton « Services » — pilule noire du hero mobile (le desktop garde les liens textuels) */
-        .h-services {
-            display: none;
-            align-items: center; justify-content: center;
-            height: clamp(38px, 8.89vw, 48px);
-            padding: 0 clamp(18px, 4.4vw, 24px);
-            border: 0; border-radius: 13px;
-            background: #1e1e1e;
-            font-family: 'Inter', sans-serif; font-weight: 400;
-            font-size: clamp(11px, 2.96vw, 16px);
-            letter-spacing: -0.07em;
-            color: #FFFFFF; text-decoration: none; white-space: nowrap;
-            transition: background .25s ease;
-        }
-        .h-services:hover { background: #000000; }
-        .h-services:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
 
         /* ── Corps : titre + sous-titre + pilule CTA, posés juste au-dessus de l'appareil photo
            (dans la maquette, le bas de la pilule touche le haut de l'image). ── */
@@ -254,10 +206,7 @@
            et collé au bas de l'écran. Typo Instrument Sans, tailles en vw d'après la maquette
            1080×1920. ── */
         @media (max-width: 767px) {
-            .hero-bar { padding: clamp(16px, 6.3vw, 34px) 8vw 0; }
-            .hero-logo img { height: clamp(32px, 8.89vw, 48px); }
-            .h-plan { display: none; }
-            .h-services { display: inline-flex; }
+            .hero-bar { height: clamp(38px, 8.89vw, 48px); padding-top: clamp(16px, 6.3vw, 34px); }
 
             .hero-body { padding: 0 8vw; }
             .hero-title {
@@ -292,24 +241,14 @@
         }
 
         /* ── Naissance du hero (à l'arrivée sur la page) ── */
-        #top .hero-logo, #top .hero-nav, #top .hero-actions,
         #top .hero-title, #top .hero-sub, #top .hero-cta, #top .hero-visual {
             opacity: 0; transform: translateY(24px);
             transition: opacity .8s ease, transform .9s cubic-bezier(.16,1,.3,1);
         }
-        #top.is-born .hero-logo    { opacity: 1; transform: none; transition-delay: .08s; }
-        #top.is-born .hero-nav     { opacity: 1; transform: none; transition-delay: .14s; }
-        #top.is-born .hero-actions { opacity: 1; transform: none; transition-delay: .20s; }
         #top.is-born .hero-title   { opacity: 1; transform: none; transition-delay: .28s; }
         #top.is-born .hero-sub     { opacity: 1; transform: none; transition-delay: .36s; }
         #top.is-born .hero-cta     { opacity: 1; transform: none; transition-delay: .44s; }
         #top.is-born .hero-visual  { opacity: 1; transform: none; transition-delay: .52s; }
-
-        /* Header invisible tant que le hero (qui porte sa propre nav) est à l'écran ;
-           une fois le hero dépassé il ne montre que le logo (les liens et bulles du hero
-           sont partis avec lui, et le dock flottant du bas reprend recherche + menu) */
-        #site-header { transition: opacity .4s ease, transform .4s ease, background-color .35s ease, border-color .35s ease; }
-        #site-header.is-ghost { opacity: 0; transform: translateY(-100%); pointer-events: none; }
 
         /* Héro : lettres révélées en cascade */
         .wrap-l { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .06em; }
@@ -317,6 +256,27 @@
         @keyframes rise { to { transform: translateY(0); } }
         .star-spin { display: inline-block; transform-origin: 50% 54%; animation: spin 18s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ═══ BANDEAU DE LOGOS — deux clients, deux filets, rien d'autre ═══
+           Tracés vectoriels noirs (assets/logos). Les hauteurs diffèrent : c'est le poids
+           visuel qui est égalisé, pas la boîte. */
+        .logos {
+            display: flex; align-items: center; justify-content: center;
+            height: 110px; padding: 0 24px;
+            background: #FFFFFF;
+            border-block: 1px solid var(--filet);
+        }
+        .logos-cellule { flex: 0 1 380px; display: flex; justify-content: center; }
+        .logos img { display: block; width: auto; }
+        .logos-fight { height: 58px; }
+        .logos-kids { height: 45px; }
+        .logos-filet { flex: none; width: 1px; height: 44px; background: var(--filet); }
+        @media (max-width: 767px) {
+            .logos { height: 84px; padding: 0 16px; }
+            .logos-fight { height: 42px; }
+            .logos-kids { height: 31px; }
+            .logos-filet { height: 34px; }
+        }
 
         /* ═══ SECTION « QUATRE EXPERTISES » — animation 100 % pilotée au scroll ═══
            Section haute (320vh) avec scène épinglée (sticky) : toute la séquence avance et
@@ -685,8 +645,9 @@
            portfolio, sans quitter la page. */
         .real-section {
             position: relative; z-index: 0; overflow: hidden;
-            background: #ffffff; color: #131313;
-            padding: clamp(170px, 15vw, 280px) clamp(24px, 5vw, 64px) clamp(60px, 5.5vw, 80px);
+            color: #131313;
+            /* Le contenu commence après le fondu blanc → gris et s'arrête avant le fondu retour */
+            padding: calc(var(--fondu) + clamp(24px, 2.4vw, 48px)) clamp(24px, 5vw, 64px) calc(var(--fondu) + clamp(40px, 3.6vw, 64px));
         }
         .real-container { max-width: 1080px; margin: 0 auto; }
 
@@ -696,7 +657,7 @@
             font-family: 'Inter', sans-serif; font-weight: 500;
             font-size: 11px; letter-spacing: .24em; text-indent: .24em;
             text-transform: uppercase; text-align: center;
-            color: rgba(19,19,19,.35);
+            color: rgba(19,19,19,.62);
         }
 
         /* Titre : « Ils ont choisi » en graisse légère, « Anima Studio » en graisse pleine */
@@ -768,6 +729,7 @@
 
         /* Accroche et pilule « Voir plus » qui mène au portfolio */
         .real-cta-line {
+            text-wrap: balance;
             margin: clamp(44px, 4.6vw, 64px) auto 0; text-align: center;
             font-family: 'Inter', sans-serif; font-weight: 300;
             font-size: clamp(23px, 2.4vw, 34px); letter-spacing: -.02em;
@@ -790,7 +752,7 @@
 
         /* Écrans étroits : une bulle par ligne */
         @media (max-width: 810px) {
-            .real-section { padding: 150px 20px 60px; }
+            .real-section { padding-inline: 20px; }
             .real-title { font-size: clamp(28px, 7.6vw, 40px); }
             .real-grid { grid-template-columns: 1fr; gap: 36px; margin-top: 34px; }
             .real-overlay { padding: 18px 18px 16px; }
@@ -818,6 +780,7 @@
             transition: transform .6s cubic-bezier(.32,.72,0,1), opacity .45s ease, visibility 0s linear .6s;
         }
         .case-sheet.open { transform: none; opacity: 1; visibility: visible; transition: transform .6s cubic-bezier(.32,.72,0,1), opacity .45s ease; }
+        .case-sheet:focus { outline: none; } /* focus posé par script, pas par la navigation */
         body.case-open #page-shell { overflow: hidden; }
         /* La poignée : posée au sommet de la feuille. Zone tactile généreuse — on peut la
            saisir et tirer vers le bas pour refermer la feuille. */
@@ -1032,11 +995,11 @@
            Colonne unique de 520px centrée ; numéro gris pâle 12px, question médium 15px,
            réponse grise 13px / interligne 20px — tailles, opacités et chasses négatives
            calquées sur l'original, sans accordéon. */
-        .faq-section { background: #ffffff; color: #131313; padding: 130px 24px 150px; }
+        .faq-section { background: #ffffff; color: #131313; padding: 64px 24px 72px; }
         .faq-col { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px; }
         .faq-num {
             font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500;
-            color: rgba(0,0,0,.30); letter-spacing: -0.48px;
+            color: rgba(0,0,0,.56); letter-spacing: -0.48px;
         }
         .faq-q {
             font-family: 'Inter', sans-serif; font-size: 17.5px; font-weight: 500;
@@ -1045,7 +1008,7 @@
         }
         .faq-a {
             font-family: 'Inter', sans-serif; font-size: 14.5px; font-weight: 400;
-            color: rgba(0,0,0,.5); letter-spacing: -0.2px; line-height: 23px;
+            color: rgba(0,0,0,.6); letter-spacing: -0.2px; line-height: 23px;
             margin-top: 12px;
         }
         .faq-a .link-btn {
@@ -1054,134 +1017,6 @@
             color: #000000; font-weight: 700;
             text-decoration: underline; text-underline-offset: 3px;
         }
-
-        /* ═══ FOOTER — la même respiration que les sections : titre à deux graisses à
-           l'échelle des titres du site, phrase d'accompagnement, pilule CTA pleine, puis
-           une rangée de boutons sociaux (icône + libellé + flèche, inversion noir au
-           survol) et le wordmark ANIMA STUDIO en gris pâle — géant, débordant des deux
-           bords de l'écran et s'estompant vers le bas, coiffé d'une petite fleur. ═══ */
-        .site-footer {
-            position: relative; overflow: clip;
-            background: #ffffff;
-            color: #141414;
-            padding: clamp(64px, 7vw, 130px) 0 clamp(24px, 4vw, 72px);
-            text-align: center;
-        }
-        .footer-title {
-            margin: 0 auto; padding: 0 24px;
-            font-family: 'Inter', sans-serif;
-            font-size: clamp(34px, 4.7vw, 72px);
-            line-height: 1.12; letter-spacing: -.03em;
-            text-align: center; text-wrap: balance;
-            color: #131313;
-        }
-        .footer-title-light { font-weight: 300; }
-        .footer-title-strong { font-weight: 600; }
-        /* Phrase d'accompagnement : même voix que les descriptions du site */
-        .footer-note {
-            margin: clamp(16px, 1.8vw, 26px) auto 0;
-            max-width: 36em;
-            font-family: 'Inter', sans-serif; font-weight: 300;
-            font-size: clamp(14px, 1.05vw, 17px); line-height: 1.7;
-            letter-spacing: -.01em; color: rgba(19,19,19,.55);
-        }
-        .footer-cta {
-            display: inline-flex; align-items: center; justify-content: center;
-            margin-top: clamp(24px, 2.6vw, 44px);
-            padding: 0 clamp(22px, 2vw, 36px);
-            height: clamp(44px, 3vw, 54px);
-            border: 0; border-radius: 999px; cursor: pointer;
-            background: linear-gradient(180deg, #474747 0%, #232323 55%, #1c1c1c 100%);
-            box-shadow: 0 10px 24px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.16);
-            color: #ffffff;
-            font-family: 'Inter', sans-serif; font-weight: 500;
-            font-size: clamp(14px, 1vw, 16px); letter-spacing: -.01em;
-            transition: transform .25s ease, box-shadow .25s ease;
-        }
-        .footer-cta:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.16); }
-        .footer-cta:active { transform: scale(.97); }
-        .footer-cta:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
-        /* Étiquette + boutons sociaux : pill outline avec icône, libellé et flèche —
-           le survol inverse en noir, comme les pilules du site */
-        .footer-social-label {
-            margin: clamp(46px, 5vw, 88px) 24px 0;
-            font-family: 'Inter', sans-serif; font-weight: 500;
-            font-size: 11px; letter-spacing: .24em; text-indent: .24em;
-            text-transform: uppercase; color: rgba(19,19,19,.35);
-        }
-        .footer-social {
-            display: flex; justify-content: center; align-items: stretch;
-            flex-wrap: wrap; gap: 12px;
-            margin-top: clamp(18px, 2.2vw, 32px);
-            padding: 0 24px;
-        }
-        .footer-social a {
-            display: inline-flex; align-items: center; gap: 10px;
-            padding: 12px clamp(18px, 1.6vw, 24px);
-            border: 1px solid rgba(19,19,19,.16); border-radius: 999px;
-            background: #ffffff;
-            font-family: 'Inter', sans-serif; font-weight: 500;
-            font-size: clamp(13px, 0.95vw, 15px); letter-spacing: -.2px;
-            color: #131313; text-decoration: none;
-            transition: background-color .25s ease, color .25s ease, border-color .25s ease, transform .25s ease;
-        }
-        .footer-social a svg { width: 16px; height: 16px; flex: none; }
-        .footer-social a .arr { color: rgba(19,19,19,.35); font-weight: 400; transition: transform .3s ease, color .25s ease; }
-        .footer-social a:hover {
-            background: #131313; border-color: #131313; color: #ffffff;
-            transform: translateY(-2px);
-        }
-        .footer-social a:hover .arr { color: rgba(255,255,255,.7); transform: translate(3px, -3px); }
-        .footer-social a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
-        /* Wordmark géant : déborde des deux bords (rogné par overflow: clip du footer)
-           et s'estompe vers le bas via un masque dégradé, comme sur la maquette. */
-        .footer-mark {
-            position: relative;
-            margin-top: clamp(58px, 10vw, 196px);
-            line-height: 1;
-        }
-        .footer-mark-text {
-            display: block; white-space: nowrap; text-align: center;
-            font-family: 'Inter', sans-serif; font-weight: 600;
-            font-size: 15.25vw; letter-spacing: -0.02em;
-            color: #e7e4de;
-            -webkit-mask-image: linear-gradient(to bottom, #000 40%, rgba(0,0,0,0) 90%);
-            mask-image: linear-gradient(to bottom, #000 40%, rgba(0,0,0,0) 90%);
-            pointer-events: none; user-select: none;
-        }
-        /* Petite fleur posée juste au-dessus des capitales, comme sur la maquette */
-        .footer-mark-flower {
-            position: absolute; left: 61%; bottom: 88%;
-            width: clamp(20px, 3.6vw, 70px); height: auto;
-            pointer-events: none;
-        }
-        /* ── Mobile : mêmes proportions, tailles clampées ; le wordmark suit la largeur ── */
-        @media (max-width: 767px) {
-            .site-footer { padding-top: 88px; }
-            .footer-social { gap: 10px; margin-top: 20px; }
-            .footer-social a { padding: 11px 18px; }
-        }
-
-        /* ═══ HEADER en zone claire : logo noir (crossfade) + liens et boutons sombres ═══ */
-        .header-logo-img { transition: opacity .4s ease; }
-        .header-logo-img-dark { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .4s ease; }
-        #site-header.header-logo-dark .header-logo-img { opacity: 0; }
-        #site-header.header-logo-dark .header-logo-img-dark { opacity: 1; }
-
-        /* Logo du site = logo du hero : en haut à gauche, même padding, même taille */
-        .header-bar {
-            display: flex; align-items: center;
-            padding: clamp(18px, 2.45vw, 47px) clamp(24px, 4.17vw, 80px) 0;
-        }
-        .header-bar img { height: clamp(40px, 2.71vw, 52px); width: auto; display: block; }
-        @media (max-width: 767px) {
-            .header-bar { padding: clamp(16px, 6.3vw, 34px) 8vw 0; }
-            .header-bar img { height: clamp(32px, 8.89vw, 48px); }
-        }
-
-        /* Entrée du header au chargement */
-        #site-header { animation: headerIn .8s cubic-bezier(.16,1,.3,1) both; }
-        @keyframes headerIn { from { transform: translateY(-100%); } }
 
         /* ═══ DOCK FLOTTANT (bas d'écran) — animation portée du dock de tekiyo.eu ═══
            Le conteneur jaillit du bas avec overshoot (y: 800 → -60 → -60 → 0, 1.1s),
@@ -1541,9 +1376,7 @@
             *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
             .reveal { opacity: 1; transform: none; }
             .letter { transform: none; }
-            #site-header { animation: none; }
             .arr { transition: none; }
-            #top .hero-logo, #top .hero-nav, #top .hero-actions,
             #top .hero-title, #top .hero-sub, #top .hero-cta, #top .hero-visual { opacity: 1 !important; transform: none !important; }
             #page-shell, .panel-layer, .panel-backdrop, .panel-card, .panel-card .p-anim { transition: none !important; }
             body.panel-open #page-shell { transform: none; border-radius: 0; }
@@ -1554,22 +1387,48 @@
 
     <a href="#main" class="skip">Aller au contenu principal</a>
 
-    <div id="page-shell">
+    <!-- ═══════════════ NAVIGATION — posée sur la page en haut, elle se rassemble en une barre de verre
+         dès les premiers pixels de défilement (anima.css § 2, anima.js § 1). Hors de #page-shell :
+         le recul de la page quand un panneau s'ouvre ne la décroche pas de l'écran. ═══════════════ -->
+    <header class="site-nav" id="site-nav">
+        <div class="nav-bar">
+            <span class="nav-glass" aria-hidden="true"></span>
 
-    <!-- ═══════════════ HEADER — invisible tant que le hero (qui porte sa propre nav dans l'image) est à l'écran.
-         Une fois le hero dépassé, il n'affiche que le logo : liens et bulles (menu / loupe) restent
-         dans le hero en haut de page, et le dock flottant en bas reprend recherche + menu au scroll. ═══════════════ -->
-    <header id="site-header" class="fixed top-0 left-0 z-50 w-full is-ghost">
-        <div class="header-bar">
-
-            <!-- Logo en haut à gauche, à la taille du hero — crossfade blanc → noir conservé pour la zone claire -->
-            <a href="index.html" class="relative flex items-center group" aria-label="ANIMA Studio — Accueil">
-                <img src="logo_blanc_web.png" alt="ANIMA Studio" class="header-logo-img" draggable="false">
-                <img src="logo_noir_web.png" alt="" aria-hidden="true" class="header-logo-img-dark" draggable="false">
+            <a class="nav-logo" href="#top" aria-current="page" aria-label="ANIMA Studio — Accueil">
+                <img class="nav-entre" style="--da:.08s" src="/logo_noir_web.png" width="436" height="380" alt="ANIMA Studio" draggable="false">
             </a>
 
+            <nav class="nav-links nav-entre" style="--da:.14s" aria-label="Navigation principale">
+                <span class="nav-pill" aria-hidden="true"></span>
+                <button type="button" class="nav-link" id="nav-services" aria-expanded="false" aria-controls="nav-menu">Services
+                    <svg class="nav-chevron" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 3.4 5 6.6l3.2-3.2"/></svg>
+                </button>
+                <div class="nav-menu" id="nav-menu">
+                    <ul>
+                        <li style="--i:0"><a href="/services/?service=creation" data-service="creation">
+                            <span><span class="nav-menu-nom">Création de contenu</span><span class="nav-menu-desc">Reels, photos de marque, formats courts</span></span><span class="arr" aria-hidden="true">↗</span></a></li>
+                        <li style="--i:1"><a href="/services/?service=reseaux" data-service="reseaux">
+                            <span><span class="nav-menu-nom">Gestion des réseaux sociaux</span><span class="nav-menu-desc">Stratégie, publication, analyse</span></span><span class="arr" aria-hidden="true">↗</span></a></li>
+                        <li style="--i:2"><a href="/services/?service=evenementiel" data-service="evenementiel">
+                            <span><span class="nav-menu-nom">Contenu événementiel</span><span class="nav-menu-desc">Photo, vidéo et aftermovie en direct</span></span><span class="arr" aria-hidden="true">↗</span></a></li>
+                        <li style="--i:3"><a href="/services/?service=photoshoots" data-service="photoshoots">
+                            <span><span class="nav-menu-nom">Photoshoots &amp; direction artistique</span><span class="nav-menu-desc">Moodboard, lumière, retouche</span></span><span class="arr" aria-hidden="true">↗</span></a></li>
+                    </ul>
+                    <p class="nav-menu-pied" style="--i:4"><a href="/services/"><span>Voir les quatre services</span></a></p>
+                </div>
+                <a class="nav-link" data-nav="portfolio" href="/portfolio.html">Portfolio</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button type="button" class="nav-plan nav-entre" style="--da:.2s" onclick="openDrawer(event)">Planifier un échange</button>
+                <button type="button" class="nav-burger nav-entre" style="--da:.26s" onclick="toggleMenu(event)" aria-label="Ouvrir le menu" aria-haspopup="dialog">
+                    <svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1 1.5h14M1 8.5h14"/></svg>
+                </button>
+            </div>
         </div>
     </header>
+
+    <div id="page-shell">
 
     <main id="main" class="flex-grow">
 
@@ -1581,21 +1440,8 @@
 
             <div class="hero-inner">
 
-                <div class="hero-bar">
-                    <a class="hero-logo" href="#top" aria-label="ANIMA Studio — retour à l'accueil">
-                        <img src="logo_noir_web.png" alt="ANIMA STUDIO" draggable="false">
-                    </a>
-
-                    <nav class="hero-nav" aria-label="Navigation principale">
-                        <a href="/services/">services</a>
-                        <a href="portfolio.html">portfolio</a>
-                    </nav>
-
-                    <div class="hero-actions">
-                        <button type="button" class="h-plan" onclick="openDrawer(event)">Planifier un échange</button>
-                        <a class="h-services" href="/services/">Services</a>
-                    </div>
-                </div>
+                <!-- Place réservée à la navigation (voir .site-nav, au-dessus de #page-shell) -->
+                <div class="hero-bar" aria-hidden="true"></div>
 
                 <div class="hero-body">
                     <h1 class="hero-title">Faites vivre votre image !</h1>
@@ -1615,7 +1461,14 @@
 
             </div>
         </section>
-        <noscript><style>#top .hero-logo, #top .hero-nav, #top .hero-actions, #top .hero-title, #top .hero-sub, #top .hero-cta, #top .hero-visual { opacity: 1 !important; transform: none !important; }</style></noscript>
+        <noscript><style>#top .hero-title, #top .hero-sub, #top .hero-cta, #top .hero-visual { opacity: 1 !important; transform: none !important; }</style></noscript>
+
+        <!-- ═══════════════ BANDEAU DE LOGOS ═══════════════ -->
+        <section class="logos" aria-label="Clients du studio">
+            <div class="logos-cellule"><img class="logos-fight" src="/assets/logos/fight-factory.svg" width="2968" height="984" alt="Fight Factory" draggable="false"></div>
+            <span class="logos-filet" aria-hidden="true"></span>
+            <div class="logos-cellule"><img class="logos-kids" src="/assets/logos/kids-move.svg" width="3932" height="740" alt="Kids Move" draggable="false"></div>
+        </section>
 
         <!-- ═══════════════ SECTION « QUATRE EXPERTISES » — animation 100 % scroll-driven (PC) ═══════════════
              PC : la séquence entière est une fonction du défilement (avec un léger amorti qui
@@ -1626,7 +1479,7 @@
              bas, sous l'image) et la description changent en même temps. Aucun clic requis —
              on avance en défiliant, on recule en remontant. Le bouton « Découvrir ce service »
              en bas d'écran n'entre qu'avec les services (jamais pendant l'intro) et mène à
-             services.html. Mobile : grille 2×2 inchangée avec le même modal. -->
+             /services/. Mobile : grille 2×2 inchangée avec le même modal. -->
         <section id="expertises" class="exp-section">
             <div class="exp-pin">
                 <h2 class="exp-title">Quatre expertises</h2>
@@ -1721,16 +1574,16 @@
              portant titre, catégorie et invitation « Lire l'étude de cas ». Le clic ouvre la
              feuille d'étude de cas plein écran — la même qu'au portfolio — au lieu de mener
              à la page portfolio. Accroche et pilule CTA qui mènent au portfolio.
-             Apparitions au scroll via .reveal (cascade delays), comme la FAQ. -->
-        <section id="realisations" class="real-section">
+             Apparitions au scroll par rôle de texte (data-anim, voir anima.css § 5). -->
+        <section id="realisations" class="real-section fond-gris fondu-haut fondu-bas">
             <div class="real-container">
 
-                <p class="real-eyebrow reveal">Nos réalisations — 2026</p>
+                <p class="real-eyebrow" data-anim="libelle">Nos réalisations — 2026</p>
 
-                <h2 class="real-title reveal" style="transition-delay:.06s"><span class="real-title-light">Ils ont choisi</span> <span class="real-title-strong">Anima Studio</span></h2>
+                <h2 class="real-title" data-anim="titre"><span class="real-title-light">Ils ont choisi</span> <span class="real-title-strong">Anima Studio</span></h2>
 
                 <div class="real-grid">
-                    <a class="real-card reveal" style="transition-delay:.14s" href="portfolio.html?realisation=kids-move" data-case="kids-move" aria-label="Kids Move — club multisport pour les enfants, Lausanne. Lire l'étude de cas">
+                    <a class="real-card" data-anim="carte" href="portfolio.html?realisation=kids-move" data-case="kids-move" aria-label="Kids Move — club multisport pour les enfants, Lausanne. Lire l'étude de cas">
                         <figure class="real-fig">
                             <img src="assets/projets/kids-move-mobile.jpg" alt="Identité Kids Move — club multisport pour les enfants (arts martiaux, danse, camps de vacances)" loading="lazy" draggable="false">
                             <span class="real-scrim" aria-hidden="true"></span>
@@ -1744,7 +1597,7 @@
                         </figure>
                     </a>
 
-                    <a class="real-card reveal" style="transition-delay:.22s" href="portfolio.html?realisation=fight-factory" data-case="fight-factory" aria-label="Fight Factory — salle de sports de combat, Lausanne. Lire l'étude de cas">
+                    <a class="real-card" data-anim="carte" style="--i:1" href="portfolio.html?realisation=fight-factory" data-case="fight-factory" aria-label="Fight Factory — salle de sports de combat, Lausanne. Lire l'étude de cas">
                         <figure class="real-fig">
                             <img src="assets/projets/fight-factory-mobile.jpg" alt="Identité Fight Factory — salle de sports de combat (boxe, jiu-jitsu brésilien, kickboxing, MMA)" loading="lazy" draggable="false">
                             <span class="real-scrim" aria-hidden="true"></span>
@@ -1759,8 +1612,8 @@
                     </a>
                 </div>
 
-                <p class="real-cta-line reveal" style="transition-delay:.12s">Et si le <strong>prochain projet</strong> était le vôtre ?</p>
-                <a class="real-cta reveal" style="transition-delay:.18s" href="portfolio.html">
+                <p class="real-cta-line" data-anim="accroche">Et si le <strong>prochain projet</strong> était le vôtre ?</p>
+                <a class="real-cta" data-anim="fondu" href="portfolio.html">
                     Voir plus
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M7 17L17 7M8 7h9v9"/>
@@ -1776,35 +1629,35 @@
             <h2 class="sr-only">Questions fréquentes</h2>
             <div class="faq-col">
 
-                <div class="reveal">
+                <div data-anim="faq">
                     <p class="faq-num">01.</p>
                     <p class="faq-q">Combien coûte une collaboration ?</p>
                     <p class="faq-a">Chaque projet fait l'objet d'une proposition personnalisée après un premier échange.
                     Le tarif dépend du format, du volume et des délais — sans engagement, sans surprise.</p>
                 </div>
 
-                <div class="reveal" style="transition-delay:.06s">
+                <div data-anim="faq">
                     <p class="faq-num">02.</p>
                     <p class="faq-q">Quels sont les délais de livraison ?</p>
                     <p class="faq-a">Standard 10 à 14 jours, Fast-track 5 jours, Express 48h selon l'ampleur du projet.<br>
                     Si votre deadline est impérative, mentionnez-la dès le premier échange : nous vous répondrons honnêtement avant de nous engager.</p>
                 </div>
 
-                <div class="reveal" style="transition-delay:.12s">
+                <div data-anim="faq">
                     <p class="faq-num">03.</p>
                     <p class="faq-q">Intervenez-vous en dehors de la Suisse ?</p>
                     <p class="faq-a">Basés entre Lausanne et Genève, nous couvrons toute la Suisse romande et alémanique,
                     ainsi que l'international sur demande pour les projets d'envergure.</p>
                 </div>
 
-                <div class="reveal" style="transition-delay:.18s">
+                <div data-anim="faq">
                     <p class="faq-num">04.</p>
                     <p class="faq-q">Comment se déroule un projet ?</p>
                     <p class="faq-a">Direction artistique, production, retouche puis diffusion.
                     Chaque étape est construite sur-mesure, avec des points de validation à chaque jalon.</p>
                 </div>
 
-                <div class="reveal" style="transition-delay:.24s">
+                <div data-anim="faq">
                     <p class="faq-num">05.</p>
                     <p class="faq-q">Comment réserver ?</p>
                     <p class="faq-a">Un premier échange via le <button type="button" onclick="openDrawer(event)" class="link-btn">formulaire de réservation</button>,
@@ -1818,13 +1671,13 @@
 
     <!-- ═══════════════ FOOTER — titre à l'échelle des sections, phrase d'accompagnement, pilule CTA,
          boutons sociaux (icône + libellé), wordmark ANIMA STUDIO géant estompé qui déborde des bords ═══════════════ -->
-    <footer class="site-footer">
-        <h2 class="footer-title reveal"><span class="footer-title-light">Votre projet mérite</span> <span class="footer-title-strong">un cadre solide</span></h2>
-        <p class="footer-note reveal" style="transition-delay:.06s">Un rendez-vous offert et sans engagement — un brief détaillé sous 24h, puis une proposition de calendrier et de devis. Tout se valide en ligne.</p>
-        <button type="button" class="footer-cta reveal" style="transition-delay:.12s" onclick="openDrawer(event)">Prendre rendez-vous</button>
+    <footer class="site-footer fond-gris fondu-haut">
+        <h2 class="footer-title" data-anim="titre"><span class="footer-title-light">Votre projet mérite</span> <span class="footer-title-strong">un cadre solide</span></h2>
+        <p class="footer-note" data-anim="lignes">Un rendez-vous offert et sans engagement — un brief détaillé sous 24h, puis une proposition de calendrier et de devis. Tout se valide en ligne.</p>
+        <button type="button" class="footer-cta" data-anim="fondu" onclick="openDrawer(event)">Prendre rendez-vous</button>
 
-        <p class="footer-social-label reveal" style="transition-delay:.16s">Suivre le studio</p>
-        <nav class="footer-social reveal" style="transition-delay:.2s" aria-label="Réseaux sociaux">
+        <p class="footer-social-label" data-anim="libelle">Suivre le studio</p>
+        <nav class="footer-social" data-anim="carte" aria-label="Réseaux sociaux">
             <a href="#">YouTube
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="2.5" y="5.5" width="19" height="13" rx="4"/>
@@ -1856,16 +1709,16 @@
             </a>
         </nav>
 
-        <div class="footer-mark reveal" style="transition-delay:.24s" aria-hidden="true">
+        <div class="footer-mark" data-anim="fondu" aria-hidden="true">
             <svg class="footer-mark-flower" viewBox="0 0 48 48" aria-hidden="true">
-                <g fill="#d8d5cf">
+                <g>
                     <ellipse cx="24" cy="12" rx="5.5" ry="9"/>
                     <ellipse cx="24" cy="12" rx="5.5" ry="9" transform="rotate(72 24 24)"/>
                     <ellipse cx="24" cy="12" rx="5.5" ry="9" transform="rotate(144 24 24)"/>
                     <ellipse cx="24" cy="12" rx="5.5" ry="9" transform="rotate(216 24 24)"/>
                     <ellipse cx="24" cy="12" rx="5.5" ry="9" transform="rotate(288 24 24)"/>
                 </g>
-                <circle cx="24" cy="24" r="5" fill="#ffffff"/>
+                <circle cx="24" cy="24" r="5"/>
             </svg>
             <span class="footer-mark-text">ANIMA STUDIO</span>
         </div>
@@ -1923,6 +1776,12 @@
                 <a href="/services/" class="menu-link p-anim" style="--pd:.26s">
                     <span class="menu-num">02</span><span class="menu-word">Services</span><span class="arr">→</span>
                 </a>
+                <div class="menu-sous p-anim" style="--pd:.29s">
+                    <a href="/services/?service=creation" data-service="creation">Création de contenu</a>
+                    <a href="/services/?service=reseaux" data-service="reseaux">Gestion des réseaux sociaux</a>
+                    <a href="/services/?service=evenementiel" data-service="evenementiel">Contenu événementiel</a>
+                    <a href="/services/?service=photoshoots" data-service="photoshoots">Photoshoots &amp; direction artistique</a>
+                </div>
                 <a href="portfolio.html" class="menu-link p-anim" style="--pd:.32s">
                     <span class="menu-num">03</span><span class="menu-word">Portfolio</span><span class="arr">→</span>
                 </a>
@@ -2079,18 +1938,6 @@
             card.style.transformOrigin = x + 'px ' + y + 'px';
         }
 
-        // ── Header : fantôme tant que le hero est visible (sa nav est dans l'image). ──
-        // Au-delà, tout le reste de la page est clair : le logo bascule en noir via la logique
-        // « header-logo-dark » plus bas ; aucun cas particulier de fond sombre à gérer ici.
-        const header = document.getElementById('site-header');
-        const heroSection = document.getElementById('top');
-        let heroOnScreen = false;
-        const syncHeaderGhost = () => header.classList.toggle('is-ghost', heroOnScreen);
-        new IntersectionObserver((entries) => {
-            heroOnScreen = entries[0].isIntersecting;
-            syncHeaderGhost();
-        }, { threshold: 0.02 }).observe(heroSection);
-
         // ── DOCK flottant : strictement lié à la visibilité de la barre du haut du hero ──
         // Tant que le logo, les liens, la loupe ou le MENU du hero sont visibles à l'écran, pas de dock.
         // Dès qu'ils sortent entièrement du viewport, le dock jaillit avec la chorégraphie complète ;
@@ -2204,7 +2051,7 @@
         // ── « Quatre expertises » : carrousel horizontal à flèches (+ modal réservé à la grille mobile) ──
         // PC : une seule capsule visible au centre, deux flèches dessous font glisser le carrousel
         // de gauche à droite (aucune rotation des cartes sur elles-mêmes). La capsule n'est pas
-        // cliquable : le bouton « Découvrir ce service » en bas d'écran mène à services.html.
+        // cliquable : le bouton « Découvrir ce service » en bas d'écran mène à /services/.
         // Mobile : grille 2×2, le tap ouvre le modal (Échap / fond / ✕ pour refermer,
         // scroll verrouillé sur #page-shell).
         (function () {
@@ -2231,7 +2078,7 @@
                     src: 'expertises/capsule-creation-contenu.png', rw: 425, rh: 756,
                     desc: 'De la plateforme Instagram au site web, nous produisons des contenus qui marquent : Reels immersifs, photographies de marque et formats courts haute fréquence, pensés pour votre audience et votre identité.',
                     tags: 'Reels / TikTok shorts · Photographie de marque · Brand assets & motion · Multi-formats',
-                    url: 'services.html#creation-contenu'
+                    url: '/services/?service=creation'
                 },
                 {
                     title: 'Contenu événementiel',
@@ -2239,7 +2086,7 @@
                     src: 'expertises/capsule-evenementiel.png', rw: 434, rh: 767,
                     desc: 'Galas, lancements, soirées privées ou festivals : nous couvrons vos événements en temps réel — photos, Reels « dans le moment » et aftermovie soigné pour prolonger l\u2019expérience bien après la dernière lumière.',
                     tags: 'Couverture photo & vidéo · Reels « live » · Aftermovie & film · Portraits d\u2019invités',
-                    url: 'services.html#evenementiel'
+                    url: '/services/?service=evenementiel'
                 },
                 {
                     title: 'Photoshoots',
@@ -2247,7 +2094,7 @@
                     src: 'expertises/capsule-photoshoots.png', rw: 436, rh: 640,
                     desc: 'Lookbooks, portraits, produits, lieux & architecture : chaque shooting est une pièce de direction artistique — moodboard, casting, lumière et color grading pour des images qui durent.',
                     tags: 'Lookbook & mode · Portraits de marque · Lieux & architecture · Color grading',
-                    url: 'services.html#photoshoots'
+                    url: '/services/?service=photoshoots'
                 },
                 {
                     title: 'Gestion des réseaux sociaux',
@@ -2255,7 +2102,7 @@
                     src: 'expertises/capsule-reseaux-sociaux.png', rw: 436, rh: 651,
                     desc: 'Nous pilotons votre présence Instagram & TikTok de A à Z : ligne éditoriale, curation de feed, copywriting ciblé, planification et analyse de performance. Vous vous concentrez sur votre métier — votre communauté grandit.',
                     tags: 'Stratégie de contenu · Copywriting & hashtags · Community management · Reporting mensuel',
-                    url: 'services.html#reseaux-sociaux'
+                    url: '/services/?service=reseaux'
                 }
             ];
 
@@ -2574,26 +2421,6 @@
             }
         })();
 
-        // ── Header : bascule logo noir dès que le fond derrière lui est blanc ──
-        // Après le hero, tout le reste de la page est clair : le logo bascule en noir dès que
-        // la première section blanche (#expertises) atteint le haut de l'écran.
-        (function () {
-            'use strict';
-            var headerEl = document.getElementById('site-header');
-            var lightZone = document.getElementById('expertises') || document.getElementById('services');
-            if (!headerEl) return;
-            var ticking = false;
-            function updateHeaderZone() {
-                ticking = false;
-                var lightReached = lightZone && lightZone.getBoundingClientRect().top <= 0;
-                headerEl.classList.toggle('header-logo-dark', lightReached);
-            }
-            pageShell.addEventListener('scroll', function () {
-                if (!ticking) { ticking = true; requestAnimationFrame(updateHeaderZone); }
-            }, { passive: true });
-            updateHeaderZone();
-        })();
-
         // ── Panneau réservation — carte blanche qui jaillit de l'icône ──
         const drawer = document.getElementById('booking-drawer');
 
@@ -2642,7 +2469,7 @@
                     tags: ['Création de contenu', 'Réseaux sociaux', 'Photographie', 'Formats courts'],
                     manifesto: '<strong>KIDS MOVE</strong><span class="mut"> est un club qui déborde d\'énergie — arts martiaux, danse, camps de vacances. Notre travail : transformer chaque session en contenus que les parents reconnaissent au premier regard.</span>',
                     enjeux: "Le public d'un club pour enfants, ce n'est pas l'enfant : c'est le parent. Il lui faut confiance en quelques secondes, et l'envie d'inscrire maintenant, pas plus tard. Chaque publication est une preuve : une ambiance sincère, une organisation irréprochable, des souvenirs visibles.",
-                    cross: 'Pour un projet comparable, voyez nos offres de <a href="/services/">création de contenu</a> et de <a href="/services/">gestion des réseaux sociaux</a>.',
+                    cross: 'Pour un projet comparable, voyez nos offres de <a href="/services/?service=creation">création de contenu</a> et de <a href="/services/?service=reseaux">gestion des réseaux sociaux</a>.',
                     objectifs: [
                         { t: 'Confiance', d: 'Des images sincères, chaleureuses, qui rassurent les parents dès la première seconde.' },
                         { t: 'Inscriptions', d: "Chaque contenu porte une évidence : donner envie d'inscrire son enfant maintenant." },
@@ -2658,7 +2485,7 @@
                     tags: ['Création de contenu', 'Réseaux sociaux', 'Vidéo', 'Photographie'],
                     manifesto: '<strong>FIGHT FACTORY</strong><span class="mut"> est une salle de sports de combat à Lausanne — boxe, jiu-jitsu brésilien, kickboxing, MMA. La combativité ne se raconte pas : elle se montre.</span>',
                     enjeux: "Entre toutes les salles qui promettent, peu montrent. Il faut filmer l'effort sans le maquiller, une communauté sans la surenchère — et convertir l'admiration en séance d'essai. On ne promet rien : on le filme.",
-                    cross: 'Pour un projet comparable, voyez nos offres de <a href="/services/">création de contenu</a> et de <a href="/services/">gestion des réseaux sociaux</a>.',
+                    cross: 'Pour un projet comparable, voyez nos offres de <a href="/services/?service=creation">création de contenu</a> et de <a href="/services/?service=reseaux">gestion des réseaux sociaux</a>.',
                     objectifs: [
                         { t: 'Intensité', d: 'Des visuels nets, des formats courts qui frappent juste — sans filtre ni artifice.' },
                         { t: 'Recrutement', d: "Transformer l'admiration en séance d'essai : chaque publication ouvre la porte." },
@@ -2771,7 +2598,7 @@
                 a.addEventListener('click', (e) => { e.preventDefault(); openCase(a.dataset.case, true); });
             });
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && sheet.classList.contains('open')) closeCase();
+                if (e.key === 'Escape' && !document.body.classList.contains('panel-open') && sheet.classList.contains('open')) closeCase();
             });
             window.addEventListener('popstate', (e) => {
                 const id = e.state && e.state.animaSheet;
@@ -2781,8 +2608,9 @@
             // Lien profond : ?realisation=… ouvre l'étude directement.
             const want = new URLSearchParams(location.search).get('realisation');
             if (want && CASES[want]) {
-                openCase(want, false);
-                history.replaceState({ animaSheet: want }, '', location.href);
+                // Une entrée « page nue » d'abord : le ✕ et Échap referment toujours sur l'accueil.
+                history.replaceState(null, '', location.pathname);
+                openCase(want, true);
             }
         })();
 
@@ -2819,10 +2647,10 @@
             { t: 'Accueil',              d: 'Là où votre image prend vie',                 u: 'index.html' },
             { t: 'Quatre expertises',    d: 'Contenu, réseaux, événementiel, photoshoots', u: 'index.html#expertises' },
             { t: 'FAQ',                  d: 'Questions fréquentes',                        u: 'index.html#faq' },
-            { t: 'Création de Contenu',  d: 'Vidéos, photos, formats courts',              u: 'services.html#creation-contenu' },
-            { t: 'Gestion des Réseaux Sociaux', d: 'Stratégie & présence digitale',        u: 'services.html#reseaux-sociaux' },
-            { t: 'Contenu Événementiel', d: 'Capturez l\'essence de vos événements',      u: 'services.html#evenementiel' },
-            { t: 'Photoshoots',          d: 'Images éditoriales & direction artistique',   u: 'services.html#photoshoots' },
+            { t: 'Création de Contenu',  d: 'Vidéos, photos, formats courts',              u: '/services/?service=creation' },
+            { t: 'Gestion des Réseaux Sociaux', d: 'Stratégie & présence digitale',        u: '/services/?service=reseaux' },
+            { t: 'Contenu Événementiel', d: 'Capturez l\'essence de vos événements',      u: '/services/?service=evenementiel' },
+            { t: 'Photoshoots',          d: 'Images éditoriales & direction artistique',   u: '/services/?service=photoshoots' },
             { t: 'Portfolio',            d: 'Réalisations sélectionnées',                  u: 'portfolio.html' }
         ];
 

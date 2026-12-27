@@ -27,12 +27,21 @@ Le tout en HTML/CSS fluide (aucun flou nulle part), animé en cascade au chargem
 | Page | Contenu |
 |---|---|
 | `index.html` | Accueil — hero image (nav pilule, bloc de phrases centré en bas, pilules CTA), tunnel immersif (galerie 3D scroll-pilotée, fond noir pur), séquence « Soyons honnêtes, », puis **écrans minimalistes** : services, projets et **FAQ numérotée** façon tekiyo.eu |
-| `services.html` | Page **100 % bento** : en-tête grille (hero + stats + quote), les 4 services en grilles bento avec ancres `#creation-contenu`, `#reseaux-sociaux`, `#evenementiel`, `#photoshoots` (ancres directes), renvoi devis (drawer de réservation) |
+| `services/index.html` | Page services, servie à l'adresse `/services/` : quatre grandes cartes photo, chacune ouvre une fiche plein écran (`/services/?service=creation`, `reseaux`, `evenementiel`, `photoshoots`). Le même paramètre présélectionne le service dans la réservation ; `?service=global` ouvre directement la réservation |
+| `services.html` | Redirection : l'ancienne page et ses ancres mènent à la bonne fiche |
 | `apropos.html` | L'histoire du studio, les chiffres, la méthode en 4 jalons, manifeste |
-| `portfolio.html` | Page **100 % bento** : grille filtrable de 9 projets (tuile vedette 2×2 + tuiles image), filtres pilules (Mode & éditorial / Événementiel / Gastronomie / Digital), CTA |
+| `portfolio.html` | Intro automatique d'environ 3,5 s (`scroll-gradient-reveal.js`), puis les réalisations et leurs études de cas (`?realisation=…`, sans intro) |
 | `contact.html` | Formulaire complet (préselection du service via `?service=`), coordonnées, process |
 
 Fonctions transverses : overlay **MENU** (nav plein écran), overlay **recherche** (raccourci `/`, navigation clavier ↑↓↵), drawer de réservation (accueil), `prefers-reduced-motion`.
+
+## Socle partagé
+
+- `anima.css` : jetons (`--gris`, `--fondu`, courbes), barre de navigation, fondus blanc ↔ gris, footer, animations de texte.
+- `anima.js` : formation de la barre au défilement, pastille partagée, menu Services, animations de texte (`data-anim="titre | accroche | libelle | lignes | faq | carte | fondu"`).
+- Le site défile dans `#page-shell` ; la navigation vit en dehors, pour ne pas être décrochée quand un panneau s'ouvre.
+- Le HTML de la navigation, du footer et de la réservation est répété dans les trois pages : une modification se reporte dans chacune.
+- Mise en ligne : `build-services.sh` assemble `public/` (servi par Vercel). `services-app/` est l'ancienne page Next.js, conservée mais plus servie.
 
 ## Technique
 
