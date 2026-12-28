@@ -40,7 +40,10 @@ Fonctions transverses : overlay **MENU** (nav plein écran), overlay **recherche
 - `anima.css` : jetons (`--gris`, `--fondu`, courbes), barre de navigation, fondus blanc ↔ gris, footer, animations de texte.
 - `anima.js` : formation de la barre au défilement, pastille partagée, menu Services, animations de texte (`data-anim="titre | accroche | libelle | lignes | faq | carte | fondu"`).
 - Le site défile dans `#page-shell` ; la navigation vit en dehors, pour ne pas être décrochée quand un panneau s'ouvre.
-- Le HTML de la navigation, du footer et de la réservation est répété dans les trois pages : une modification se reporte dans chacune.
+- `panneaux.js` et `panneaux.css` : menu mobile, sommaire du dock et réservation d'une visio, écrits une seule fois pour les trois pages.
+- **Relier le calendrier** : créer un compte [Cal.com](https://cal.com) relié à l'agenda de la personne, avec un événement de 30 minutes en visio, puis reporter le lien public (`cal.com/utilisateur/evenement`) dans `CALENDRIER`, en haut de `panneaux.js`. Sans cela, la carte propose des créneaux souhaités, envoyés par e-mail.
+- `assets/icones.svg` : icônes [UIcons de Flaticon](https://www.flaticon.com/uicons), regroupées par `_scripts/icones.py`. La licence gratuite demande le crédit placé dans le footer.
+- Le HTML de la navigation et du footer est répété dans les trois pages : une modification se reporte dans chacune.
 - Mise en ligne : `build-services.sh` assemble `public/` (servi par Vercel). `services-app/` est l'ancienne page Next.js, conservée mais plus servie.
 
 ## Technique

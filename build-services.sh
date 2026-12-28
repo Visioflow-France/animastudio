@@ -17,6 +17,6 @@ find . -maxdepth 1 -mindepth 1 ! -name '.*' \
 
 # Garde-fou : les trois pages et leur socle commun doivent être là.
 for f in index.html portfolio.html services.html services/index.html \
-  anima.css anima.js scroll-gradient-reveal.js favicon.ico; do
+  anima.css anima.js panneaux.css panneaux.js assets/icones.svg scroll-gradient-reveal.js favicon.ico; do
   [ -f "public/$f" ] || { echo "Manquant : public/$f" >&2; exit 1; }
 done

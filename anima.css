@@ -351,6 +351,9 @@ html.intro-live .nav-entre { animation: none; opacity: 0; }
 .footer-social a:hover { background: var(--encre); border-color: var(--encre); color: #ffffff; transform: translateY(-2px); }
 .footer-social a:hover .arr { color: rgba(255, 255, 255, .7); transform: translate(3px, -3px); }
 .footer-social a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+.footer-credit { margin: 22px 0 0; text-align: center; font: 400 12px/1.4 'Inter', sans-serif; }
+.footer-credit a { color: rgba(19, 19, 19, .62); text-decoration: none; }
+.footer-credit a:hover { color: var(--encre); text-decoration: underline; }
 .footer-mark { position: relative; margin-top: clamp(58px, 10vw, 196px); line-height: 1; }
 .footer-mark-text {
     /* Plus large que l'écran : centré par transform, il déborde autant à gauche qu'à droite */

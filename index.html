@@ -254,7 +254,6 @@
         .wrap-l { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .06em; }
         .letter { display: inline-block; transform: translateY(115%); animation: rise 1s cubic-bezier(.16,1,.3,1) forwards; }
         @keyframes rise { to { transform: translateY(0); } }
-        .star-spin { display: inline-block; transform-origin: 50% 54%; animation: spin 18s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
         /* ═══ BANDEAU DE LOGOS — deux clients, deux filets, rien d'autre ═══
@@ -291,7 +290,7 @@
                phases), le mot géant d'arrière-plan — posé plus bas pour rester lisible sous
                l'image — et la description changeant en même temps.
            La capsule n'est pas cliquable : le bouton « Découvrir ce service » en bas d'écran
-           mène à la page services. Mobile : grille 2×2 inchangée. */
+           mène à la page services. Mobile : même scène, composition adaptée. */
         .exp-section {
             position: relative; z-index: 0;
             background: #ffffff; color: #131313;
@@ -436,21 +435,7 @@
             from { opacity: 1; transform: translate(-50%, -50%); filter: blur(0); }
             to   { opacity: 0; transform: translate(-50%, -50%) translateY(-38px) scale(.94); filter: blur(14px); }
         }
-        .exp-mobile .exp-title.intro-in {
-            animation: exp-title-in-m .9s cubic-bezier(.16, 1, .3, 1) both;
-        }
-        @keyframes exp-title-in-m {
-            from { opacity: 0; transform: translateY(28px); filter: blur(10px); }
-            to   { opacity: 1; transform: translateY(0); filter: blur(0); }
-        }
-        .exp-mobile .exp-title.intro-out {
-            animation: exp-title-out-m .6s cubic-bezier(.5, .06, .68, .19) both;
-        }
-        @keyframes exp-title-out-m {
-            to { opacity: 0; transform: translateY(-26px); filter: blur(12px); }
-        }
 
-        .exp-mobile .exp-typed { margin: 12px auto 0; }
         .exp-typed {
             font-family: 'Montserrat', sans-serif; font-weight: 500;
             font-size: clamp(13px, 1.05vw, 17px);
@@ -463,7 +448,6 @@
         }
         .exp-typed.intro-in { opacity: 1; }
         .exp-typed.out { opacity: 0; transform: translate(-50%, calc(-50% - 26px)); filter: blur(8px); }
-        .exp-mobile .exp-typed.out { transform: translateY(-18px); }
         .exp-typed em { font-style: italic; font-weight: 600; }
         .exp-caret {
             display: inline-block; width: 2px; height: 1.02em;
@@ -487,7 +471,7 @@
             pointer-events: none;
             -webkit-user-drag: none; user-select: none;
         }
-        /* Version mobile (grille 2×2) : les éléments PC sont masqués */
+        /* Repli « mouvement réduit » (grille 2×2), sur tous les écrans */
         .exp-mobile {
             display: none;
             padding: 90px 24px 110px;
@@ -507,10 +491,20 @@
         /* Le bouton « Découvrir nos services » du mobile : même pilule que le PC,
            posée en flux sous la grille, sans chorégraphie. */
         .exp-mobile .exp-cta-btn { margin-top: 38px; }
+        /* Téléphone : la MÊME scène épinglée que sur ordinateur. Seule la composition change :
+           la rangée des noms défile pour garder le nom actif au centre (bords estompés), et les
+           deux illustrations se croisent côte à côte dans la largeur de l'écran. */
         @media (max-width: 640px) {
-            .exp-section { height: auto; }
-            .exp-pin { display: none; }
-            .exp-mobile { display: flex; }
+            .exp-pin .exp-title { font-size: clamp(30px, 8.8vw, 38px); }
+            .exp-pin .exp-sectitle { font-size: clamp(30px, 8.8vw, 38px); }
+            .exp-pin .exp-sub, .exp-pin .exp-typed { font-size: 15px; }
+            .exp-chips {
+                left: 0; gap: 4px;
+                -webkit-mask-image: linear-gradient(90deg, transparent calc(var(--mx, 50vw) - 50vw), #000 calc(var(--mx, 50vw) - 50vw + 64px), #000 calc(var(--mx, 50vw) + 50vw - 64px), transparent calc(var(--mx, 50vw) + 50vw));
+                mask-image: linear-gradient(90deg, transparent calc(var(--mx, 50vw) - 50vw), #000 calc(var(--mx, 50vw) - 50vw + 64px), #000 calc(var(--mx, 50vw) + 50vw - 64px), transparent calc(var(--mx, 50vw) + 50vw));
+            }
+            .exp-chip { font-size: 14px; padding: .7em 1.15em; }
+            .exp-pin .exp-cta-btn { height: 48px; padding: 0 26px; font-size: 16px; }
         }
         /* Mouvement réduit : repli sur la grille statique, même sur PC */
         @media (prefers-reduced-motion: reduce) {
@@ -808,7 +802,7 @@
         }
         body.case-open .case-close { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition: opacity .3s ease .18s, transform .45s cubic-bezier(.32,.72,0,1) .18s, background-color .25s ease; }
         .case-close:hover { background: #ffffff; color: #131313; }
-        .case-close:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+        .case-close:focus-visible { outline: 2px solid #131313; outline-offset: 3px; }
         .case-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; }
         .case-hero { position: relative; margin: 0; background: #ffffff; }
         .case-hero > img { display: block; width: 100%; height: auto; user-select: none; }
@@ -1094,7 +1088,7 @@
            bulles noires + icônes blanches dès que le fond du site est blanc */
         #float-dock.dock-light .dock-btn, #float-dock.dock-light .dock-pill { background: #131313; color: #ffffff; }
 
-        .dock-btn:focus-visible, .dock-pill:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+        .dock-btn:focus-visible, .dock-pill:focus-visible { outline: 2px solid #131313; outline-offset: 3px; }
 
         /* ── Sommaire du site : popover à gauche de la nav verticale ── */
         .dock-menu {
@@ -1113,23 +1107,6 @@
             transform: translateY(-50%) translateX(0) scale(1);
             transition: opacity .3s ease, transform .5s cubic-bezier(.32,.72,0,1);
         }
-        .dock-menu a {
-            display: flex; align-items: baseline; gap: 14px;
-            padding: 15px 20px; text-decoration: none;
-            border-bottom: 1px solid rgba(19,19,19,.07);
-            transition: background-color .2s ease;
-        }
-        .dock-menu a:last-child { border-bottom: 0; }
-        .dock-menu a:hover { background: rgba(19,19,19,.04); }
-        .dock-menu .n { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 11px; color: rgba(19,19,19,.32); flex: none; }
-        .dock-menu .w { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 15.5px; letter-spacing: -.2px; color: rgba(19,19,19,.78); transition: color .2s ease, transform .3s cubic-bezier(.16,1,.3,1); }
-        .dock-menu .arr { margin-left: auto; color: rgba(19,19,19,.3); transition: color .2s ease, transform .3s ease; }
-        .dock-menu a:hover .w, .dock-menu a:focus-visible .w { color: #FF4D00; transform: translateX(6px); }
-        .dock-menu a:hover .arr, .dock-menu a:focus-visible .arr { color: #FF4D00; transform: translate(3px, -3px); }
-        .dock-menu a:focus-visible { outline: none; }
-        .dock-menu a[aria-current="page"] .n { color: #FF4D00; }
-        .dock-menu a[aria-current="page"] .w { color: #131313; font-weight: 600; }
-        .dock-menu a:focus-visible { outline: none; box-shadow: inset 0 0 0 2px #FF4D00; }
 
         /* ═══ BOUTON « DÉCOUVRIR CE SERVICE » — posé dans la scène épinglée de la section
            « Quatre expertises » : il tient sa place, centré en bas de l'écran, sans aucune
@@ -1212,8 +1189,6 @@
         .panel-layer.open .panel-card .p-anim { opacity: 1; transform: none; transition-delay: var(--pd, .18s); }
 
         .panel-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-        .panel-brand { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 26px; line-height: 1; color: #131313; }
-        .panel-brand .star-spin { font-style: normal; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 16px; color: #FF4D00; margin-left: 2px; }
         .panel-close {
             width: 38px; height: 38px; flex: none; border-radius: 999px;
             border: 1px solid rgba(19,19,19,.18); background: none;
@@ -1222,7 +1197,7 @@
             transition: background-color .25s ease, color .25s ease, border-color .25s ease;
         }
         .panel-close:hover { background: #131313; color: #ffffff; border-color: #131313; }
-        .panel-close:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+        .panel-close:focus-visible { outline: 2px solid #131313; outline-offset: 3px; }
         .panel-foot {
             display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 18px;
             padding-top: 20px; border-top: 1px solid rgba(19,19,19,.08);
@@ -1231,32 +1206,11 @@
         .panel-foot-links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
         .panel-foot-links a { color: rgba(19,19,19,.6); text-decoration: none; transition: color .25s ease; }
         .panel-foot-links a:hover { color: #131313; }
-        .panel-foot-links a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; border-radius: 3px; }
+        .panel-foot-links a:focus-visible { outline: 2px solid #131313; outline-offset: 3px; border-radius: 3px; }
         @media (max-width: 639px) {
             .panel-card { padding: 20px 22px; border-radius: 24px; }
             .booking-card { padding: 22px 24px 18px; }
         }
-
-        /* ── Contenu du panneau MENU ── */
-        .menu-links { flex: 1; display: flex; flex-direction: column; justify-content: center; margin: 8px 0; }
-        .menu-link {
-            display: flex; align-items: baseline; gap: 20px;
-            padding: 16px 2px;
-            border-bottom: 1px solid rgba(19,19,19,.07);
-            text-decoration: none;
-        }
-        .menu-link:last-child { border-bottom: 0; }
-        .menu-num { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 11px; color: rgba(19,19,19,.3); flex: none; }
-        .menu-word {
-            font-family: 'Instrument Serif', serif; font-style: italic;
-            font-size: clamp(30px, 5.2vw, 46px); line-height: 1.05;
-            color: #131313;
-            transition: color .25s ease, transform .35s cubic-bezier(.16,1,.3,1);
-        }
-        .menu-link .arr { margin-left: auto; color: rgba(19,19,19,.3); transition: color .25s ease, transform .3s ease; }
-        .menu-link:hover .menu-word, .menu-link:focus-visible .menu-word { color: #FF4D00; transform: translateX(8px); }
-        .menu-link:hover .arr, .menu-link:focus-visible .arr { color: #FF4D00; transform: translate(3px, -3px); }
-        .menu-link:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; border-radius: 8px; }
 
         /* ── Contenu du panneau RECHERCHE ── */
         .search-bar { display: flex; align-items: center; gap: 16px; padding: 18px 0 16px; border-bottom: 1px solid rgba(19,19,19,.14); }
@@ -1276,7 +1230,7 @@
             transition: border-color .25s ease, color .25s ease;
         }
         .search-esc:hover { border-color: #131313; color: #131313; }
-        .search-esc:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+        .search-esc:focus-visible { outline: 2px solid #131313; outline-offset: 3px; }
         .search-list { flex: 1; overflow-y: auto; overflow-x: hidden; margin: 2px 0 10px; }
         .search-row {
             display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -1296,8 +1250,8 @@
         }
         .search-row .arr { color: rgba(19,19,19,.3); flex: none; transition: transform .3s ease, color .2s ease; }
         .search-row:hover .sr-t, .search-row.is-cursor .sr-t { color: #131313; }
-        .search-row:hover .arr, .search-row.is-cursor .arr { color: #FF4D00; transform: translate(3px, -3px); }
-        .search-row:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; }
+        .search-row:hover .arr, .search-row.is-cursor .arr { color: #131313; transform: translate(3px, -3px); }
+        .search-row:focus-visible { outline: 2px solid #131313; outline-offset: 4px; }
         .search-empty { padding: 24px 2px 6px; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 13px; color: rgba(19,19,19,.4); }
         .search-hint {
             padding-top: 16px; border-top: 1px solid rgba(19,19,19,.07); text-align: center;
@@ -1305,66 +1259,7 @@
             font-size: 11px; letter-spacing: .05em; color: rgba(19,19,19,.32);
         }
 
-        /* ── Contenu du panneau RÉSERVATION (blanc, filets bas, pilule noire) ──
-           La même facture que le reste du site : logo « a » du header à la place du
-           wordmark, filet sous l'en-tête, accent étoile orange, champs plus présents
-           (16px) et pilule d'envoi plus généreuse — le tout reste épuré, mais posé. */
-        .booking-card { height: min(640px, 84vh); padding: 30px 40px 24px; }
-        .booking-card .panel-top { padding-bottom: 16px; border-bottom: 1px solid rgba(19,19,19,.08); }
-        .panel-logo { display: block; height: clamp(30px, 3.2vw, 38px); width: auto; }
-        .drawer-eyebrow { margin-top: 8px; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 11.5px; color: rgba(19,19,19,.4); }
-        .drawer-star { font-family: 'Inter', sans-serif; font-weight: 300; color: #FF4D00; margin-right: 5px; }
-        .drawer-form { display: flex; flex-direction: column; gap: 20px; margin: 22px 0 4px; }
-        .drawer-form label {
-            display: block; margin-bottom: 9px;
-            font-family: 'Inter', sans-serif; font-weight: 500; font-size: 11px;
-            letter-spacing: .18em; text-transform: uppercase;
-            color: rgba(19,19,19,.42);
-        }
-        .drawer-form input, .drawer-form select, .drawer-form textarea {
-            width: 100%; background: transparent; border: 0;
-            border-bottom: 1px solid rgba(19,19,19,.16);
-            border-radius: 0; padding: 6px 0 11px; outline: none;
-            font-family: 'Inter', sans-serif; font-weight: 300; font-size: 16px;
-            color: #131313; transition: border-color .25s ease;
-        }
-        .drawer-form input::placeholder, .drawer-form textarea::placeholder { color: rgba(19,19,19,.3); }
-        .drawer-form input:focus, .drawer-form select:focus, .drawer-form textarea:focus { border-bottom-color: #131313; }
-        .drawer-form textarea { resize: none; line-height: 1.6; }
-        .drawer-form select { appearance: none; -webkit-appearance: none; cursor: pointer; }
-        .drawer-form select option { background: #ffffff; color: #131313; }
-        .field-select { position: relative; }
-        .field-select::after {
-            content: "↓"; position: absolute; right: 2px; top: 10px;
-            font-family: 'Inter', sans-serif; font-size: 12px;
-            color: rgba(19,19,19,.4); pointer-events: none;
-        }
-        /* Pilule d'envoi : plus présente, hover qui approfondit (comme les pilules du site) */
-        .drawer-form .mini-pill {
-            margin-top: 2px; align-self: flex-start; border: 0; cursor: pointer;
-            height: 46px; padding: 0 30px;
-            font-size: 14.5px; letter-spacing: -.2px;
-            box-shadow: 0 10px 22px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.18);
-            transition: transform .2s ease, box-shadow .25s ease, background-color .25s ease;
-        }
-        .drawer-form .mini-pill:hover { transform: translateY(-1px); background: #000000; }
-        .drawer-form .mini-pill:active { transform: scale(.97); }
-        .drawer-success { text-align: center; margin: 26px 0 8px; }
-        .drawer-success-t { margin-top: 16px; font-family: 'Inter', sans-serif; font-weight: 400; font-size: 15px; letter-spacing: -0.2px; color: rgba(19,19,19,.85); }
-        .drawer-success-s { margin-top: 8px; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 12px; color: rgba(19,19,19,.4); }
-        .drawer-foot {
-            margin-top: auto; padding-top: 18px;
-            border-top: 1px solid rgba(19,19,19,.08);
-            display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 18px;
-        }
-        .drawer-foot-links { display: flex; flex-direction: column; gap: 6px; }
-        .drawer-foot-links a { font-family: 'Inter', sans-serif; font-weight: 300; font-size: 12.5px; color: rgba(19,19,19,.6); text-decoration: none; transition: color .25s ease; width: fit-content; }
-        .drawer-foot-links a:hover { color: #131313; }
-        .drawer-foot-meta { display: flex; gap: 18px; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 11px; color: rgba(19,19,19,.35); }
-        @media (max-width: 639px) {
-            .drawer-form input, .drawer-form select, .drawer-form textarea { font-size: 16px; }
-            #search-input { font-size: 17px; }
-        }
+        @media (max-width: 639px) { #search-input { font-size: 17px; } }
 
         /* Scrollbar fine (celle du conteneur de page) */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -1382,6 +1277,7 @@
             body.panel-open #page-shell { transform: none; border-radius: 0; }
         }
     </style>
+    <link rel="stylesheet" href="/panneaux.css">
 </head>
 <body class="antialiased">
 
@@ -1401,18 +1297,18 @@
             <nav class="nav-links nav-entre" style="--da:.14s" aria-label="Navigation principale">
                 <span class="nav-pill" aria-hidden="true"></span>
                 <button type="button" class="nav-link" id="nav-services" aria-expanded="false" aria-controls="nav-menu">Services
-                    <svg class="nav-chevron" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 3.4 5 6.6l3.2-3.2"/></svg>
+                    <svg class="ic nav-chevron" aria-hidden="true"><use href="/assets/icones.svg#chevron"/></svg>
                 </button>
                 <div class="nav-menu" id="nav-menu">
                     <ul>
                         <li style="--i:0"><a href="/services/?service=creation" data-service="creation">
-                            <span><span class="nav-menu-nom">Création de contenu</span><span class="nav-menu-desc">Reels, photos de marque, formats courts</span></span><span class="arr" aria-hidden="true">↗</span></a></li>
+                            <span><span class="nav-menu-nom">Création de contenu</span><span class="nav-menu-desc">Reels, photos de marque, formats courts</span></span><span class="arr" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg></span></a></li>
                         <li style="--i:1"><a href="/services/?service=reseaux" data-service="reseaux">
-                            <span><span class="nav-menu-nom">Gestion des réseaux sociaux</span><span class="nav-menu-desc">Stratégie, publication, analyse</span></span><span class="arr" aria-hidden="true">↗</span></a></li>
+                            <span><span class="nav-menu-nom">Gestion des réseaux sociaux</span><span class="nav-menu-desc">Stratégie, publication, analyse</span></span><span class="arr" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg></span></a></li>
                         <li style="--i:2"><a href="/services/?service=evenementiel" data-service="evenementiel">
-                            <span><span class="nav-menu-nom">Contenu événementiel</span><span class="nav-menu-desc">Photo, vidéo et aftermovie en direct</span></span><span class="arr" aria-hidden="true">↗</span></a></li>
+                            <span><span class="nav-menu-nom">Contenu événementiel</span><span class="nav-menu-desc">Photo, vidéo et aftermovie en direct</span></span><span class="arr" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg></span></a></li>
                         <li style="--i:3"><a href="/services/?service=photoshoots" data-service="photoshoots">
-                            <span><span class="nav-menu-nom">Photoshoots &amp; direction artistique</span><span class="nav-menu-desc">Moodboard, lumière, retouche</span></span><span class="arr" aria-hidden="true">↗</span></a></li>
+                            <span><span class="nav-menu-nom">Photoshoots &amp; direction artistique</span><span class="nav-menu-desc">Moodboard, lumière, retouche</span></span><span class="arr" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg></span></a></li>
                     </ul>
                     <p class="nav-menu-pied" style="--i:4"><a href="/services/"><span>Voir les quatre services</span></a></p>
                 </div>
@@ -1422,7 +1318,7 @@
             <div class="nav-actions">
                 <button type="button" class="nav-plan nav-entre" style="--da:.2s" onclick="openDrawer(event)">Planifier un échange</button>
                 <button type="button" class="nav-burger nav-entre" style="--da:.26s" onclick="toggleMenu(event)" aria-label="Ouvrir le menu" aria-haspopup="dialog">
-                    <svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1 1.5h14M1 8.5h14"/></svg>
+                    <svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#menu"/></svg>
                 </button>
             </div>
         </div>
@@ -1479,7 +1375,8 @@
              bas, sous l'image) et la description changent en même temps. Aucun clic requis —
              on avance en défiliant, on recule en remontant. Le bouton « Découvrir ce service »
              en bas d'écran n'entre qu'avec les services (jamais pendant l'intro) et mène à
-             /services/. Mobile : grille 2×2 inchangée avec le même modal. -->
+             /services/. Mobile : même scène, même défilement ; la grille 2×2 (.exp-mobile) et son
+             modal ne servent plus que de repli quand le système demande moins de mouvement. -->
         <section id="expertises" class="exp-section">
             <div class="exp-pin">
                 <h2 class="exp-title">Quatre expertises</h2>
@@ -1562,10 +1459,10 @@
                     <h3 class="exp-modal-title"></h3>
                     <p class="exp-modal-desc"></p>
                     <p class="exp-modal-tags"></p>
-                    <a class="exp-modal-link" href="#">Découvrir ce service <span class="arr">&#8599;</span></a>
+                    <a class="exp-modal-link" href="#">Découvrir ce service <span class="arr"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg></span></a>
                 </figcaption>
             </figure>
-            <button type="button" class="exp-close" aria-label="Fermer">&#10005;</button>
+            <button type="button" class="exp-close" aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#croix"/></svg></button>
         </div>
 
         <!-- ═══════════════ SECTION 03 — « NOS RÉALISATIONS » : deux bulles projet au format du portfolio ═══════════════
@@ -1592,7 +1489,7 @@
                                     <span class="real-overlay-title">Kids Move</span>
                                     <span class="real-overlay-cat">Club multisport pour les enfants — Lausanne</span>
                                 </span>
-                                <span class="real-more">Lire l'étude de cas <span class="arr">↗</span></span>
+                                <span class="real-more">Lire l'étude de cas <span class="arr"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg></span></span>
                             </span>
                         </figure>
                     </a>
@@ -1606,7 +1503,7 @@
                                     <span class="real-overlay-title">Fight Factory</span>
                                     <span class="real-overlay-cat">Salle de sports de combat — Lausanne</span>
                                 </span>
-                                <span class="real-more">Lire l'étude de cas <span class="arr">↗</span></span>
+                                <span class="real-more">Lire l'étude de cas <span class="arr"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg></span></span>
                             </span>
                         </figure>
                     </a>
@@ -1615,9 +1512,7 @@
                 <p class="real-cta-line" data-anim="accroche">Et si le <strong>prochain projet</strong> était le vôtre ?</p>
                 <a class="real-cta" data-anim="fondu" href="portfolio.html">
                     Voir plus
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M7 17L17 7M8 7h9v9"/>
-                    </svg>
+                    <svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg>
                 </a>
 
             </div>
@@ -1679,35 +1574,24 @@
         <p class="footer-social-label" data-anim="libelle">Suivre le studio</p>
         <nav class="footer-social" data-anim="carte" aria-label="Réseaux sociaux">
             <a href="#">YouTube
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="2.5" y="5.5" width="19" height="13" rx="4"/>
-                    <path d="M10 9.2l5 2.8-5 2.8z" fill="currentColor" stroke="none"/>
-                </svg>
-                <span class="arr">↗</span>
+                <svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#youtube"/></svg>
+                <span class="arr"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg></span>
             </a>
             <a href="#">TikTok
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M14.5 4v9.5a4.5 4.5 0 1 1-4.5-4.5c.6 0 1.2.1 1.7.4"/>
-                    <path d="M14.5 4c.4 2.4 2.1 4.2 4.6 4.6"/>
-                </svg>
-                <span class="arr">↗</span>
+                <svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#tiktok"/></svg>
+                <span class="arr"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg></span>
             </a>
             <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer">Instagram
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="3.5" y="3.5" width="17" height="17" rx="5"/>
-                    <circle cx="12" cy="12" r="3.8"/>
-                    <circle cx="16.9" cy="7.1" r="1" fill="currentColor" stroke="none"/>
-                </svg>
-                <span class="arr">↗</span>
+                <svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#instagram"/></svg>
+                <span class="arr"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg></span>
             </a>
             <a href="mailto:contact@anima.studio.ch">Email
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="3" y="5.5" width="18" height="13" rx="3"/>
-                    <path d="M4.5 8l7.5 5.5L19.5 8"/>
-                </svg>
-                <span class="arr">↗</span>
+                <svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#email"/></svg>
+                <span class="arr"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg></span>
             </a>
         </nav>
+
+        <p class="footer-credit"><a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener noreferrer">Icônes : UIcons par Flaticon</a></p>
 
         <div class="footer-mark" data-anim="fondu" aria-hidden="true">
             <svg class="footer-mark-flower" viewBox="0 0 48 48" aria-hidden="true">
@@ -1730,33 +1614,14 @@
     <nav id="float-dock" aria-label="Navigation rapide">
         <button type="button" class="dock-btn" id="dock-sommaire" aria-haspopup="true" aria-expanded="false"
                 aria-label="Sommaire du site" style="--by:-110px; --br:90deg; --d:1.15s">
-            <svg width="17" height="15" viewBox="0 0 24 21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-                <line x1="9" y1="2.5" x2="23" y2="2.5"/>
-                <line x1="9" y1="10.5" x2="23" y2="10.5"/>
-                <line x1="9" y1="18.5" x2="23" y2="18.5"/>
-                <circle cx="2.6" cy="2.5" r="2.1" fill="currentColor" stroke="none"/>
-                <circle cx="2.6" cy="10.5" r="2.1" fill="currentColor" stroke="none"/>
-                <circle cx="2.6" cy="18.5" r="2.1" fill="currentColor" stroke="none"/>
-            </svg>
+            <svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#sommaire"/></svg>
         </button>
         <button type="button" class="dock-btn" onclick="openDrawer(event)" aria-label="Prendre rendez-vous" style="--by:110px; --br:-90deg; --d:1.2s">
-            <svg width="18" height="12" viewBox="0 0 35 24" fill="currentColor" aria-hidden="true">
-                <path d="M5.60547 23.4805C2.67969 23.4805 0.984375 21.9082 0.984375 19.0234V5.50195C0.984375 2.63086 2.77539 0.976562 5.60547 0.976562H20.125C23.0508 0.976562 24.6367 2.63086 24.6367 5.50195V18.9551C24.6367 21.8262 22.9414 23.4805 20.0156 23.4805H5.60547ZM26.6328 16.5898V7.92188L31.3359 3.875C31.8965 3.38281 32.4844 3.08203 33.0449 3.08203C34.1523 3.08203 34.9043 3.875 34.9043 5.06445V19.4473C34.9043 20.6367 34.1523 21.4297 33.0449 21.4297C32.4844 21.4297 31.8965 21.1289 31.3359 20.6504L26.6328 16.5898Z"/>
-            </svg>
+            <svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#camera-pleine"/></svg>
         </button>
 
         <!-- Sommaire : changer de page depuis la nav -->
-        <div class="dock-menu" id="dock-menu" aria-hidden="true">
-            <a href="index.html" aria-current="page">
-                <span class="n">01</span><span class="w">Accueil</span><span class="arr">→</span>
-            </a>
-            <a href="/services/">
-                <span class="n">02</span><span class="w">Services</span><span class="arr">→</span>
-            </a>
-            <a href="portfolio.html">
-                <span class="n">03</span><span class="w">Portfolio</span><span class="arr">→</span>
-            </a>
-        </div>
+        <div class="dock-menu" id="dock-menu" aria-hidden="true"></div><!-- contenu : panneaux.js -->
     </nav>
 
     </div><!-- /#page-shell -->
@@ -1764,36 +1629,7 @@
     <!-- ═══════════════ PANNEAU MENU — carte blanche ≈ demi-page, jaillit de l'icône cliquée ═══════════════ -->
     <div id="menu-overlay" class="panel-layer" role="dialog" aria-modal="true" aria-label="Menu de navigation" aria-hidden="true">
         <div class="panel-backdrop" onclick="toggleMenu(false)" aria-hidden="true"></div>
-        <div class="panel-card">
-            <div class="panel-top p-anim" style="--pd:.14s">
-                <span class="panel-brand">Anima<span class="star-spin" aria-hidden="true">✦</span></span>
-                <button type="button" onclick="toggleMenu(false)" aria-label="Fermer le menu" class="panel-close">✕</button>
-            </div>
-            <nav class="menu-links" aria-label="Menu">
-                <a href="index.html" class="menu-link p-anim" style="--pd:.2s">
-                    <span class="menu-num">01</span><span class="menu-word">Accueil</span><span class="arr">→</span>
-                </a>
-                <a href="/services/" class="menu-link p-anim" style="--pd:.26s">
-                    <span class="menu-num">02</span><span class="menu-word">Services</span><span class="arr">→</span>
-                </a>
-                <div class="menu-sous p-anim" style="--pd:.29s">
-                    <a href="/services/?service=creation" data-service="creation">Création de contenu</a>
-                    <a href="/services/?service=reseaux" data-service="reseaux">Gestion des réseaux sociaux</a>
-                    <a href="/services/?service=evenementiel" data-service="evenementiel">Contenu événementiel</a>
-                    <a href="/services/?service=photoshoots" data-service="photoshoots">Photoshoots &amp; direction artistique</a>
-                </div>
-                <a href="portfolio.html" class="menu-link p-anim" style="--pd:.32s">
-                    <span class="menu-num">03</span><span class="menu-word">Portfolio</span><span class="arr">→</span>
-                </a>
-            </nav>
-            <div class="panel-foot p-anim" style="--pd:.38s">
-                <div class="panel-foot-links">
-                    <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
-                    <a href="mailto:contact@anima.studio.ch">contact@anima.studio.ch</a>
-                </div>
-                <span>Lausanne — Genève — Suisse</span>
-            </div>
-        </div>
+        <div class="panel-card"></div><!-- contenu : panneaux.js -->
     </div>
 
     <!-- ═══════════════ PANNEAU RECHERCHE — carte blanche ≈ demi-page, jaillit de l'icône cliquée ═══════════════ -->
@@ -1801,13 +1637,11 @@
         <div class="panel-backdrop" onclick="toggleSearch(false)" aria-hidden="true"></div>
         <div class="panel-card">
             <div class="panel-top p-anim" style="--pd:.14s">
-                <span class="panel-brand">Anima<span class="star-spin" aria-hidden="true">✦</span></span>
-                <button type="button" onclick="toggleSearch(false)" aria-label="Fermer" class="panel-close">✕</button>
+                <img class="panel-logo" src="/logo_noir_web.png" width="436" height="380" alt="ANIMA Studio" draggable="false">
+                <button type="button" onclick="toggleSearch(false)" aria-label="Fermer" class="panel-close"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#croix"/></svg></button>
             </div>
             <div class="search-bar p-anim" style="--pd:.2s">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line>
-                </svg>
+                <svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#recherche"/></svg>
                 <input id="search-input" type="text" placeholder="Rechercher un service, une page…" autocomplete="off" aria-label="Champ de recherche">
                 <button type="button" onclick="toggleSearch(false)" aria-label="Fermer" class="search-esc">Esc</button>
             </div>
@@ -1822,7 +1656,7 @@
     <div id="case-backdrop" class="case-backdrop" aria-hidden="true"></div>
     <!-- Le ✕ vit AU-DESSUS de la feuille, calé sur le viewport : ni le scroll ni les transforms
          de la feuille ne le bougent. -->
-    <button type="button" id="case-close" class="case-close" aria-label="Fermer l'étude de cas">✕</button>
+    <button type="button" id="case-close" class="case-close" aria-label="Fermer l'étude de cas"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#croix"/></svg></button>
     <div id="case-sheet" class="case-sheet" role="dialog" aria-modal="true" aria-label="Étude de cas" aria-hidden="true" tabindex="-1">
         <span class="case-grab" aria-hidden="true"></span>
         <div class="case-scroll" id="case-scroll">
@@ -1850,7 +1684,7 @@
                     </div>
                     <div class="case-end-actions">
                         <button type="button" class="mini-pill" onclick="openDrawer(event)">Prendre rendez-vous</button>
-                        <a class="case-ig" id="case-ig" href="#" target="_blank" rel="noopener noreferrer">Voir sur Instagram <span class="arr">↗</span></a>
+                        <a class="case-ig" id="case-ig" href="#" target="_blank" rel="noopener noreferrer">Voir sur Instagram <span class="arr"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg></span></a>
                     </div>
                 </div>
             </div>
@@ -1858,68 +1692,13 @@
     </div>
 
     <!-- ═══════════════ PANNEAU RÉSERVATION — carte blanche ≈ demi-page, jaillit de l'icône cliquée ═══════════════ -->
-    <div id="booking-drawer" class="panel-layer" role="dialog" aria-modal="true" aria-label="Formulaire de réservation" aria-hidden="true">
+    <div id="booking-drawer" class="panel-layer" role="dialog" aria-modal="true" aria-label="Réserver une visio" aria-hidden="true">
         <div class="panel-backdrop" onclick="toggleDrawer(false)" aria-hidden="true"></div>
-        <div class="panel-card booking-card">
-            <div class="panel-top p-anim" style="--pd:.14s">
-                <div>
-                    <!-- Logo du site (le « a » du header) — même identité que le haut de page -->
-                    <img src="logo_noir_web.png" alt="ANIMA Studio" class="panel-logo" draggable="false">
-                    <p class="drawer-eyebrow"><span class="drawer-star" aria-hidden="true">✦</span>Réservation — réponse sous 24h</p>
-                </div>
-                <button type="button" onclick="toggleDrawer(false)" aria-label="Fermer" class="panel-close">✕</button>
-            </div>
-
-            <form id="contact-form" onsubmit="handleFormSubmit(event)" class="drawer-form">
-                <div class="p-anim" style="--pd:.2s">
-                    <label for="f-name">Nom / Enseigne *</label>
-                    <input id="f-name" name="name" type="text" required placeholder="Maison Noir — Lausanne">
-                </div>
-                <div class="p-anim" style="--pd:.26s">
-                    <label for="f-email">Email de contact *</label>
-                    <input id="f-email" name="email" type="email" required placeholder="contact@votre-marque.ch">
-                </div>
-                <div class="p-anim" style="--pd:.32s">
-                    <label for="f-service">Service souhaité</label>
-                    <div class="field-select">
-                        <select id="f-service" name="service">
-                            <option>Photoshoots &amp; Direction Artistique</option>
-                            <option>Gestion des Réseaux Sociaux</option>
-                            <option>Création de Contenu</option>
-                            <option>Contenu Événementiel</option>
-                            <option>Pack Global Sur-Mesure</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="p-anim" style="--pd:.38s">
-                    <label for="f-msg">Détails du projet</label>
-                    <textarea id="f-msg" name="message" rows="2" placeholder="Attentes, dates, objectifs visuels…"></textarea>
-                </div>
-                <div class="p-anim" style="--pd:.44s">
-                    <button type="submit" class="mini-pill">Envoyer la demande</button>
-                </div>
-            </form>
-
-            <div id="form-success" class="hidden drawer-success">
-                <span class="text-star text-2xl block"><span class="star-spin inline-block">✦</span></span>
-                <p class="drawer-success-t">Merci — votre demande est transmise.</p>
-                <p class="drawer-success-s">Réponse sous 24h</p>
-            </div>
-
-            <div class="drawer-foot p-anim" style="--pd:.5s">
-                <div class="drawer-foot-links">
-                    <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer">Instagram ↗ @anima.studio.ch</a>
-                    <a href="mailto:contact@anima.studio.ch">contact@anima.studio.ch</a>
-                </div>
-                <div class="drawer-foot-meta">
-                    <span>Switzerland — CH</span>
-                    <span>2026</span>
-                </div>
-            </div>
-        </div>
+        <div class="panel-card"></div><!-- contenu : panneaux.js -->
     </div>
 
     <!-- ═══════════════ LOGIQUE JS ═══════════════ -->
+    <script src="/panneaux.js"></script>
     <script>
         // ── Conteneur de page : tout le site scrolle dedans ; un panneau ouvert le fait reculer ──
         const pageShell = document.getElementById('page-shell');
@@ -2217,8 +1996,9 @@
 
                 function measure() {
                     const vw = (shell && shell.clientWidth) || window.innerWidth;
-                    const vh = window.innerHeight;
+                    const vh = pinEl.clientHeight || window.innerHeight;
                     const scale = Math.min(vw / 1920, vh / 1080);
+                    const mob = vw <= 640;
 
                     // illustrations sans fond, détourées (marges transparentes rognées) : une même
                     // hauteur visuelle pour les quatre, plus grande que les anciennes bulles,
@@ -2226,7 +2006,13 @@
                     const mDone = !!(window.__expIntro && window.__expIntro.done);
                     const ih = Math.round(clampNum((mDone ? 385 : 330) * scale, 200, 470));
                     illuEls.forEach((img) => {
-                        if (img.naturalWidth && img.naturalHeight) {
+                        if (mob && img.naturalWidth && img.naturalHeight) {
+                            // téléphone : l'illustration tient dans 78 % de la largeur et 37 % de la
+                            // hauteur, sans jamais être déformée
+                            const k = Math.min(vw * 0.78 / img.naturalWidth, vh * 0.37 / img.naturalHeight);
+                            img.style.width = Math.round(img.naturalWidth * k) + 'px';
+                            img.style.height = Math.round(img.naturalHeight * k) + 'px';
+                        } else if (img.naturalWidth && img.naturalHeight) {
                             let w = ih * img.naturalWidth / img.naturalHeight;
                             const maxW = vw * 0.44;
                             if (w > maxW) w = maxW;
@@ -2261,10 +2047,11 @@
                 // saut ; l'état arrêté reste exactement celui du scroll (scrub réversible) ──
                 const renderLoop = () => {
                     const rect = sectionEl.getBoundingClientRect();
-                    const span = sectionEl.offsetHeight - window.innerHeight;
+                    const vh = pinEl.clientHeight || window.innerHeight;
+                    const span = sectionEl.offsetHeight - vh;
                     const t = span > 0 ? clamp01(-rect.top / span) : 0;
                     const vw = (shell && shell.clientWidth) || window.innerWidth;
-                    const vh = window.innerHeight;
+                    const mob = vw <= 640;
 
                     // L'intro joue : la chorégraphie reste à son état posé ; elle est jouée :
                     // le morph est acquis et la section s'ouvre par une rampe animée
@@ -2274,10 +2061,10 @@
                     const introDone = !!(intro && intro.done);
                     const rvRaw = intro ? (typeof intro.rv === "number" ? intro.rv : 1) : 1;
                     const rvs = smooth(clamp01(rvRaw));
-                    const Lc = introDone ? 0.335 : 0.307;
-                    const Ld = introDone ? 0.398 : 0.375;
-                    const Lv = introDone ? 0.635 : 0.62;
-                    const Lb = introDone ? 0.745 : 0.75;
+                    const Lc = mob ? 0.315 : introDone ? 0.335 : 0.307;
+                    const Ld = mob ? 0.378 : introDone ? 0.398 : 0.375;
+                    const Lv = mob ? 0.605 : introDone ? 0.635 : 0.62;
+                    const Lb = mob ? 0.775 : introDone ? 0.745 : 0.75;
 
                     const now = performance.now();
                     const dt = Math.min(0.05, lastNow ? (now - lastNow) / 1000 : 0.016);
@@ -2333,6 +2120,13 @@
                     if (chipRects.length === COUNT) {
                         const i0 = Math.min(COUNT - 2, Math.floor(p));
                         const f = clampNum(p - i0, 0, 1);
+                        if (mob) {
+                            // la rangée est plus large que l'écran : elle glisse sous la pilule,
+                            // qui reste au centre
+                            const c = lerp(chipRects[i0].l + chipRects[i0].w / 2, chipRects[i0 + 1].l + chipRects[i0 + 1].w / 2, f);
+                            chipsEl.style.transform = 'translate(' + (vw / 2 - c).toFixed(1) + 'px, -50%)';
+                            chipsEl.style.setProperty('--mx', c.toFixed(1) + 'px');
+                        } else if (chipsEl.style.transform) chipsEl.style.transform = '';
                         pillEl.style.transform = 'translateX(' + lerp(chipRects[i0].l, chipRects[i0 + 1].l, f).toFixed(1) + 'px)';
                         pillEl.style.width = lerp(chipRects[i0].w, chipRects[i0 + 1].w, f).toFixed(1) + 'px';
                         chipEls.forEach((c, i) => {
@@ -2365,9 +2159,11 @@
                     illuEls.forEach((img, i) => {
                         const d = p - i;
                         const o = smooth(clamp01(1 - Math.abs(d)));
-                        const s = lerp(0.9, 1, m) * (1 - Math.min(Math.abs(d), 1) * 0.08);
+                        // téléphone : les deux icônes rapetissent en se croisant, pour tenir côte à
+                        // côte dans l'écran au milieu du passage, comme sur ordinateur
+                        const s = lerp(0.9, 1, m) * (1 - Math.min(Math.abs(d), 1) * (mob ? 0.76 : 0.08));
                         img.style.opacity = o.toFixed(3);
-                        img.style.transform = 'translate(calc(-50% + ' + (-d * vw * 0.24).toFixed(1) + 'px), -50%) scale(' + s.toFixed(3) + ')';
+                        img.style.transform = 'translate(calc(-50% + ' + (-d * vw * (mob ? 0.5 : 0.24)).toFixed(1) + 'px), -50%) scale(' + s.toFixed(3) + ')';
                     });
 
                     // description : bascule quand on franchit le milieu d'un glissement
@@ -2421,31 +2217,6 @@
             }
         })();
 
-        // ── Panneau réservation — carte blanche qui jaillit de l'icône ──
-        const drawer = document.getElementById('booking-drawer');
-
-        function drawerIsOpen() { return drawer.classList.contains('open'); }
-
-        function openDrawer(e) {
-            aimPanelAt(drawer, e);
-            drawer.classList.add('open');
-            drawer.setAttribute('aria-hidden', 'false');
-            syncPanelOpen();
-            const first = drawer.querySelector('button, input, select, textarea');
-            if (first) first.focus();
-        }
-
-        function closeDrawer() {
-            drawer.classList.remove('open');
-            drawer.setAttribute('aria-hidden', 'true');
-            syncPanelOpen();
-        }
-
-        function toggleDrawer(x) {
-            const open = typeof x === 'boolean' ? x : !drawerIsOpen();
-            if (open) openDrawer(typeof x === 'object' ? x : undefined);
-            else closeDrawer();
-        }
 
         // ── Études de cas — feuille plein écran ouverte depuis « Nos réalisations » ──
         // Exactement la mécanique du portfolio : vraie URL (?realisation=…), retour du
@@ -2618,24 +2389,11 @@
         (function () {
             const key = new URLSearchParams(window.location.search).get('service');
             if (!key) return;
-            const map = { photoshoots: 0, reseaux: 1, creation: 2, evenementiel: 3, global: 4 };
-            const sel = document.getElementById('f-service');
-            if (sel && map[key] !== undefined) sel.selectedIndex = map[key];
+            Reservation.service(key);
             openDrawer();
             history.replaceState(null, '', location.pathname);
         })();
 
-        // ── Panneau MENU ─────────────────────────────────────────────────
-        const menuOverlay = document.getElementById('menu-overlay');
-        function menuIsOpen() { return menuOverlay.classList.contains('open'); }
-        function toggleMenu(x) {
-            const open = typeof x === 'boolean' ? x : !menuIsOpen();
-            aimPanelAt(menuOverlay, (x && typeof x === 'object') ? x : null);
-            menuOverlay.classList.toggle('open', open);
-            menuOverlay.setAttribute('aria-hidden', String(!open));
-            syncPanelOpen();
-            if (open) menuOverlay.querySelector('button').focus();
-        }
 
         // ── Overlay RECHERCHE ────────────────────────────────────────────
         const searchOverlay = document.getElementById('search-overlay');
@@ -2672,7 +2430,7 @@
                 return '<a href="' + h.u + '" class="search-row' + (i === 0 ? ' is-cursor' : '') + '">' +
                     '<span class="min-w-0"><span class="sr-t">' + t + '</span>' +
                     '<span class="sr-d">' + d + '</span></span>' +
-                    '<span class="arr">→</span></a>';
+                    '<span class="arr arr-d"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche"/></svg></span></a>';
             }).join('');
         }
 
@@ -3050,12 +2808,6 @@
             measure();
         })();
 
-        // ── Formulaire : succès inline ──────────────────────────────────
-        function handleFormSubmit(e) {
-            e.preventDefault();
-            document.getElementById('contact-form').classList.add('hidden');
-            document.getElementById('form-success').classList.remove('hidden');
-        }
     </script>
     <!-- Agent en particules du hero (WebGL, mode « streaming ») -->
     <script src="particle-agent.js" defer></script>
@@ -3074,7 +2826,6 @@
             const pin = section ? section.querySelector('.exp-pin') : null;
             const title = pin ? pin.querySelector('.exp-title') : null;
             const mobile = section ? section.querySelector('.exp-mobile') : null;
-            const titleM = mobile ? mobile.querySelector('.exp-title') : null;
             const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (!shell || !section) return;
 
@@ -3082,13 +2833,13 @@
             if (section.classList) section.classList.add('exp-intro');
             if (mobile) mobile.classList.add('exp-intro');
             window.__expIntro = { active: false, done: false, rv: 1 };
+            let played = false, active = false, timers = [], rampRaf = 0;
             if (reduce) { seal(); return; }
 
             const NORM = 'Une seule exigence, ';
             const ITAL = 'la perfection';
             const TYPE_MS = 36;
 
-            let played = false, active = false, timers = [], rampRaf = 0;
 
             function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
@@ -3151,7 +2902,7 @@
                 }, 640));
             }
 
-            // ── Desktop : la section épinglée ──
+            // ── La section épinglée, sur tous les écrans ──
             function startDesktop() {
                 active = true; played = true;
                 window.__expIntro.active = true;
@@ -3160,7 +2911,7 @@
                 shell.style.overflow = 'hidden';   // et le défilement natif aussi
 
                 const typed = buildTyped();
-                typed.style.top = (window.innerHeight * 0.505).toFixed(1) + 'px';
+                typed.style.top = (pin.clientHeight * 0.505).toFixed(1) + 'px';
                 pin.appendChild(typed);
 
                 requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -3177,38 +2928,6 @@
                 }));
             }
 
-            // ── Mobile : la grille en flux, même séquence ──
-            function startMobile() {
-                active = true; played = true;
-                window.__expIntro.active = true;
-                window.__expIntro.rv = 0;
-                shell.classList.add('exp-lock');
-                shell.style.overflow = 'hidden';
-
-                const typed = buildTyped();
-                mobile.insertBefore(typed, mobile.querySelector('.exp-sub'));
-
-                requestAnimationFrame(() => requestAnimationFrame(() => {
-                    titleM.classList.add('intro-in');
-                    timers.push(setTimeout(() => {
-                        typed.classList.add('intro-in');
-                        typeInto(typed, () => {
-                            timers.push(setTimeout(() => {
-                                typed.classList.add('hold');
-                                // sortie : phrase puis titre, puis la grille se révèle
-                                timers.push(setTimeout(() => typed.classList.add('out'), 120));
-                                timers.push(setTimeout(() => titleM.classList.add('intro-out'), 300));
-                                timers.push(setTimeout(() => {
-                                    seal();
-                                    timers.push(setTimeout(startRevealRamp, 300));
-                                    timers.push(setTimeout(() => { typed.remove(); }, 650));
-                                }, 640));
-                            }, 950));
-                        });
-                    }, 850));
-                }));
-            }
-
             function cancel() {
                 if (!active) return;
                 clearTimers();
@@ -3219,10 +2938,7 @@
                 window.__expIntro.rv = 1;
                 const t = section.querySelector('.exp-typed');
                 if (t) t.remove();
-                const m = mobile ? mobile.querySelector('.exp-typed') : null;
-                if (m) m.remove();
                 if (title) title.classList.remove('intro-in', 'intro-out');
-                if (titleM) titleM.classList.remove('intro-in', 'intro-out');
                 section.classList.add('exp-intro-done');
                 section.classList.remove('exp-intro');
                 if (mobile) mobile.classList.add('exp-intro-done');
@@ -3231,8 +2947,7 @@
                 shell.style.overflow = '';
             }
 
-            // Déclencheurs : l'épingle desktop s'engage (arrivée posée) ;
-            // le titre de la grille mobile entre dans le viewport.
+            // Déclencheur : l'épingle s'engage (arrivée posée).
             function checkDesktop() {
                 if (played) return;
                 const rect = section.getBoundingClientRect();
@@ -3248,23 +2963,12 @@
             }
             const placeSectitle = () => {
                 const st = document.getElementById('exp-sectitle');
-                if (st) st.style.top = (window.innerHeight * 0.155).toFixed(1) + 'px';
+                if (st) st.style.top = (pin.clientHeight * (window.innerWidth <= 640 ? 0.195 : 0.155)).toFixed(1) + 'px';
             };
             shell.addEventListener('scroll', onScroll, { passive: true });
             window.addEventListener('resize', () => { onScroll(); placeSectitle(); });
             placeSectitle();
             checkDesktop();
-
-            if (titleM && 'IntersectionObserver' in window) {
-                const io = new IntersectionObserver((entries) => {
-                    entries.forEach((en) => {
-                        if (en.isIntersecting && !played) { io.disconnect(); startMobile(); }
-                    });
-                }, { threshold: 0.4 });
-                io.observe(titleM);
-            } else if (mobile) {
-                played = true;
-            }
         })();
     </script>
 </body>
