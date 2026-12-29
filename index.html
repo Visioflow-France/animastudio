@@ -469,8 +469,13 @@
             opacity: 0;
             will-change: transform, opacity;
             pointer-events: none;
+            pointer-events: none;
             -webkit-user-drag: none; user-select: none;
         }
+        /* Les icônes en points (particle-icones.js) prennent la place des images, qui
+           restent dans la page pour les lecteurs d'écran et si WebGL manque. */
+        .exp-points { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+        .exp-pin.en-points .exp-illu { opacity: 0 !important; will-change: auto; }
         /* Repli « mouvement réduit » (grille 2×2), sur tous les écrans */
         .exp-mobile {
             display: none;
@@ -1986,7 +1991,7 @@
 
             if (pinEl && expTitle && visualEl && COUNT > 0) {
                 const chipRects = chipEls.map(() => ({ l: 0, w: 0 }));
-                let index = 0, swapTimer = 0;
+                let index = 0, swapTimer = 0, illuH = [];
                 const cur = { t: 0 }; // progression lissée : suit la cible du scroll avec un amorti
                 let lastNow = 0;
                 const lerp = (a, b, t) => a + (b - a) * t;
@@ -2020,6 +2025,9 @@
                             img.style.height = ih + 'px';
                         }
                     });
+
+                    illuH = illuEls.map((img) => parseFloat(img.style.height) || 0);
+                    if (window.AnimaIcones) window.AnimaIcones.taille();
 
                     // rectangles des noms d'expertise (la pilule glisse entre eux)
                     chipEls.forEach((c, i) => {
@@ -2154,7 +2162,9 @@
                     // croisant (l'illustration suivante entre par la droite, comme la pilule qui
                     // avance vers le nom suivant — jamais de centre vide au milieu du glissement :
                     // opacité + position + léger dé-zoom)
-                    visualEl.style.top = (lerp(vh * 1.28, vh * Lv, m) + (1 - rvs) * vh * 0.09).toFixed(1) + 'px';
+                    const visualY = lerp(vh * 1.28, vh * Lv, m) + (1 - rvs) * vh * 0.09;
+                    const points = window.AnimaIcones && window.AnimaIcones.actif ? window.AnimaIcones : null;
+                    visualEl.style.top = visualY.toFixed(1) + 'px';
                     visualEl.style.opacity = (smooth(m) * rvs).toFixed(2);
                     illuEls.forEach((img, i) => {
                         const d = p - i;
@@ -2162,9 +2172,17 @@
                         // téléphone : les deux icônes rapetissent en se croisant, pour tenir côte à
                         // côte dans l'écran au milieu du passage, comme sur ordinateur
                         const s = lerp(0.9, 1, m) * (1 - Math.min(Math.abs(d), 1) * (mob ? 0.76 : 0.08));
+                        const x = -d * vw * (mob ? 0.5 : 0.24);
+                        if (points) {
+                            // les grains se dispersent déjà : l'encre tient plus longtemps que le fondu des images
+                            const encre = smooth(clamp01((1 - Math.abs(d)) * 1.5));
+                            points.poser(i, vw / 2 + x, visualY, illuH[i] * s, encre * smooth(m) * rvs, d);
+                            return;
+                        }
                         img.style.opacity = o.toFixed(3);
-                        img.style.transform = 'translate(calc(-50% + ' + (-d * vw * (mob ? 0.5 : 0.24)).toFixed(1) + 'px), -50%) scale(' + s.toFixed(3) + ')';
+                        img.style.transform = 'translate(calc(-50% + ' + x.toFixed(1) + 'px), -50%) scale(' + s.toFixed(3) + ')';
                     });
+                    if (points) points.rendre();
 
                     // description : bascule quand on franchit le milieu d'un glissement
                     const ni = clampNum(Math.round(p), 0, COUNT - 1);
@@ -2811,6 +2829,7 @@
     </script>
     <!-- Agent en particules du hero (WebGL, mode « streaming ») -->
     <script src="particle-agent.js" defer></script>
+    <script src="particle-icones.js" defer></script>
     <script>
         // ── « Quatre expertises » : entrée en scène ──────────────────────────
         // Dès le chargement, la section est masquée : en descendant depuis le hero,
@@ -2928,8 +2947,10 @@
                 }));
             }
 
+            // Aussi quand la section est abordée trop vite pour que l'intro ait démarré (coup de
+            // pouce, page rechargée plus bas) : elle s'affiche alors directement, jamais vide.
             function cancel() {
-                if (!active) return;
+                if (!active && played) return;
                 clearTimers();
                 if (rampRaf) cancelAnimationFrame(rampRaf);
                 active = false; played = true;
@@ -2945,6 +2966,7 @@
                 if (mobile) mobile.classList.remove('exp-intro');
                 shell.classList.remove('exp-lock');
                 shell.style.overflow = '';
+                if (window.__expMeasure) window.__expMeasure();
             }
 
             // Déclencheur : l'épingle s'engage (arrivée posée).
