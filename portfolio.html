@@ -105,52 +105,48 @@
             display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 30px;
         }
+        /* ═══ Accroche des projets ═══ */
+        .cta-section {
+            background: #ffffff; color: #131313;
+            display: flex; flex-direction: column;
+            align-items: center; text-align: center;
+            padding: 72px 24px 48px;
+        }
+        .cta-title {
+            font-family: 'Inter', sans-serif; font-weight: 300;
+            font-size: clamp(22px, 2.6vw, 32px);
+            line-height: 1.3; letter-spacing: -0.03em;
+            color: #131313; text-wrap: balance;
+        }
+        .cta-title strong { font-weight: 600; }
+
+        /* Cartes projet : blanches, au millimètre des cartes de stade-ve.com */
         .project {
-            display: block; color: inherit; text-decoration: none;
-            transition: opacity .45s ease, transform .45s cubic-bezier(.16,1,.3,1);
+            position: relative; display: flex; flex-direction: column;
+            background: #ffffff; border-radius: 28px; overflow: hidden;
+            padding: 28px 26px; color: inherit; text-decoration: none;
+            transition: opacity .45s ease, transform .35s cubic-bezier(.2,.7,.2,1);
         }
+        .project:hover { transform: scale(1.012); }
+        .project:focus-visible { outline: 2px solid #0066cc; outline-offset: -2px; }
         .project.is-hidden { opacity: 0; transform: scale(.97); pointer-events: none; position: absolute; visibility: hidden; }
+        .proj-for { margin: 0 0 6px; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 14px; line-height: 1.3; color: #6e6e73; }
+        .proj-name { margin: 0; font-family: 'Inter', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -.015em; line-height: 1.15; color: #1d1d1f; }
+        .proj-tag { margin: 6px 0 0; font-family: 'Inter', sans-serif; font-size: 17px; line-height: 1.4; color: #1d1d1f; }
+        .proj-key { margin: 12px 0 0; font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.4; color: #6e6e73; }
+        .proj-key .dot { color: #aeaeae; margin: 0 7px; }
         .proj-fig {
-            position: relative; margin: 0; border-radius: 20px; overflow: hidden;
-            aspect-ratio: 1.6 / 1; background: #101013;
-            box-shadow: 0 1px 2px rgba(19,19,19,.05), 0 28px 64px -38px rgba(19,19,19,.30);
-            transition: transform .5s cubic-bezier(.16,1,.3,1), box-shadow .5s cubic-bezier(.16,1,.3,1);
+            position: relative; margin: 24px 0 0; border-radius: 20px; overflow: hidden;
+            aspect-ratio: 1.6 / 1; background: #f5f5f7;
         }
-        .proj-fig img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .7s cubic-bezier(.16,1,.3,1); }
-        .project:hover .proj-fig {
-            transform: translateY(-5px);
-            box-shadow: 0 2px 4px rgba(19,19,19,.05), 0 40px 84px -40px rgba(19,19,19,.38);
+        .proj-fig img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .proj-go {
+            position: absolute; right: 16px; bottom: 16px; width: 40px; height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.86) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M8 5l5 5-5 5' fill='none' stroke='%231d1d1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px 20px no-repeat;
         }
-        .project:hover .proj-fig img { transform: scale(1.03); }
-        .project:focus-visible { outline: 2px solid #FF4D00; outline-offset: 4px; border-radius: 20px; }
-        /* Dégradés haut/bas : le texte blanc tient sur l'image claire comme sombre */
-        .proj-scrim {
-            position: absolute; inset: 0; display: block;
-            background: linear-gradient(180deg, rgba(10,12,16,.62) 0%, rgba(10,12,16,.18) 26%, rgba(10,12,16,0) 44%, rgba(10,12,16,0) 58%, rgba(10,12,16,.66) 100%);
-        }
-        .proj-overlay {
-            position: absolute; inset: 0; display: flex;
-            flex-direction: column; justify-content: space-between;
-            padding: 22px 22px 20px; text-align: left;
-        }
-        .proj-head { display: block; }
-        .proj-cat {
-            display: block; margin-top: 6px;
-            font-family: 'Inter', sans-serif; font-weight: 400; font-size: 12.5px;
-            letter-spacing: -.1px; color: rgba(255,255,255,.75);
-        }
-        .proj-title {
-            display: block;
-            font-family: 'Inter', sans-serif; font-weight: 600;
-            font-size: clamp(20px, 1.8vw, 26px);
-            letter-spacing: -.02em; line-height: 1.15; color: #ffffff;
-        }
-        /* L'invitation à lire l'étude de cas */
-        .proj-more {
-            display: inline-block; font-family: 'Inter', sans-serif;
-            font-weight: 600; font-size: 13.5px; letter-spacing: -.2px; color: #ffffff;
-        }
-        .proj-more .arr { transition: transform .3s ease; }
+
+        .mini-pill {
         .empty-note { margin: 44px auto 0; text-align: center; font-family: 'Inter', sans-serif; font-weight: 300; font-size: 13px; color: rgba(19,19,19,.4); }
 
         .mini-pill {
@@ -493,7 +489,8 @@
 
             <nav class="nav-links nav-entre" style="--da:.14s" aria-label="Navigation principale">
                 <span class="nav-pill" aria-hidden="true"></span>
-                <button type="button" class="nav-link" id="nav-services" aria-expanded="false" aria-controls="nav-menu">Services
+                <a class="nav-link" style="--sens:-1" href="/">Accueil</a>
+                <button type="button" class="nav-link" id="nav-services" style="--sens:1" aria-expanded="false" aria-controls="nav-menu">Services
                     <svg class="ic nav-chevron" aria-hidden="true"><use href="/assets/icones.svg#chevron"/></svg>
                 </button>
                 <div class="nav-menu" id="nav-menu">
@@ -509,7 +506,6 @@
                     </ul>
                     <p class="nav-menu-pied" style="--i:4"><a href="/services/"><span>Voir les quatre services</span></a></p>
                 </div>
-                <a class="nav-link" href="/">Accueil</a>
             </nav>
 
             <div class="nav-actions">
@@ -530,38 +526,37 @@
             <div id="project-grid" class="proj-grid">
 
                 <!-- KIDS MOVE — club multisport pour les enfants, Lausanne -->
-                <a href="portfolio.html?realisation=kids-move" class="project" data-anim="carte" data-cat="contenu" data-case="kids-move" aria-label="Kids Move — lire l'étude de cas">
+                <a href="portfolio.html?realisation=kids-move" class="project" data-anim="carte" data-cat="contenu" data-case="kids-move" aria-label="Kids Move — club multisport pour les enfants, Lausanne. Lire l'étude de cas">
+                    <p class="proj-for">Club multisport pour les enfants — Lausanne</p>
+                    <h3 class="proj-name">Kids Move</h3>
+                    <p class="proj-tag">Identité de marque, contenus social media et direction artistique.</p>
+                    <p class="proj-key"><span>Arts martiaux</span><span class="dot">·</span><span>Danse</span><span class="dot">·</span><span>Camps de vacances</span></p>
                     <figure class="proj-fig">
                         <img src="assets/projets/kids-move-mobile.jpg" alt="Identité Kids Move — club multisport pour les enfants (arts martiaux, danse, camps de vacances)" loading="lazy" draggable="false">
-                        <span class="proj-scrim" aria-hidden="true"></span>
-                        <span class="proj-overlay">
-                            <span class="proj-head">
-                                <span class="proj-title">Kids Move</span>
-                                <span class="proj-cat">Club multisport pour les enfants — Lausanne</span>
-                            </span>
-                            <span class="proj-more">Lire l'étude de cas <span class="arr"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg></span></span>
-                        </span>
+                        <span class="proj-go" aria-hidden="true"></span>
                     </figure>
                 </a>
 
                 <!-- FIGHT FACTORY — salle de sports de combat, Lausanne -->
-                <a href="portfolio.html?realisation=fight-factory" class="project" data-anim="carte" style="--i:1" data-cat="contenu" data-case="fight-factory" aria-label="Fight Factory — lire l'étude de cas">
+                <a href="portfolio.html?realisation=fight-factory" class="project" data-anim="carte" style="--i:1" data-cat="contenu" data-case="fight-factory" aria-label="Fight Factory — salle de sports de combat, Lausanne. Lire l'étude de cas">
+                    <p class="proj-for">Salle de sports de combat — Lausanne</p>
+                    <h3 class="proj-name">Fight Factory</h3>
+                    <p class="proj-tag">Vidéos immersives et identité visuelle haute intensité.</p>
+                    <p class="proj-key"><span>Boxe</span><span class="dot">·</span><span>Jiu-jitsu brésilien</span><span class="dot">·</span><span>Kickboxing</span><span class="dot">·</span><span>MMA</span></p>
                     <figure class="proj-fig">
                         <img src="assets/projets/fight-factory-mobile.jpg" alt="Identité Fight Factory — salle de sports de combat (boxe, jiu-jitsu brésilien, kickboxing, MMA)" loading="lazy" draggable="false">
-                        <span class="proj-scrim" aria-hidden="true"></span>
-                        <span class="proj-overlay">
-                            <span class="proj-head">
-                                <span class="proj-title">Fight Factory</span>
-                                <span class="proj-cat">Salle de sports de combat — Lausanne</span>
-                            </span>
-                            <span class="proj-more">Lire l'étude de cas <span class="arr"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg></span></span>
-                        </span>
+                        <span class="proj-go" aria-hidden="true"></span>
                     </figure>
                 </a>
 
             </div>
 
             <p id="empty-state" class="empty-note hidden">Aucun projet dans cette catégorie pour l'instant.</p>
+        </section>
+
+        <!-- ═══════════════ ACCROCHE PROJETS ═══════════════ -->
+        <section class="cta-section">
+            <h2 class="cta-title" data-anim="accroche">Découvrez davantage de <strong>nos projets</strong>.</h2>
         </section>
 
     </main>

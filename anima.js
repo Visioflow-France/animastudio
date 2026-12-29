@@ -192,6 +192,48 @@
         demander();
     })();
 
+    /* ── 4 · FAQ — révélation en cascade (grammaire stade-ve.com) ───────────
+       Au chargement, chaque bloc de la FAQ hors écran reçoit .faq-rv et un
+       délai --rd (0,08 s par item). Au défilement, dès que son bord haut
+       franchit 92 % de l'écran, .in le fait monter de 28 px en fondu (1 s,
+       cubic-bezier(.2,.9,.22,1) — cf. le CSS inline de l'accueil). Une fois
+       tout révélé, les écouteurs se retirent. Sans mouvement permis, rien
+       n'est masqué : la FAQ est visible d'emblée. */
+    (function () {
+        const zone = document.querySelector('.faq-apple');
+        if (!zone || !racine.classList.contains('anim')) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const L = [];
+        let minuteur = 0;
+
+        [...zone.querySelectorAll('.faq-apple-h, .faq-apple-qa details')].forEach((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.top < innerHeight && r.bottom > 0) return;      // déjà à l'écran : pas d'animation
+            el.classList.add('faq-rv');
+            el.style.setProperty('--rd', Math.min(L.length, 6) * 0.08 + 's');
+            L.push(el);
+        });
+
+        function chk() {
+            minuteur = 0;
+            for (let i = L.length - 1; i >= 0; i--) {
+                if (L[i].getBoundingClientRect().top < innerHeight * .92) {
+                    L[i].classList.add('in');
+                    L.splice(i, 1);
+                }
+            }
+            if (!L.length) {
+                shell.removeEventListener('scroll', demander);
+                window.removeEventListener('resize', demander);
+            }
+        }
+        const demander = () => { if (!minuteur) minuteur = setTimeout(chk, 40); };
+        shell.addEventListener('scroll', demander, { passive: true });
+        window.addEventListener('resize', demander);
+        demander();
+    })();
+
     /* ── 2 · ANIMATIONS DE TEXTE ─────────────────────────────────────────── */
     const anime = racine.classList.contains('anim');
 

@@ -42,6 +42,7 @@ Fonctions transverses : overlay **MENU** (nav plein écran), overlay **recherche
 - Le site défile dans `#page-shell` ; la navigation vit en dehors, pour ne pas être décrochée quand un panneau s'ouvre.
 - `panneaux.js` et `panneaux.css` : menu mobile, sommaire du dock et réservation d'une visio, écrits une seule fois pour les trois pages.
 - **Relier le calendrier** : créer un compte [Cal.com](https://cal.com) relié à l'agenda de la personne, avec un événement de 30 minutes en visio, puis reporter le lien public (`cal.com/utilisateur/evenement`) dans `CALENDRIER`, en haut de `panneaux.js`. Sans cela, la carte propose des créneaux souhaités, envoyés par e-mail.
+- `particle-icones.js` : les quatre illustrations de la deuxième section de l'accueil, dessinées en points comme l'appareil photo du hero (`particle-agent.js`). Les images `expertises/illu-*.png` servent de modèle et de repli : remplacer une image suffit à changer l'icône.
 - `assets/icones.svg` : icônes [UIcons de Flaticon](https://www.flaticon.com/uicons), regroupées par `_scripts/icones.py`. La licence gratuite demande le crédit placé dans le footer.
 - Le HTML de la navigation et du footer est répété dans les trois pages : une modification se reporte dans chacune.
 - Mise en ligne : `build-services.sh` assemble `public/` (servi par Vercel). `services-app/` est l'ancienne page Next.js, conservée mais plus servie.

@@ -263,13 +263,21 @@
             display: flex; align-items: center; justify-content: center;
             height: 110px; padding: 0 24px;
             background: #FFFFFF;
-            border-block: 1px solid var(--filet);
+            margin-top: clamp(24px, 3vw, 44px); /* air avec la hero */
         }
+        .logos.flip { flex-direction: row-reverse; }
         .logos-cellule { flex: 0 1 380px; display: flex; justify-content: center; }
         .logos img { display: block; width: auto; }
         .logos-fight { height: 58px; }
         .logos-kids { height: 45px; }
         .logos-filet { flex: none; width: 1px; height: 44px; background: var(--filet); }
+        /* Cycle 3 s : les logos remontent en s'estompant, puis redescendent
+           une demi-seconde plus tard de l'autre côté (miroir gauche ↔ droite). */
+        html.anim .logos.est-cycle img {
+            opacity: 0; transform: translateY(-12px);
+            transition: opacity .45s ease, transform .45s ease;
+        }
+        html.anim .logos.est-cycle.est-la img { opacity: 1; transform: translateY(0); }
         @media (max-width: 767px) {
             .logos { height: 84px; padding: 0 16px; }
             .logos-fight { height: 42px; }
@@ -471,6 +479,10 @@
             pointer-events: none;
             -webkit-user-drag: none; user-select: none;
         }
+        /* Les icônes en points (particle-icones.js) prennent la place des images, qui
+           restent dans la page pour les lecteurs d'écran et si WebGL manque. */
+        .exp-points { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+        .exp-pin.en-points .exp-illu { opacity: 0 !important; will-change: auto; }
         /* Repli « mouvement réduit » (grille 2×2), sur tous les écrans */
         .exp-mobile {
             display: none;
@@ -674,52 +686,30 @@
             gap: clamp(22px, 2.6vw, 36px);
             margin-top: clamp(36px, 3.6vw, 56px);
         }
-        .real-card { display: block; text-decoration: none; color: inherit; border-radius: 20px; }
-        .real-card:focus-visible { outline: 2px solid #FF4D00; outline-offset: 6px; }
+        /* Cartes projet : blanches, au millimètre des cartes de stade-ve.com */
+        .real-card {
+            position: relative; display: flex; flex-direction: column;
+            background: #ffffff; border-radius: 28px; overflow: hidden;
+            padding: 28px 26px; text-decoration: none; color: inherit;
+            transition: transform .35s cubic-bezier(.2,.7,.2,1);
+        }
+        .real-card:hover { transform: scale(1.012); }
+        .real-card:focus-visible { outline: 2px solid #0066cc; outline-offset: -2px; }
+        .real-for { margin: 0 0 6px; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 14px; line-height: 1.3; color: #6e6e73; }
+        .real-name { margin: 0; font-family: 'Inter', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -.015em; line-height: 1.15; color: #1d1d1f; }
+        .real-tag { margin: 6px 0 0; font-family: 'Inter', sans-serif; font-size: 17px; line-height: 1.4; color: #1d1d1f; }
+        .real-key { margin: 12px 0 0; font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.4; color: #6e6e73; }
+        .real-key .dot { color: #aeaeae; margin: 0 7px; }
         .real-fig {
-            position: relative; margin: 0; overflow: hidden;
-            border-radius: 20px; aspect-ratio: 1.6 / 1;
-            background: #101013;
-            box-shadow: 0 1px 2px rgba(19,19,19,.05), 0 28px 64px -38px rgba(19,19,19,.30);
-            transition: transform .5s cubic-bezier(.16,1,.3,1), box-shadow .5s cubic-bezier(.16,1,.3,1);
+            position: relative; margin: 24px 0 0; border-radius: 20px; overflow: hidden;
+            aspect-ratio: 1.6 / 1; background: #f5f5f7;
         }
-        .real-fig img {
-            width: 100%; height: 100%; object-fit: cover; display: block;
-            transition: transform .7s cubic-bezier(.16,1,.3,1);
+        .real-fig img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .real-go {
+            position: absolute; right: 16px; bottom: 16px; width: 40px; height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.86) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M8 5l5 5-5 5' fill='none' stroke='%231d1d1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px 20px no-repeat;
         }
-        .real-card:hover .real-fig {
-            transform: translateY(-5px);
-            box-shadow: 0 2px 4px rgba(19,19,19,.05), 0 40px 84px -40px rgba(19,19,19,.38);
-        }
-        .real-card:hover .real-fig img { transform: scale(1.03); }
-        /* Dégradés haut/bas : le texte blanc tient sur l'image claire comme sombre */
-        .real-scrim {
-            position: absolute; inset: 0; display: block;
-            background: linear-gradient(180deg, rgba(10,12,16,.62) 0%, rgba(10,12,16,.18) 26%, rgba(10,12,16,0) 44%, rgba(10,12,16,0) 58%, rgba(10,12,16,.66) 100%);
-        }
-        .real-overlay {
-            position: absolute; inset: 0; display: flex;
-            flex-direction: column; justify-content: space-between;
-            padding: 22px 22px 20px; text-align: left;
-        }
-        .real-head { display: block; }
-        .real-overlay-title {
-            display: block;
-            font-family: 'Inter', sans-serif; font-weight: 600;
-            font-size: clamp(20px, 1.8vw, 26px);
-            letter-spacing: -.02em; line-height: 1.15; color: #ffffff;
-        }
-        .real-overlay-cat {
-            display: block; margin-top: 6px;
-            font-family: 'Inter', sans-serif; font-weight: 400; font-size: 12.5px;
-            letter-spacing: -.1px; color: rgba(255,255,255,.75);
-        }
-        /* L'invitation à lire l'étude de cas */
-        .real-more {
-            display: inline-block; font-family: 'Inter', sans-serif;
-            font-weight: 600; font-size: 13.5px; letter-spacing: -.2px; color: #ffffff;
-        }
-        .real-more .arr { transition: transform .3s ease; }
 
         /* Accroche et pilule « Voir plus » qui mène au portfolio */
         .real-cta-line {
@@ -749,7 +739,6 @@
             .real-section { padding-inline: 20px; }
             .real-title { font-size: clamp(28px, 7.6vw, 40px); }
             .real-grid { grid-template-columns: 1fr; gap: 36px; margin-top: 34px; }
-            .real-overlay { padding: 18px 18px 16px; }
         }
 
         /* ═══ ÉTUDES DE CAS — la même feuille plein écran que le portfolio, ouverte depuis
@@ -985,135 +974,68 @@
             .mini-pill { margin-top: 34px; }
         }
 
-        /* ═══ FAQ — liste numérotée épurée, réponses visibles (port de tekiyo.eu) ═══
-           Colonne unique de 520px centrée ; numéro gris pâle 12px, question médium 15px,
-           réponse grise 13px / interligne 20px — tailles, opacités et chasses négatives
-           calquées sur l'original, sans accordéon. */
-        .faq-section { background: #ffffff; color: #131313; padding: 64px 24px 72px; }
-        .faq-col { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px; }
-        .faq-num {
-            font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500;
-            color: rgba(0,0,0,.56); letter-spacing: -0.48px;
+        /* ═══ FAQ — accordéons natifs au millimètre de stade-ve.com ═══
+           Inter, filets 1px #d2d2d7, questions 21px/600 avec « + » qui pivote
+           en × (rotate 45°, .35s cubic-bezier(.2,.8,.2,1)), réponses 17px/1.55
+           décalées de 56px à droite, focus vert #2f4a3c, reveal en cascade
+           (anima.js § 4) : montée de 28px, 1s cubic-bezier(.2,.9,.22,1),
+           0,08 s d'écart par item. */
+        .faq-apple { background: #ffffff; color: #1d1d1f; padding: 96px 48px; }
+        .faq-apple-in { max-width: 1080px; margin: 0 auto; }
+        .faq-apple-h {
+            margin: 0 auto; max-width: 860px;
+            font-family: 'Inter', sans-serif; font-weight: 600;
+            font-size: clamp(28px, 3.125vw, 40px); line-height: 1.1;
+            text-align: left; color: #1d1d1f;
         }
-        .faq-q {
-            font-family: 'Inter', sans-serif; font-size: 17.5px; font-weight: 500;
-            color: rgba(0,0,0,.88); letter-spacing: -0.4px;
-            margin-top: 8px;
+        .faq-apple-qa { max-width: 860px; margin: 48px auto 0; text-align: left; border-bottom: 1px solid #d2d2d7; }
+        .faq-apple-qa details { border-top: 1px solid #d2d2d7; margin: 0; padding: 0; background: none; }
+        .faq-apple-qa summary {
+            display: flex; align-items: center; justify-content: space-between; gap: 24px;
+            padding: 24px 0; cursor: pointer; list-style: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 21px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em;
+            color: #1d1d1f;
         }
-        .faq-a {
-            font-family: 'Inter', sans-serif; font-size: 14.5px; font-weight: 400;
-            color: rgba(0,0,0,.6); letter-spacing: -0.2px; line-height: 23px;
-            margin-top: 12px;
+        .faq-apple-qa summary::-webkit-details-marker { display: none; }
+        .faq-apple-qa summary::after {
+            content: "+"; flex: 0 0 auto;
+            font-size: 28px; font-weight: 300; line-height: 1; color: #6e6e73;
+            transition: transform .35s cubic-bezier(.2,.8,.2,1);
         }
-        .faq-a .link-btn {
+        .faq-apple-qa details[open] summary::after { transform: rotate(45deg); }
+        .faq-apple-qa details > div { padding: 0 56px 26px 0; }
+        .faq-apple-qa details > div p {
+            margin: 0; font-family: 'Inter', sans-serif;
+            font-size: 17px; line-height: 1.55; color: #424245;
+        }
+        .faq-apple-qa a, .faq-apple-qa .link-btn {
+            color: #2f4a3c; text-decoration: none; font-weight: 500;
+        }
+        .faq-apple-qa a:hover, .faq-apple-qa .link-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+        .faq-apple-qa .link-btn {
             background: none; border: 0; padding: 0; cursor: pointer;
             font: inherit; letter-spacing: inherit; line-height: inherit;
-            color: #000000; font-weight: 700;
-            text-decoration: underline; text-underline-offset: 3px;
+        }
+        .faq-apple-qa summary:focus-visible { outline: 2px solid #2f4a3c; outline-offset: 4px; border-radius: 6px; }
+
+        /* Reveal en cascade : l'état de départ n'existe que sous html.anim ;
+           sans JavaScript ni en mouvement réduit, la FAQ est visible d'emblée. */
+        html.anim .faq-rv:not(.in) { opacity: 0; transform: translate3d(0, 28px, 0); }
+        html.anim .faq-rv.in {
+            opacity: 1; transform: none;
+            transition: opacity 1s cubic-bezier(.2,.9,.22,1), transform 1s cubic-bezier(.2,.9,.22,1);
+            transition-delay: var(--rd, 0s);
+        }
+        @media (max-width: 760px) {
+            .faq-apple { padding: 72px 20px; }
+            .faq-apple-qa { margin-top: 32px; }
+            .faq-apple-qa summary { font-size: 19px; padding: 20px 0; }
+            .faq-apple-qa details > div { padding: 0 0 22px; }
+            .faq-apple-qa details > div p { font-size: 17px; }
         }
 
-        /* ═══ DOCK FLOTTANT (bas d'écran) — animation portée du dock de tekiyo.eu ═══
-           Le conteneur jaillit du bas avec overshoot (y: 800 → -60 → -60 → 0, 1.1s),
-           la pilule centrale s'étire en élastique (cercle 40px → pilule 148×40, wobble
-           scaleX/scaleY) et les 2 boutons latéraux convergent depuis le centre en
-           blur + rotation ±90°, en cascade (delays 1.05s → 1.2s), easing [.32,.72,0,1]. */
-        #float-dock {
-            position: fixed; right: clamp(10px, 1.2vw, 20px);
-            top: 50%;
-            z-index: 40; display: none;
-            flex-direction: column; align-items: center; gap: 8px;
-            transform: translate(150px, -50%); opacity: 0;
-            will-change: transform, opacity;
-        }
-        #float-dock.is-in { display: flex; animation: dock-rise 1.1s both; }
-        @media (min-width: 640px) { #float-dock.is-in { gap: 12px; } }
-
-        /* Entrée du dock : il glisse depuis le bord droit avec overshoot,
-           mêmes courbes que l'original (easeOut / linéaire / easeIn par segment) */
-        @keyframes dock-rise {
-            0%  { transform: translate(150px, -50%); opacity: 0; animation-timing-function: cubic-bezier(0, 0, .58, 1); }
-            13% { opacity: 1; }
-            40% { transform: translate(-16px, -50%); animation-timing-function: linear; }
-            58% { transform: translate(-16px, -50%); animation-timing-function: cubic-bezier(.42, 0, 1, 1); }
-            80%, 100% { transform: translate(0, -50%); opacity: 1; }
-        }
-
-        .dock-btn {
-            width: 40px; height: 40px; flex: none; border: 0; padding: 0;
-            border-radius: 999px; display: grid; place-items: center;
-            background: #ffffff; color: #131313; cursor: pointer; text-decoration: none;
-            transition: background .4s ease, color .4s ease;
-            opacity: 0;
-        }
-        #float-dock.is-in .dock-btn {
-            animation: dock-btn-in .45s cubic-bezier(.32, .72, 0, 1) forwards;
-            animation-delay: var(--d, 1s);
-        }
-        @keyframes dock-btn-in {
-            from { opacity: 0; transform: translate(0, var(--by, 0px)) scale(.3) rotate(var(--br, 90deg)); filter: blur(12px); }
-            to   { opacity: 1; transform: none; filter: blur(0); }
-        }
-        .dock-btn svg { transition: transform .25s ease; }
-        .dock-btn:hover svg, .dock-btn:focus-visible svg { transform: scale(1.12); }
-
-        /* Pilule centrale : cercle 40px qui s'étire en 148×40 avec wobble élastique,
-           le libellé n'apparaît qu'à 0.85s (comme sur tekiyo) */
-        .dock-pill {
-            height: 40px; width: 40px; flex: none; border: 0; padding: 0; cursor: pointer;
-            border-radius: 20px; overflow: hidden;
-            background: #ffffff; color: #131313;
-            display: flex; align-items: center; justify-content: center;
-            transition: background .4s ease, color .4s ease;
-        }
-        #float-dock.is-in .dock-pill { animation: dock-pill-in 1s ease-out both; }
-        @keyframes dock-pill-in {
-            0%  { width: 40px; border-radius: 20px; transform: scale(.6, 1.5); animation-timing-function: cubic-bezier(.22, 1.2, .36, 1); }
-            15% { transform: scale(1.45, .6); animation-timing-function: cubic-bezier(.22, 1.2, .36, 1); }
-            28% { transform: scale(.78, 1.25); animation-timing-function: cubic-bezier(.22, 1.2, .36, 1); }
-            38% { transform: scale(1.12, .88); animation-timing-function: cubic-bezier(.22, 1.2, .36, 1); }
-            46% { transform: scale(.94, 1.06); animation-timing-function: cubic-bezier(.22, 1.2, .36, 1); }
-            55% { width: 40px; border-radius: 20px; transform: none; }
-            82% { width: 40px; border-radius: 20px; }
-            92% { width: 160px; border-radius: 999px; }
-            100% { width: 148px; border-radius: 999px; }
-        }
-        .dock-pill-label {
-            font-family: 'Inter', sans-serif; font-weight: 500; font-size: 14px;
-            white-space: nowrap; opacity: 0;
-        }
-        #float-dock.is-in .dock-pill-label { animation: dock-label-in .2s ease-out .85s forwards; }
-        @keyframes dock-label-in { to { opacity: 1; } }
-
-        /* Thème : bulles blanches + icônes noires sur les zones sombres,
-           bulles noires + icônes blanches dès que le fond du site est blanc */
-        #float-dock.dock-light .dock-btn, #float-dock.dock-light .dock-pill { background: #131313; color: #ffffff; }
-
-        .dock-btn:focus-visible, .dock-pill:focus-visible { outline: 2px solid #131313; outline-offset: 3px; }
-
-        /* ── Sommaire du site : popover à gauche de la nav verticale ── */
-        .dock-menu {
-            position: absolute; right: calc(100% + 16px); top: 50%;
-            min-width: 250px;
-            background: #ffffff; color: #131313;
-            border-radius: 20px; overflow: hidden;
-            box-shadow: 0 30px 80px -30px rgba(0,0,0,.45);
-            opacity: 0; visibility: hidden; pointer-events: none;
-            transform: translateY(-50%) translateX(16px) scale(.96);
-            transform-origin: 100% 50%;
-            transition: opacity .3s ease, transform .5s cubic-bezier(.32,.72,0,1), visibility 0s linear .5s;
-        }
-        .dock-menu.open {
-            opacity: 1; visibility: visible; pointer-events: auto;
-            transform: translateY(-50%) translateX(0) scale(1);
-            transition: opacity .3s ease, transform .5s cubic-bezier(.32,.72,0,1);
-        }
-
-        /* ═══ BOUTON « DÉCOUVRIR CE SERVICE » — posé dans la scène épinglée de la section
-           « Quatre expertises » : il tient sa place, centré en bas de l'écran, sans aucune
-           animation ni déplacement au défilement, et quitte l'écran avec la section.
-           Pendant l'animation d'entrée (titre + phrase tapée), il reste absent : la boucle
-           de rendu ne le révèle qu'avec la rampe qui fait monter les services. ═══ */
-        #float-dock.dock-hidden { display: none !important; }
+        /* Bouton posé dans la scène expertises (bas d'écran, rampe pilotée par la boucle) */
         #exp-cta {
             position: absolute; left: 50%;
             bottom: max(2rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem));
@@ -1137,15 +1059,6 @@
         .exp-cta-btn:active { transform: scale(.97); }
         .exp-cta-btn:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
 
-        /* Mouvement réduit : le dock apparaît sans chorégraphie */
-        @media (prefers-reduced-motion: reduce) {
-            #float-dock.is-in { animation: none; transform: translate(0, -50%); opacity: 1; }
-            #float-dock.is-in .dock-btn { animation: none; opacity: 1; transform: none; filter: none; }
-            #float-dock.is-in .dock-pill { animation: none; width: 148px; border-radius: 999px; }
-            #float-dock.is-in .dock-pill-label { animation: none; opacity: 1; }
-        }
-
-        /* Flèches qui glissent au survol */
         .arr { display: inline-block; transition: transform .3s ease; }
         a:hover .arr, button:hover .arr { transform: translate(3px, -3px); }
 
@@ -1481,30 +1394,24 @@
 
                 <div class="real-grid">
                     <a class="real-card" data-anim="carte" href="portfolio.html?realisation=kids-move" data-case="kids-move" aria-label="Kids Move — club multisport pour les enfants, Lausanne. Lire l'étude de cas">
+                        <p class="real-for">Club multisport pour les enfants — Lausanne</p>
+                        <h3 class="real-name">Kids Move</h3>
+                        <p class="real-tag">Identité de marque, contenus social media et direction artistique.</p>
+                        <p class="real-key"><span>Arts martiaux</span><span class="dot">·</span><span>Danse</span><span class="dot">·</span><span>Camps de vacances</span></p>
                         <figure class="real-fig">
                             <img src="assets/projets/kids-move-mobile.jpg" alt="Identité Kids Move — club multisport pour les enfants (arts martiaux, danse, camps de vacances)" loading="lazy" draggable="false">
-                            <span class="real-scrim" aria-hidden="true"></span>
-                            <span class="real-overlay">
-                                <span class="real-head">
-                                    <span class="real-overlay-title">Kids Move</span>
-                                    <span class="real-overlay-cat">Club multisport pour les enfants — Lausanne</span>
-                                </span>
-                                <span class="real-more">Lire l'étude de cas <span class="arr"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg></span></span>
-                            </span>
+                            <span class="real-go" aria-hidden="true"></span>
                         </figure>
                     </a>
 
                     <a class="real-card" data-anim="carte" style="--i:1" href="portfolio.html?realisation=fight-factory" data-case="fight-factory" aria-label="Fight Factory — salle de sports de combat, Lausanne. Lire l'étude de cas">
+                        <p class="real-for">Salle de sports de combat — Lausanne</p>
+                        <h3 class="real-name">Fight Factory</h3>
+                        <p class="real-tag">Vidéos immersives et identité visuelle haute intensité.</p>
+                        <p class="real-key"><span>Boxe</span><span class="dot">·</span><span>Jiu-jitsu brésilien</span><span class="dot">·</span><span>Kickboxing</span><span class="dot">·</span><span>MMA</span></p>
                         <figure class="real-fig">
                             <img src="assets/projets/fight-factory-mobile.jpg" alt="Identité Fight Factory — salle de sports de combat (boxe, jiu-jitsu brésilien, kickboxing, MMA)" loading="lazy" draggable="false">
-                            <span class="real-scrim" aria-hidden="true"></span>
-                            <span class="real-overlay">
-                                <span class="real-head">
-                                    <span class="real-overlay-title">Fight Factory</span>
-                                    <span class="real-overlay-cat">Salle de sports de combat — Lausanne</span>
-                                </span>
-                                <span class="real-more">Lire l'étude de cas <span class="arr"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg></span></span>
-                            </span>
+                            <span class="real-go" aria-hidden="true"></span>
                         </figure>
                     </a>
                 </div>
@@ -1518,47 +1425,45 @@
             </div>
         </section>
 
-        <!-- ═══════════════ SECTION 06 — FAQ : liste numérotée épurée (port de tekiyo.eu) ═══════════════
-           Colonne de 520px centrée, réponses visibles sans accordéon, typo Inter calquée sur l'original. -->
-        <section id="faq" class="faq-section scroll-mt-24">
-            <h2 class="sr-only">Questions fréquentes</h2>
-            <div class="faq-col">
+        <!-- ═══════════════ SECTION 06 — FAQ : accordéons natifs, grammaire exacte de stade-ve.com ═══════════════
+           Titre à gauche, colonne de 860px centrée, filets 1px, « + » pivote en ×,
+           réponses en retrait de 56px ; révélation en cascade (anima.js § 4). -->
+        <section id="faq" class="faq-apple scroll-mt-24" aria-labelledby="faq-titre">
+            <div class="faq-apple-in">
+                <h2 id="faq-titre" class="faq-apple-h">Questions fréquentes.</h2>
+                <div class="faq-apple-qa">
 
-                <div data-anim="faq">
-                    <p class="faq-num">01.</p>
-                    <p class="faq-q">Combien coûte une collaboration ?</p>
-                    <p class="faq-a">Chaque projet fait l'objet d'une proposition personnalisée après un premier échange.
-                    Le tarif dépend du format, du volume et des délais — sans engagement, sans surprise.</p>
+                    <details style="--rd:0s;">
+                        <summary>Combien coûte une collaboration ?</summary>
+                        <div><p>Chaque projet fait l'objet d'une proposition personnalisée après un premier échange.
+                        Le tarif dépend du format, du volume et des délais — sans engagement, sans surprise.</p></div>
+                    </details>
+
+                    <details style="--rd:.08s;">
+                        <summary>Quels sont les délais de livraison ?</summary>
+                        <div><p>Standard 10 à 14 jours, Fast-track 5 jours, Express 48h selon l'ampleur du projet.<br>
+                        Si votre deadline est impérative, mentionnez-la dès le premier échange : nous vous répondrons honnêtement avant de nous engager.</p></div>
+                    </details>
+
+                    <details style="--rd:.16s;">
+                        <summary>Intervenez-vous en dehors de la Suisse ?</summary>
+                        <div><p>Basés entre Lausanne et Genève, nous couvrons toute la Suisse romande et alémanique,
+                        ainsi que l'international sur demande pour les projets d'envergure.</p></div>
+                    </details>
+
+                    <details style="--rd:.24s;">
+                        <summary>Comment se déroule un projet ?</summary>
+                        <div><p>Direction artistique, production, retouche puis diffusion.
+                        Chaque étape est construite sur-mesure, avec des points de validation à chaque jalon.</p></div>
+                    </details>
+
+                    <details style="--rd:.32s;">
+                        <summary>Comment réserver ?</summary>
+                        <div><p>Un premier échange via le <button type="button" onclick="openDrawer(event)" class="link-btn">formulaire de réservation</button>,
+                        un brief détaillé sous 24h, puis une proposition de calendrier et de devis. Tout se valide en ligne.</p></div>
+                    </details>
+
                 </div>
-
-                <div data-anim="faq">
-                    <p class="faq-num">02.</p>
-                    <p class="faq-q">Quels sont les délais de livraison ?</p>
-                    <p class="faq-a">Standard 10 à 14 jours, Fast-track 5 jours, Express 48h selon l'ampleur du projet.<br>
-                    Si votre deadline est impérative, mentionnez-la dès le premier échange : nous vous répondrons honnêtement avant de nous engager.</p>
-                </div>
-
-                <div data-anim="faq">
-                    <p class="faq-num">03.</p>
-                    <p class="faq-q">Intervenez-vous en dehors de la Suisse ?</p>
-                    <p class="faq-a">Basés entre Lausanne et Genève, nous couvrons toute la Suisse romande et alémanique,
-                    ainsi que l'international sur demande pour les projets d'envergure.</p>
-                </div>
-
-                <div data-anim="faq">
-                    <p class="faq-num">04.</p>
-                    <p class="faq-q">Comment se déroule un projet ?</p>
-                    <p class="faq-a">Direction artistique, production, retouche puis diffusion.
-                    Chaque étape est construite sur-mesure, avec des points de validation à chaque jalon.</p>
-                </div>
-
-                <div data-anim="faq">
-                    <p class="faq-num">05.</p>
-                    <p class="faq-q">Comment réserver ?</p>
-                    <p class="faq-a">Un premier échange via le <button type="button" onclick="openDrawer(event)" class="link-btn">formulaire de réservation</button>,
-                    un brief détaillé sous 24h, puis une proposition de calendrier et de devis. Tout se valide en ligne.</p>
-                </div>
-
             </div>
         </section>
 
@@ -1592,19 +1497,6 @@
     <!-- ═══════════════ NAV VERTICALE FLOTTANTE — à droite, centrée (chorégraphie portée de tekiyo.eu) ═══════════════
          Sommaire du site (popover vers les pages) · Contact (pilule centrale) · Caméra (rendez-vous).
          Dans le shell : il recule et flotte avec la page quand un panneau s'ouvre. -->
-    <nav id="float-dock" aria-label="Navigation rapide">
-        <button type="button" class="dock-btn" id="dock-sommaire" aria-haspopup="true" aria-expanded="false"
-                aria-label="Sommaire du site" style="--by:-110px; --br:90deg; --d:1.15s">
-            <svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#sommaire"/></svg>
-        </button>
-        <button type="button" class="dock-btn" onclick="openDrawer(event)" aria-label="Prendre rendez-vous" style="--by:110px; --br:-90deg; --d:1.2s">
-            <svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#camera-pleine"/></svg>
-        </button>
-
-        <!-- Sommaire : changer de page depuis la nav -->
-        <div class="dock-menu" id="dock-menu" aria-hidden="true"></div><!-- contenu : panneaux.js -->
-    </nav>
-
     </div><!-- /#page-shell -->
 
     <!-- ═══════════════ PANNEAU MENU — carte blanche ≈ demi-page, jaillit de l'icône cliquée ═══════════════ -->
@@ -1705,91 +1597,28 @@
         // Une bande d'hystérésis de 60px évite tout clignotement au passage du seuil : sur mobile, le
         // déplacement au doigt et les variations de viewport (barre d'adresse) font osciller la mesure
         // d'un pixel à l'autre, ce qui relançait l'animation en boucle à ce moment précis.
-        (function () {
-            const dock = document.getElementById('float-dock');
-            if (!dock) return;
-            const heroBar = document.querySelector('#top .hero-bar');
-            const firstLight = document.getElementById('expertises') || document.getElementById('services');
-            const expPin = document.querySelector('.exp-pin');
-            const MARGE = 60; // il faut 60px de recul supplémentaire pour basculer d'un état à l'autre
-
-            let shown = false;
-            function sync() {
-                if (!heroBar) return;
-                const bottom = heroBar.getBoundingClientRect().bottom;
-                if (!shown && bottom <= -MARGE) {
-                    shown = true;
-                    dock.classList.add('is-in');
-                } else if (shown && bottom > 0) {
-                    shown = false;
-                    dock.classList.remove('is-in'); // retire l'état : l'animation se rejouera à la prochaine apparition
-                }
-                // Pendant la section « Quatre expertises », le dock s'efface : le bouton
-                // « Découvrir ce service » occupe seul le bas de la scène épinglée.
-                const pinRect = expPin ? expPin.getBoundingClientRect() : null;
-                const pinOn = !!pinRect && pinRect.top < window.innerHeight && pinRect.bottom > 0;
-                dock.classList.toggle('dock-hidden', pinOn);
-            }
-
-            let syncTicking = false;
-            function requestSync() {
-                if (!syncTicking) {
-                    syncTicking = true;
-                    requestAnimationFrame(() => { syncTicking = false; sync(); });
-                }
-            }
-            pageShell.addEventListener('scroll', requestSync, { passive: true });
-            window.addEventListener('resize', requestSync);
-            sync();
-
-            // Thème : bulles blanches (icônes noires) sur fond sombre, bulles noires (icônes blanches) sur fond clair.
-            // Le dock passe en thème clair dès que la première section blanche (#expertises) remonte
-            // jusqu'à la hauteur approximative de la pilule (bas de l'écran - 60px).
-            let ticking = false;
-            function updateDockZone() {
-                ticking = false;
-                let light = false;
-                if (firstLight) {
-                    light = firstLight.getBoundingClientRect().top <= window.innerHeight - 60;
-                }
-                dock.classList.toggle('dock-light', light);
-            }
-            pageShell.addEventListener('scroll', () => {
-                if (!ticking) { ticking = true; requestAnimationFrame(updateDockZone); }
-            }, { passive: true });
-            window.addEventListener('resize', updateDockZone);
-            updateDockZone();
-
-            // ── Sommaire : le popover qui permet de changer de page depuis la nav ──
-            const sommaireBtn = document.getElementById('dock-sommaire');
-            const sommaireMenu = document.getElementById('dock-menu');
-            if (sommaireBtn && sommaireMenu) {
-                let menuOpen = false;
-                const setOpen = (x) => {
-                    menuOpen = x;
-                    sommaireMenu.classList.toggle('open', x);
-                    sommaireMenu.setAttribute('aria-hidden', String(!x));
-                    sommaireBtn.setAttribute('aria-expanded', String(x));
-                };
-                sommaireBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    setOpen(!menuOpen);
-                });
-                document.addEventListener('click', (e) => {
-                    if (menuOpen && !sommaireMenu.contains(e.target)) setOpen(false);
-                });
-                document.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape' && menuOpen) { setOpen(false); sommaireBtn.focus(); }
-                });
-                sommaireMenu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
-            }
-        })();
-
         // ── HERO : naissance à l'arrivée sur la page (le layout est 100% CSS fluide) ──
         (function () {
             const sec = document.getElementById('top');
             const born = () => sec.classList.add('is-born');
             setTimeout(born, 80); // laisser un premier rendu pour que la cascade démarre visuellement
+        })();
+
+        // ── BANDEAU DE LOGOS : toutes les 3 s, disparition vers le haut puis
+        // réapparition une demi-seconde plus tard en miroir (gauche ↔ droite). ──
+        (function () {
+            const rangee = document.querySelector('.logos');
+            if (!rangee || !document.documentElement.classList.contains('anim')) return;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            rangee.classList.add('est-cycle');
+            requestAnimationFrame(() => rangee.classList.add('est-la'));
+            setInterval(() => {
+                rangee.classList.remove('est-la');        // disparaît (remonte en s'estompant)
+                setTimeout(() => {
+                    rangee.classList.toggle('flip');      // miroir gauche ↔ droite
+                    rangee.classList.add('est-la');       // réapparaît (redescend)
+                }, 500);
+            }, 3000);
         })();
 
 
@@ -1967,7 +1796,7 @@
 
             if (pinEl && expTitle && visualEl && COUNT > 0) {
                 const chipRects = chipEls.map(() => ({ l: 0, w: 0 }));
-                let index = 0, swapTimer = 0;
+                let index = 0, swapTimer = 0, illuH = [];
                 const cur = { t: 0 }; // progression lissée : suit la cible du scroll avec un amorti
                 let lastNow = 0;
                 const lerp = (a, b, t) => a + (b - a) * t;
@@ -2001,6 +1830,9 @@
                             img.style.height = ih + 'px';
                         }
                     });
+
+                    illuH = illuEls.map((img) => parseFloat(img.style.height) || 0);
+                    if (window.AnimaIcones) window.AnimaIcones.taille();
 
                     // rectangles des noms d'expertise (la pilule glisse entre eux)
                     chipEls.forEach((c, i) => {
@@ -2075,8 +1907,8 @@
                     const travel = smooth(clamp01(m / 0.7));
                     const settle = smooth(clamp01((m - 0.7) / 0.3));
                     const aSize = Math.max(30, vh * 0.045);
-                    const titleSize = clampNum(vw * 0.034, 27, 45);
-                    expTitle.style.top = lerp(vh * 0.40, vh * 0.115, travel).toFixed(1) + 'px';
+                    const titleSize = clampNum(vw * 0.031, 26, 40);
+                    expTitle.style.top = lerp(vh * 0.40, vh * 0.15, travel).toFixed(1) + 'px';
                     expTitle.style.fontSize = lerp(lerp(aSize, aSize * 0.55, travel), titleSize, settle).toFixed(1) + 'px';
                     expTitle.style.letterSpacing = lerp(lerp(-1.1, 0.6, travel), -0.025 * titleSize, settle).toFixed(2) + 'px';
 
@@ -2135,7 +1967,9 @@
                     // croisant (l'illustration suivante entre par la droite, comme la pilule qui
                     // avance vers le nom suivant — jamais de centre vide au milieu du glissement :
                     // opacité + position + léger dé-zoom)
-                    visualEl.style.top = (lerp(vh * 1.28, vh * Lv, m) + (1 - rvs) * vh * 0.09).toFixed(1) + 'px';
+                    const visualY = lerp(vh * 1.28, vh * Lv, m) + (1 - rvs) * vh * 0.09;
+                    const points = window.AnimaIcones && window.AnimaIcones.actif ? window.AnimaIcones : null;
+                    visualEl.style.top = visualY.toFixed(1) + 'px';
                     visualEl.style.opacity = (smooth(m) * rvs).toFixed(2);
                     illuEls.forEach((img, i) => {
                         const d = p - i;
@@ -2143,9 +1977,17 @@
                         // téléphone : les deux icônes rapetissent en se croisant, pour tenir côte à
                         // côte dans l'écran au milieu du passage, comme sur ordinateur
                         const s = lerp(0.9, 1, m) * (1 - Math.min(Math.abs(d), 1) * (mob ? 0.76 : 0.08));
+                        const x = -d * vw * (mob ? 0.5 : 0.24);
+                        if (points) {
+                            // les grains se dispersent déjà : l'encre tient plus longtemps que le fondu des images
+                            const encre = smooth(clamp01((1 - Math.abs(d)) * 1.5));
+                            points.poser(i, vw / 2 + x, visualY, illuH[i] * s, encre * smooth(m) * rvs, d);
+                            return;
+                        }
                         img.style.opacity = o.toFixed(3);
-                        img.style.transform = 'translate(calc(-50% + ' + (-d * vw * (mob ? 0.5 : 0.24)).toFixed(1) + 'px), -50%) scale(' + s.toFixed(3) + ')';
+                        img.style.transform = 'translate(calc(-50% + ' + x.toFixed(1) + 'px), -50%) scale(' + s.toFixed(3) + ')';
                     });
+                    if (points) points.rendre();
 
                     // description : bascule quand on franchit le milieu d'un glissement
                     const ni = clampNum(Math.round(p), 0, COUNT - 1);
@@ -2792,6 +2634,7 @@
     </script>
     <!-- Agent en particules du hero (WebGL, mode « streaming ») -->
     <script src="particle-agent.js" defer></script>
+    <script src="particle-icones.js" defer></script>
     <script>
         // ── « Quatre expertises » : entrée en scène ──────────────────────────
         // Dès le chargement, la section est masquée : en descendant depuis le hero,
@@ -2910,7 +2753,7 @@
             }
 
             function cancel() {
-                if (!active) return;
+                if (!active && played) return;
                 clearTimers();
                 if (rampRaf) cancelAnimationFrame(rampRaf);
                 active = false; played = true;
@@ -2926,6 +2769,7 @@
                 if (mobile) mobile.classList.remove('exp-intro');
                 shell.classList.remove('exp-lock');
                 shell.style.overflow = '';
+                if (window.__expMeasure) window.__expMeasure();
             }
 
             // Déclencheur : l'épingle s'engage (arrivée posée).
