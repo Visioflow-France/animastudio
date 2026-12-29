@@ -16,7 +16,7 @@
     <!-- Google Fonts : Playfair Display (hero, comme l'image), Instrument Serif (wordmark site), Instrument Sans (hero mobile), Inter (sans), Jost (hero ordinateur), IBM Plex Mono (labels) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@500&family=Inter:wght@300;400;500;600&family=Jost:wght@400;500&family=IBM+Plex+Mono:wght@300;400;500&family=Montserrat:ital,wght@0,500;0,600;1,500;1,600&family=Sora:wght@400;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@500&family=Inter:wght@300;400;500;600;800&family=Jost:wght@400;500&family=IBM+Plex+Mono:wght@300;400;500&family=Montserrat:ital,wght@0,500;0,600;1,500;1,600&family=Sora:wght@400;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
@@ -1569,47 +1569,28 @@
 
     </main>
 
-    <!-- ═══════════════ FOOTER — titre à l'échelle des sections, phrase d'accompagnement, pilule CTA,
-         boutons sociaux (icône + libellé), wordmark ANIMA STUDIO géant estompé qui déborde des bords ═══════════════ -->
-    <footer class="site-footer fond-gris fondu-haut">
-        <h2 class="footer-title" data-anim="titre"><span class="footer-title-light">Votre projet mérite</span> <span class="footer-title-strong">un cadre solide</span></h2>
-        <p class="footer-note" data-anim="lignes">Un rendez-vous offert et sans engagement — un brief détaillé sous 24h, puis une proposition de calendrier et de devis. Tout se valide en ligne.</p>
-        <button type="button" class="footer-cta" data-anim="fondu" onclick="openDrawer(event)">Prendre rendez-vous</button>
+    <!-- ═══════════════ CTA FINALE — la bulle grise : titre plein cadre, deux pilules qui roulent ═══════════════ -->
+    <section class="cta-bulle-wrap" aria-labelledby="cta-titre">
+        <div class="cta-bulle">
+            <div class="cta-bulle-content">
+                <h2 class="cta-bulle-title" id="cta-titre" data-anim="titre">Parlons création</h2>
+                <p class="cta-bulle-note" data-anim="lignes">Shootings, contenus social media ou simple question.</p>
+                <div class="cta-bulle-actions" data-anim="fondu">
+                    <button type="button" class="cta-pilule est-pleine" onclick="openDrawer(event)">
+                        <span class="pilule-mot"><span>Prendre rendez-vous</span><span aria-hidden="true">Prendre rendez-vous</span></span>
+                    </button>
+                    <a class="cta-pilule est-filet" href="mailto:contact@anima.studio.ch">
+                        <span class="pilule-mot"><span>Écrivez-nous</span><span aria-hidden="true">Écrivez-nous</span></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
 
-        <p class="footer-social-label" data-anim="libelle">Suivre le studio</p>
-        <nav class="footer-social" data-anim="carte" aria-label="Réseaux sociaux">
-            <a href="#">YouTube
-                <svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#youtube"/></svg>
-                <span class="arr"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg></span>
-            </a>
-            <a href="#">TikTok
-                <svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#tiktok"/></svg>
-                <span class="arr"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg></span>
-            </a>
-            <a href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer">Instagram
-                <svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#instagram"/></svg>
-                <span class="arr"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg></span>
-            </a>
-            <a href="mailto:contact@anima.studio.ch">Email
-                <svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#email"/></svg>
-                <span class="arr"><svg class="ic" aria-hidden="true"><use href="/assets/icones.svg#fleche-hd"/></svg></span>
-            </a>
-        </nav>
-
-        <p class="footer-credit"><a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener noreferrer">Icônes : UIcons par Flaticon</a></p>
-
-        <div class="footer-mark" data-anim="fondu" aria-hidden="true">
-            <svg class="footer-mark-flower" viewBox="0 0 48 48" aria-hidden="true">
-                <g>
-                    <ellipse cx="24" cy="12" rx="5.5" ry="9"/>
-                    <ellipse cx="24" cy="12" rx="5.5" ry="9" transform="rotate(72 24 24)"/>
-                    <ellipse cx="24" cy="12" rx="5.5" ry="9" transform="rotate(144 24 24)"/>
-                    <ellipse cx="24" cy="12" rx="5.5" ry="9" transform="rotate(216 24 24)"/>
-                    <ellipse cx="24" cy="12" rx="5.5" ry="9" transform="rotate(288 24 24)"/>
-                </g>
-                <circle cx="24" cy="24" r="5"/>
-            </svg>
-            <span class="footer-mark-text">ANIMA STUDIO</span>
+    <!-- ═══════════════ FOOTER — une seule ligne : année, studio, lieu, contact ═══════════════ -->
+    <footer class="site-footer">
+        <div class="footer-wrap">
+            <p class="footer-ligne">© <span class="footer-annee">2026</span> ANIMA Studio — Lausanne · Genève · <a class="text-style-link" href="mailto:contact@anima.studio.ch">contact@anima.studio.ch</a> · <a class="text-style-link" href="https://instagram.com/anima.studio.ch" target="_blank" rel="noopener noreferrer">@anima.studio.ch</a></p>
         </div>
     </footer>
 

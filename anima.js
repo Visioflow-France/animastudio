@@ -124,6 +124,74 @@
         lire();
     })();
 
+    /* ── 3 · FOOTER — révélation couplée au défilement ──────────────────────
+       Le pied de page monte de 20 % de sa hauteur en fondu, au rythme du
+       scroll : la progression suit la fenêtre [bord haut du footer à 90 % de
+       l'écran → bas de page] avec un rattrapage exponentiel doux qui éteint
+       toute raideur de molette (sortie de courbe power2.out, sans dépassement).
+       Une fois posé en bas, il ne rejoue jamais en remontant. Sans mouvement
+       permis ou sans JavaScript, il est posé d'emblée (anima.css § 4). */
+    (function () {
+        const footer = document.querySelector('.site-footer');
+        if (!footer) return;
+
+        // L'année du copyright suit l'horloge du visiteur.
+        const annee = footer.querySelector('.footer-annee');
+        if (annee) annee.textContent = new Date().getFullYear();
+
+        if (!racine.classList.contains('anim')) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            footer.classList.add('est-pose');
+            return;
+        }
+
+        const ECRAN = .9;   // départ : bord haut du footer à 90 % de l'écran
+        const MONTEE = 20;  // % de sa hauteur parcourus pendant la révélation
+        const DOUX = 150;   // constante de temps du rattrapage (ms)
+
+        let cible = 0, pose = -1, image = 0, avant = 0, dernier = 0;
+
+        function lire(t) {
+            image = 0;
+            const h = shell.clientHeight, r = footer.getBoundingClientRect();
+            // Le translate en cours décale le rect : on le retire pour mesurer la vraie position.
+            const haut = footer.offsetHeight;
+            const decal = haut * (MONTEE / 100) * (1 - dernier);
+            const portee = haut - h * (1 - ECRAN);
+            if (portee >= 20) {
+                // Pied assez haut : la progression suit le défilement (fenêtre GSAP
+                // « top 90 % → bottom top »), sortie de courbe power2.out.
+                cible = Math.min(1, Math.max(0, (h * ECRAN - r.top + decal) / portee));
+                if (cible > .995) cible = 1;   // l'arrondi du scroll laisse toujours quelques centièmes
+            } else {
+                // Pied plus fin que la fenêtre : bascule douce — il se révèle quand
+                // son bord haut s'approche du bas de page, ou d'office si on y arrive
+                // d'un jet (ancre, touche Fin).
+                const seuil = h - haut - 90;
+                cible = (r.top + decal <= seuil || r.bottom >= h - 2) ? 1 : 0;
+            }
+            if (pose < 0) pose = cible;                        // arrivée directe par une ancre
+            const dt = avant ? Math.min(100, t - avant) : 16; avant = t;
+            pose += (cible - pose) * (1 - Math.exp(-dt / DOUX));
+            const stable = Math.abs(cible - pose) < .002;
+            if (stable) pose = cible;
+            dernier = 1 - (1 - pose) * (1 - pose);             // sortie de courbe : power2.out
+            footer.style.opacity = dernier.toFixed(4);
+            footer.style.transform = 'translate3d(0, ' + ((1 - dernier) * MONTEE).toFixed(3) + '%, 0)';
+            if (pose >= .999) {                                // posé pour de bon : on se retire
+                footer.classList.add('est-pose');
+                footer.style.opacity = '';
+                footer.style.transform = '';
+                return;
+            }
+            if (!stable) image = requestAnimationFrame(lire);
+        }
+        const demander = () => { if (!image) image = requestAnimationFrame(lire); };
+        shell.addEventListener('scroll', demander, { passive: true });
+        window.addEventListener('resize', demander, { passive: true });
+        demander();
+    })();
+
     /* ── 2 · ANIMATIONS DE TEXTE ─────────────────────────────────────────── */
     const anime = racine.classList.contains('anim');
 
