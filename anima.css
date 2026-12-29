@@ -284,11 +284,9 @@ html.intro-live .nav-entre { animation: none; opacity: 0; }
 /* ── 4 · CTA FINALE + FOOTER — le même sur les trois pages ──────────────────
    La bulle : pastille grise uniforme, grand titre plein cadre, deux pilules
    dont le libellé roule au survol (deux copies, translate ±105 %).
-   Le footer : zones latérales en capitales espacées de part et d'autre d'un
-   logo géant posé sur la ligne de fond — position absolue, il déborde sous
-   l'élément et l'overflow le rogne, comme une tomate qui émerge du bord.
-   Le footer se révèle au fil du défilement (anima.js § 3) : montée de 20 %
-   de sa hauteur et fondu, couplés au scroll avec un rattrapage doux. */
+   Le footer : une seule ligne discrète — année, studio, lieu, contact.
+   Il se révèle au fil du défilement (anima.js § 3) : montée de 20 % de sa
+   hauteur et fondu, couplés au scroll avec un rattrapage doux. */
 
 .cta-bulle-wrap { padding: clamp(24px, 3vw, 48px) clamp(20px, 3.125vw, 40px) 0; }
 .cta-bulle {
@@ -348,57 +346,30 @@ html.intro-live .nav-entre { animation: none; opacity: 0; }
 
 .site-footer {
     position: relative; overflow: hidden;
-    padding: 2.8rem 0 2rem;
+    padding: 1.5rem 0 1.375rem;
     font-family: 'Inter', sans-serif;
 }
 .footer-wrap { max-width: 74.375rem; margin: 0 auto; padding: 0 clamp(20px, 3.125vw, 40px); }
-.footer_content {
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 4rem;
-}
-.footer_zone { display: flex; flex-direction: column; gap: .8125rem; }
-.footer_zone.is-left { align-items: flex-start; text-align: left; }
-.footer_zone.is-right { align-items: flex-end; text-align: right; }
-.footer_zone p {
-    margin: 0;
+.footer-ligne {
+    margin: 0; text-align: center;
     font-size: 1rem; line-height: 1.5; font-weight: 400;
     letter-spacing: .14em; text-transform: uppercase;
     color: #4C5520;
 }
-.footer_zone a { color: #4C5520; text-decoration: none; }
-.footer-tag { color: #F8583A; }
+.footer-ligne a { color: inherit; }
 
-/* Le soulignement filaire des crédits, comme une signature de plume */
+/* Le soulignement filaire des liens, comme une signature de plume */
 .text-style-link { color: inherit; text-decoration: none; transition: all .3s ease; }
 .text-style-link:hover { text-decoration: underline; text-decoration-thickness: .75px; text-underline-offset: .75px; }
-
-/* Le logo géant : centré, calé sur le bord supérieur du footer, il plonge
-   sous la ligne de fond et l'overflow le rogne — seule sa partie haute
-   émerge au-dessus du bas de page (l'équivalent de la tomate de Northeast). */
-.footer_logo-link {
-    position: absolute; inset: 0% 0% auto;
-    width: 27.25rem; margin: 0 auto;
-}
-.footer_logo-img { display: block; width: 100%; height: auto; }
 
 /* Révélation au défilement : l'état de départ n'existe que sous html.anim ;
    sans JavaScript ni sans mouvement permis, le footer est posé d'emblée. */
 html.anim .site-footer:not(.est-pose) { opacity: 0; }
 
-@media (max-width: 991px) {
-    .footer_content { flex-direction: column; align-items: center; gap: 1rem; }
-    .footer_zone.is-left, .footer_zone.is-right { align-items: center; text-align: center; }
-    .footer_logo-link { bottom: -30%; }
-    .footer_logo-img { width: 35vw; max-width: 27.25rem; }
-}
 @media (max-width: 767px) {
     .cta-bulle { min-height: 35rem; max-height: none; padding: 2rem 1rem 2.875rem; border-radius: 2rem; }
     .cta-bulle-content { gap: 1.5rem; }
-    .site-footer { min-height: 22rem; padding: 2rem 0 0; }
-    .footer_content { gap: 1rem; }
-    .footer_zone { gap: .375rem; align-items: center; text-align: center; }
-    .footer_logo-link { order: 9999; position: static; width: 100%; }
-    .footer_logo-img { width: 100%; max-width: 27.25rem; margin: 0 auto; }
+    .footer-ligne { font-size: .875rem; }
 }
 
 /* ── 5 · ANIMATIONS DE TEXTE ────────────────────────────────────────────────

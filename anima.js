@@ -135,13 +135,9 @@
         const footer = document.querySelector('.site-footer');
         if (!footer) return;
 
-        // Le logo posé sur la ligne de fond remonte au sommet : le site défile
-        // dans #page-shell, le href natif ne suffit pas.
-        const logo = footer.querySelector('.footer_logo-link');
-        if (logo) logo.addEventListener('click', (e) => {
-            e.preventDefault();
-            shell.scrollTo({ top: 0, behavior: racine.classList.contains('anim') ? 'smooth' : 'auto' });
-        });
+        // L'année du copyright suit l'horloge du visiteur.
+        const annee = footer.querySelector('.footer-annee');
+        if (annee) annee.textContent = new Date().getFullYear();
 
         if (!racine.classList.contains('anim')) return;
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -159,10 +155,21 @@
             image = 0;
             const h = shell.clientHeight, r = footer.getBoundingClientRect();
             // Le translate en cours décale le rect : on le retire pour mesurer la vraie position.
-            const decal = footer.offsetHeight * (MONTEE / 100) * (1 - dernier);
-            const portee = Math.max(1, footer.offsetHeight - h * (1 - ECRAN));
-            cible = Math.min(1, Math.max(0, (h * ECRAN - r.top + decal) / portee));
-            if (cible > .995) cible = 1;   // l'arrondi du scroll laisse toujours quelques centièmes
+            const haut = footer.offsetHeight;
+            const decal = haut * (MONTEE / 100) * (1 - dernier);
+            const portee = haut - h * (1 - ECRAN);
+            if (portee >= 20) {
+                // Pied assez haut : la progression suit le défilement (fenêtre GSAP
+                // « top 90 % → bottom top »), sortie de courbe power2.out.
+                cible = Math.min(1, Math.max(0, (h * ECRAN - r.top + decal) / portee));
+                if (cible > .995) cible = 1;   // l'arrondi du scroll laisse toujours quelques centièmes
+            } else {
+                // Pied plus fin que la fenêtre : bascule douce — il se révèle quand
+                // son bord haut s'approche du bas de page, ou d'office si on y arrive
+                // d'un jet (ancre, touche Fin).
+                const seuil = h - haut - 90;
+                cible = (r.top + decal <= seuil || r.bottom >= h - 2) ? 1 : 0;
+            }
             if (pose < 0) pose = cible;                        // arrivée directe par une ancre
             const dt = avant ? Math.min(100, t - avant) : 16; avant = t;
             pose += (cible - pose) * (1 - Math.exp(-dt / DOUX));
