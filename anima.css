@@ -281,101 +281,124 @@ html.intro-live .nav-entre { animation: none; opacity: 0; }
 .fond-gris.fondu-haut { background: linear-gradient(to bottom, var(--vers-gris)); }
 .fond-gris.fondu-haut.fondu-bas { background: linear-gradient(to bottom, var(--vers-gris), var(--vers-blanc)); }
 
-/* ── 4 · FOOTER — le même sur les trois pages ───────────────────────────────
-   Titre à deux graisses, phrase, pilule de réservation, réseaux, puis le
-   wordmark ANIMA STUDIO géant qui déborde des bords et s'estompe vers le bas,
-   coiffé d'une petite fleur. */
-.site-footer {
-    position: relative; overflow: clip;
-    color: #141414;
-    padding: calc(var(--fondu) + clamp(24px, 3vw, 56px)) 0 clamp(24px, 4vw, 72px);
-    text-align: center;
+/* ── 4 · CTA FINALE + FOOTER — le même sur les trois pages ──────────────────
+   La bulle : pastille grise uniforme, grand titre plein cadre, deux pilules
+   dont le libellé roule au survol (deux copies, translate ±105 %).
+   Le footer : zones latérales en capitales espacées de part et d'autre d'un
+   logo géant posé sur la ligne de fond — position absolue, il déborde sous
+   l'élément et l'overflow le rogne, comme une tomate qui émerge du bord.
+   Le footer se révèle au fil du défilement (anima.js § 3) : montée de 20 %
+   de sa hauteur et fondu, couplés au scroll avec un rattrapage doux. */
+
+.cta-bulle-wrap { padding: clamp(24px, 3vw, 48px) clamp(20px, 3.125vw, 40px) 0; }
+.cta-bulle {
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    position: relative; overflow: hidden;
+    min-height: 90svh; max-height: 53.5rem;
+    max-width: 74.375rem; margin: 0 auto;
+    padding: 4rem;
+    border-radius: 3rem;
+    background: var(--gris);
+    border: 1px solid var(--filet);
 }
-.footer-title {
-    margin: 0 auto; padding: 0 24px;
-    font-family: 'Inter', sans-serif;
-    font-size: clamp(34px, 4.7vw, 72px);
-    line-height: 1.12; letter-spacing: -.03em;
-    text-align: center; text-wrap: balance;
+.cta-bulle-content {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; justify-content: flex-start; align-items: center;
+    gap: 2.5rem; width: 100%; max-width: 48rem; text-align: center;
+}
+.cta-bulle-title {
+    margin: 0;
+    font-family: 'Inter', sans-serif; font-weight: 800;
+    font-size: clamp(2.75rem, 10.55vw, 8.4375rem);
+    line-height: .83; letter-spacing: -.04em;
+    text-wrap: balance;
     color: var(--encre);
 }
-.footer-title-light { font-weight: 300; }
-.footer-title-strong { font-weight: 600; }
-.footer-note {
-    margin: clamp(16px, 1.8vw, 26px) auto 0;
-    max-width: 36em; padding: 0 24px; box-sizing: content-box;
-    font-family: 'Inter', sans-serif; font-weight: 300;
-    font-size: clamp(14px, 1.05vw, 17px); line-height: 1.7;
-    letter-spacing: -.01em; color: rgba(19, 19, 19, .68);
+.cta-bulle-note {
+    margin: 0 auto; max-width: 21.5rem;
+    font-family: 'Inter', sans-serif; font-weight: 400;
+    font-size: 1rem; line-height: 1.5;
+    letter-spacing: .14em; text-transform: uppercase;
+    color: var(--encre);
 }
-.footer-cta {
+.cta-bulle-actions {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 1rem;
+}
+.cta-pilule {
     display: inline-flex; align-items: center; justify-content: center;
-    margin-top: clamp(24px, 2.6vw, 44px);
-    padding: 0 clamp(22px, 2vw, 36px);
-    height: clamp(44px, 3vw, 54px);
-    border: 0; border-radius: 999px; cursor: pointer;
-    background: linear-gradient(180deg, #474747 0%, #232323 55%, #1c1c1c 100%);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .16);
-    color: #ffffff;
-    font-family: 'Inter', sans-serif; font-weight: 500;
-    font-size: clamp(14px, 1vw, 16px); letter-spacing: -.01em;
-    transition: transform .25s ease, box-shadow .25s ease;
+    height: 3rem; padding: 0 1.875rem;
+    border-radius: 70px; cursor: pointer; text-decoration: none;
+    font-family: 'Inter', sans-serif; font-weight: 400;
+    font-size: 1rem; line-height: 1.5; letter-spacing: .14em; text-transform: uppercase;
 }
-.footer-cta:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .16); }
-.footer-cta:active { transform: scale(.97); }
-.footer-cta:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
-.footer-social-label {
-    margin: clamp(46px, 5vw, 88px) 24px 0;
-    font-family: 'Inter', sans-serif; font-weight: 500;
-    font-size: 11px; letter-spacing: .24em; text-indent: .24em;
-    text-transform: uppercase; color: rgba(19, 19, 19, .62);
+.cta-pilule.est-pleine { background: var(--encre); color: var(--gris); border: 0; }
+.cta-pilule.est-filet { background: transparent; color: var(--encre); border: 1px solid var(--encre); }
+.cta-pilule:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
+
+/* Le mot qui roule : la copie au repos s'envole vers le haut, la jumelle
+   monte depuis le bas — même courbe que le reste du site. */
+.pilule-mot { position: relative; display: block; overflow: hidden; }
+.pilule-mot span { display: block; transition: transform .6s var(--doux); will-change: transform; }
+.pilule-mot span + span { position: absolute; inset: 0; transform: translateY(105%); }
+.cta-pilule:hover .pilule-mot span:first-child,
+.cta-pilule:focus-visible .pilule-mot span:first-child { transform: translateY(-105%); }
+.cta-pilule:hover .pilule-mot span + span,
+.cta-pilule:focus-visible .pilule-mot span + span { transform: translateY(0); }
+
+.site-footer {
+    position: relative; overflow: hidden;
+    padding: 2.8rem 0 2rem;
+    font-family: 'Inter', sans-serif;
 }
-.footer-social {
-    display: flex; justify-content: center; align-items: stretch;
-    flex-wrap: wrap; gap: 12px;
-    margin-top: clamp(18px, 2.2vw, 32px);
-    padding: 0 24px;
+.footer-wrap { max-width: 74.375rem; margin: 0 auto; padding: 0 clamp(20px, 3.125vw, 40px); }
+.footer_content {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 4rem;
 }
-.footer-social a {
-    display: inline-flex; align-items: center; gap: 10px;
-    padding: 12px clamp(18px, 1.6vw, 24px);
-    border: 1px solid rgba(19, 19, 19, .12); border-radius: 999px;
-    background: #ffffff;
-    font-family: 'Inter', sans-serif; font-weight: 500;
-    font-size: clamp(13px, 0.95vw, 15px); letter-spacing: -.2px;
-    color: var(--encre); text-decoration: none;
-    transition: background-color .25s ease, color .25s ease, border-color .25s ease, transform .25s ease;
+.footer_zone { display: flex; flex-direction: column; gap: .8125rem; }
+.footer_zone.is-left { align-items: flex-start; text-align: left; }
+.footer_zone.is-right { align-items: flex-end; text-align: right; }
+.footer_zone p {
+    margin: 0;
+    font-size: 1rem; line-height: 1.5; font-weight: 400;
+    letter-spacing: .14em; text-transform: uppercase;
+    color: #4C5520;
 }
-.footer-social a svg { width: 16px; height: 16px; flex: none; }
-.footer-social a .arr { color: rgba(19, 19, 19, .4); font-weight: 400; transition: transform .3s ease, color .25s ease; }
-.footer-social a:hover { background: var(--encre); border-color: var(--encre); color: #ffffff; transform: translateY(-2px); }
-.footer-social a:hover .arr { color: rgba(255, 255, 255, .7); transform: translate(3px, -3px); }
-.footer-social a:focus-visible { outline: 2px solid #FF4D00; outline-offset: 3px; }
-.footer-credit { margin: 22px 0 0; text-align: center; font: 400 12px/1.4 'Inter', sans-serif; }
-.footer-credit a { color: rgba(19, 19, 19, .62); text-decoration: none; }
-.footer-credit a:hover { color: var(--encre); text-decoration: underline; }
-.footer-mark { position: relative; margin-top: clamp(58px, 10vw, 196px); line-height: 1; }
-.footer-mark-text {
-    /* Plus large que l'écran : centré par transform, il déborde autant à gauche qu'à droite */
-    display: block; width: max-content; margin-left: 50%; transform: translateX(-50%);
-    white-space: nowrap;
-    font-family: 'Inter', sans-serif; font-weight: 600;
-    font-size: 15.25vw; letter-spacing: -0.02em;
-    color: #dedee2;
-    -webkit-mask-image: linear-gradient(to bottom, #000 40%, rgba(0, 0, 0, 0) 90%);
-    mask-image: linear-gradient(to bottom, #000 40%, rgba(0, 0, 0, 0) 90%);
-    pointer-events: none; user-select: none;
+.footer_zone a { color: #4C5520; text-decoration: none; }
+.footer-tag { color: #F8583A; }
+
+/* Le soulignement filaire des crédits, comme une signature de plume */
+.text-style-link { color: inherit; text-decoration: none; transition: all .3s ease; }
+.text-style-link:hover { text-decoration: underline; text-decoration-thickness: .75px; text-underline-offset: .75px; }
+
+/* Le logo géant : centré, calé sur le bord supérieur du footer, il plonge
+   sous la ligne de fond et l'overflow le rogne — seule sa partie haute
+   émerge au-dessus du bas de page (l'équivalent de la tomate de Northeast). */
+.footer_logo-link {
+    position: absolute; inset: 0% 0% auto;
+    width: 27.25rem; margin: 0 auto;
 }
-.footer-mark-flower {
-    position: absolute; left: 61%; bottom: 88%;
-    width: clamp(20px, 3.6vw, 70px); height: auto;
-    pointer-events: none;
+.footer_logo-img { display: block; width: 100%; height: auto; }
+
+/* Révélation au défilement : l'état de départ n'existe que sous html.anim ;
+   sans JavaScript ni sans mouvement permis, le footer est posé d'emblée. */
+html.anim .site-footer:not(.est-pose) { opacity: 0; }
+
+@media (max-width: 991px) {
+    .footer_content { flex-direction: column; align-items: center; gap: 1rem; }
+    .footer_zone.is-left, .footer_zone.is-right { align-items: center; text-align: center; }
+    .footer_logo-link { bottom: -30%; }
+    .footer_logo-img { width: 35vw; max-width: 27.25rem; }
 }
-.footer-mark-flower g { fill: #cfcfd4; }
-.footer-mark-flower circle { fill: var(--gris); }
 @media (max-width: 767px) {
-    .footer-social { gap: 10px; margin-top: 20px; }
-    .footer-social a { padding: 11px 18px; }
+    .cta-bulle { min-height: 35rem; max-height: none; padding: 2rem 1rem 2.875rem; border-radius: 2rem; }
+    .cta-bulle-content { gap: 1.5rem; }
+    .site-footer { min-height: 22rem; padding: 2rem 0 0; }
+    .footer_content { gap: 1rem; }
+    .footer_zone { gap: .375rem; align-items: center; text-align: center; }
+    .footer_logo-link { order: 9999; position: static; width: 100%; }
+    .footer_logo-img { width: 100%; max-width: 27.25rem; margin: 0 auto; }
 }
 
 /* ── 5 · ANIMATIONS DE TEXTE ────────────────────────────────────────────────
