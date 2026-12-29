@@ -477,6 +477,7 @@
             opacity: 0;
             will-change: transform, opacity;
             pointer-events: none;
+            pointer-events: none;
             -webkit-user-drag: none; user-select: none;
         }
         /* Les icônes en points (particle-icones.js) prennent la place des images, qui
@@ -2752,6 +2753,8 @@
                 }));
             }
 
+            // Aussi quand la section est abordée trop vite pour que l'intro ait démarré (coup de
+            // pouce, page rechargée plus bas) : elle s'affiche alors directement, jamais vide.
             function cancel() {
                 if (!active && played) return;
                 clearTimers();
