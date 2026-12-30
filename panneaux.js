@@ -112,320 +112,105 @@ menuOverlay.querySelector('[data-reserver]').addEventListener('click', (e) => { 
 /* ── 3 · RÉSERVATION ────────────────────────────────────────────────────────
    Trois temps dans la même carte : le projet et le créneau, les coordonnées,
    la confirmation. */
+/* ── Carte « Parlez-nous de votre projet » — grammaire stade-ve.com ─────────
+   Le visiteur laisse téléphone, e-mail et message ; l'envoi passe en coulisses
+   par WhatsApp (pont CallMeBot) — rien sur la carte ne l'indique. Réponse
+   promise sous 24 h.
+
+   CONFIGURATION (une fois) : depuis votre WhatsApp, envoyez
+   « I allow callmebot to send me messages » au +34 644 51 95 23 (numéro
+   officiel de CallMeBot). Vous recevez une clé d'API : reportez-la ci-dessous,
+   avec votre numéro au format international. */
+const CONTACT_WA = { telephone: '+33600000000', apikey: 'REMPLACEZ_PAR_VOTRE_CLE' };
+
 const Reservation = (function () {
-    const relie = !!CALENDRIER.utilisateur;
-    const API = 'https://api.cal.com/v2/';
     const SERVICES = {
         creation: 'Création de contenu', reseaux: 'Gestion des réseaux sociaux',
         evenementiel: 'Contenu événementiel', photoshoots: 'Photoshoots & direction artistique', global: 'Pack global sur mesure'
     };
-    const fuseau = Intl.DateTimeFormat().resolvedOptions().timeZone || CALENDRIER.fuseau;
     const couche = document.getElementById('booking-drawer');
     const carte = couche.querySelector('.panel-card');
 
     carte.innerHTML =
-        '<div class="panneau-tete p-anim" style="--pd:.12s">' +
-            '<button type="button" class="panneau-x resa-retour" aria-label="Revenir au choix du créneau" hidden>' + icone('retour') + '</button>' +
-            '<img src="/logo_noir_web.png" width="436" height="380" alt="ANIMA Studio" draggable="false">' +
-            '<button type="button" class="panneau-x" onclick="toggleDrawer(false)" aria-label="Fermer">' + icone('croix') + '</button>' +
+        '<div class="contact-tete p-anim" style="--pd:.12s">' +
+            '<button type="button" class="contact-x" onclick="toggleDrawer(false)" aria-label="Fermer">' + icone('croix') + '</button>' +
         '</div>' +
-        '<form class="resa" novalidate>' +
-        '<div class="panneau-corps">' +
-            '<section class="resa-etape" data-etape="1">' +
-                '<div class="resa-intro p-anim" style="--pd:.18s">' +
-                    '<h2 id="resa-titre">Réservez <strong>votre visio</strong></h2>' +
-                    '<p class="resa-expl">Un appel vidéo pour parler de votre projet. Le lien vous est envoyé par e-mail.</p>' +
-                    '<ul><li>' + icone('horloge') + CALENDRIER.duree + ' minutes</li><li>' + icone('camera') + 'En visio</li><li>' + icone('valide') + 'Sans engagement</li></ul>' +
-                '</div>' +
-                '<div class="resa-projet p-anim" style="--pd:.24s">' +
-                    '<label for="f-msg">Décrivez brièvement votre projet</label>' +
-                    '<textarea id="f-msg" name="projet" rows="2" maxlength="1200" placeholder="Votre marque, votre besoin, vos délais, en quelques lignes"></textarea>' +
-                    '<p class="resa-service" hidden><span></span><button type="button" aria-label="Retirer ce service">' + icone('croix') + '</button></p>' +
-                '</div>' +
-                '<div class="resa-agenda p-anim" style="--pd:.3s">' +
-                    '<div class="resa-mois">' +
-                        '<div class="resa-nav"><h3 aria-live="polite"></h3>' +
-                            '<button type="button" data-mois="-1" aria-label="Mois précédent">' + icone('precedent') + '</button>' +
-                            '<button type="button" data-mois="1" aria-label="Mois suivant">' + icone('suivant') + '</button></div>' +
-                        '<div class="resa-sem" aria-hidden="true">' + ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((j) => '<span>' + j + '</span>').join('') + '</div>' +
-                        '<div class="resa-jours" role="group" aria-label="Choisir un jour"></div>' +
-                    '</div>' +
-                    '<div class="resa-heures"><h3 aria-live="polite"></h3><div class="resa-creneaux" role="group" aria-label="Choisir une heure"></div>' +
-                        '<p class="resa-fuseau">' + icone('globe') + (fuseau.includes('/') ? 'Heure de ' + fuseau.split('/').pop().replace(/_/g, ' ') : 'Heure ' + fuseau) + '</p></div>' +
-                '</div>' +
-            '</section>' +
-            '<section class="resa-etape" data-etape="2" hidden>' +
-                '<div class="resa-intro"><h2 tabindex="-1">Où vous envoyer <strong>' + (relie ? 'le lien ?' : 'la réponse ?') + '</strong></h2></div>' +
-                '<div class="resa-recap">' + icone('calendrier') + '<p></p></div>' +
-                '<div class="resa-champ"><label for="f-name">Nom ou enseigne</label><input id="f-name" name="nom" type="text" autocomplete="name" required aria-describedby="e-name"><p class="resa-err" id="e-name"></p></div>' +
-                '<div class="resa-champ"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" required aria-describedby="e-email"><p class="resa-err" id="e-email"></p></div>' +
-                '<p class="resa-note">' + (relie
-                    ? 'Le lien de la visio et l\'invitation d\'agenda arrivent à cette adresse.'
-                    : 'Votre demande s\'ouvre dans votre messagerie, prête à envoyer. Nous confirmons le créneau et le lien de la visio par e-mail.') + '</p>' +
-                '<p class="resa-alerte" role="alert" hidden></p>' +
-            '</section>' +
-            '<section class="resa-etape resa-fin" data-etape="3" hidden></section>' +
-        '</div>' +
-        '<div class="resa-pied p-anim" style="--pd:.36s">' +
-            '<p class="resa-choix" aria-live="polite"></p>' +
-            '<button type="submit" class="pilule"></button>' +
-        '</div>' +
+        '<h2 class="contact-titre p-anim" id="resa-titre" style="--pd:.16s">Parlez-nous<br>de votre projet.</h2>' +
+        '<p class="contact-expl p-anim" style="--pd:.2s">Décrivez-le en quelques lignes — nous revenons vers vous <strong>sous 24&nbsp;heures</strong>.</p>' +
+        '<form class="contact-form p-anim" style="--pd:.26s" novalidate>' +
+            '<div class="contact-champ"><label for="c-tel">Téléphone</label>' +
+                '<input id="c-tel" name="telephone" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78" required aria-describedby="e-tel">' +
+                '<p class="contact-err" id="e-tel">Indiquez un numéro valide — c\'est là que nous vous répondons.</p></div>' +
+            '<div class="contact-champ"><label for="c-mail">E-mail</label>' +
+                '<input id="c-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="vous@exemple.com" required aria-describedby="e-mail">' +
+                '<p class="contact-err" id="e-mail">Indiquez un e-mail valide.</p></div>' +
+            '<div class="contact-champ"><label for="c-msg">Votre projet</label>' +
+                '<textarea id="c-msg" name="message" rows="4" maxlength="1200" placeholder="Votre marque, votre besoin, vos délais…" required aria-describedby="e-msg"></textarea>' +
+                '<p class="contact-err" id="e-msg">Quelques mots sur votre projet suffisent.</p></div>' +
+            '<div class="contact-pied">' +
+                '<p class="contact-note"><strong>Réponse sous 24&nbsp;h</strong> — laissez votre numéro et votre e-mail, c\'est là que nous revenons vers vous.</p>' +
+                '<button type="submit" class="contact-envoi" aria-label="Envoyer le message">' +
+                    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"></path></svg>' +
+                '</button>' +
+            '</div>' +
         '</form>';
 
     const $ = (s) => carte.querySelector(s);
-    const form = $('form'), jours = $('.resa-jours'), creneauxEl = $('.resa-creneaux'), bouton = $('.pilule'), choix = $('.resa-choix'), retour = $('.resa-retour');
+    const form = $('.contact-form');
     const panneau = Panneau(couche);
     couche.setAttribute('aria-labelledby', 'resa-titre');
     couche.removeAttribute('aria-label');
 
-    // ── Dates ──
-    const deux = (n) => String(n).padStart(2, '0');
-    const cle = (a, m, j) => a + '-' + deux(m + 1) + '-' + deux(j);
-    const cleDe = (d, tz) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
-    const jourLong = (k) => { const [a, m, j] = k.split('-').map(Number); return new Intl.DateTimeFormat('fr-CH', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(a, m - 1, j)); };
-    const heure = (iso) => new Intl.DateTimeFormat('fr-CH', { timeZone: fuseau, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
-    const maj = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-
-    // « 9 h à Zurich » → instant exact, heure d'été comprise
-    function instant(k, hhmm, tz) {
-        const vise = Date.parse(k + 'T' + hhmm + ':00Z');
-        const lu = (t) => { const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(t)).forEach((x) => { p[x.type] = x.value; }); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute); };
-        return vise - (lu(vise) - vise);
+    // ── Envoi discret : les coordonnées arrivent sur le WhatsApp du studio.
+    // CallMeBot fait le pont ; le visiteur, lui, ne voit que la confirmation. ──
+    function envoyerWhatsApp(texte) {
+        const url = 'https://api.callmebot.com/whatsapp.php?phone=' + encodeURIComponent(CONTACT_WA.telephone) +
+            '&text=' + encodeURIComponent(texte) + '&apikey=' + encodeURIComponent(CONTACT_WA.apikey);
+        return fetch(url, { mode: 'no-cors' }).catch(function () {});
     }
 
-    // ── Disponibilités d'un mois : { '2027-01-05': [iso, iso…] } ──
-    const cache = {};
-    function creneauxDuMois(a, m) {
-        const id = a + '-' + m;
-        if (!cache[id]) { cache[id] = (relie ? lireAgenda : proposer)(a, m); cache[id].catch(() => { delete cache[id]; }); }
-        return cache[id];
-    }
-    async function lireAgenda(a, m) {
-        const debut = [cleDe(new Date(), fuseau), cle(a, m, 1)].sort()[1];
-        const q = new URLSearchParams({ username: CALENDRIER.utilisateur, eventTypeSlug: CALENDRIER.evenement, start: debut, end: cle(a, m, new Date(a, m + 1, 0).getDate()), timeZone: fuseau });
-        const stop = new AbortController(), t = setTimeout(() => stop.abort(), 12000);
-        try {
-            const r = await fetch(API + 'slots?' + q, { headers: { 'cal-api-version': '2024-09-04' }, signal: stop.signal });
-            if (!r.ok) throw new Error('agenda ' + r.status);
-            const data = (await r.json()).data || {}, out = {};
-            Object.keys(data).forEach((k) => { if (data[k].length) out[k] = data[k].map((s) => s.start); });
-            return out;
-        } finally { clearTimeout(t); }
-    }
-    async function proposer(a, m) {
-        const out = {}, min = Date.now() + CALENDRIER.delai * 36e5, pas = CALENDRIER.duree * 6e4;
-        for (let j = 1, n = new Date(a, m + 1, 0).getDate(); j <= n; j++) {
-            if (!CALENDRIER.horaires.jours.includes(new Date(a, m, j).getDay())) continue;
-            const k = cle(a, m, j);
-            CALENDRIER.horaires.plages.forEach(([de, fin]) => {
-                for (let t = instant(k, de, CALENDRIER.fuseau), f = instant(k, fin, CALENDRIER.fuseau); t + pas <= f; t += pas)
-                    if (t > min) { const c = cleDe(new Date(t), fuseau); (out[c] = out[c] || []).push(new Date(t).toISOString()); }
-            });
-        }
-        return out;
+    function marquer(champ, oui) {
+        const bloc = champ.closest('.contact-champ');
+        if (bloc) bloc.classList.toggle('erreur', !!oui);
     }
 
-    // ── État ──
-    const auj = cleDe(new Date(), fuseau).split('-').map(Number);
-    let vue = { a: auj[0], m: auj[1] - 1 }, dispo = {}, jour = null, slot = null, etape = 1, service = null, envoi = false, lecture = 0, charge = false;
-    const ecart = () => (vue.a - auj[0]) * 12 + vue.m - (auj[1] - 1);
-
-    async function montrerMois(pas, focus) {
-        const d = new Date(vue.a, vue.m + pas, 1);
-        vue = { a: d.getFullYear(), m: d.getMonth() };
-        const n = ++lecture;
-        dispo = {}; jour = null; slot = null; charge = true;
-        jours.dataset.sens = pas < 0 ? 'avant' : 'apres';
-        dessiner();
-        try {
-            const lu = await creneauxDuMois(vue.a, vue.m);
-            if (n !== lecture) return;
-            dispo = lu; charge = false;
-            const libres = Object.keys(dispo).sort();
-            // Fin de mois sans place : on avance tout seul au mois suivant.
-            if (!libres.length && pas === 0 && ecart() < 2) { const s = new Date(vue.a, vue.m + 1, 1); vue = { a: s.getFullYear(), m: s.getMonth() }; return montrerMois(0); }
-            jour = libres[0] || null;
-            dessiner();
-            if (focus) (jours.querySelector('[tabindex="0"]') || jours).focus();
-        } catch (err) {
-            if (n !== lecture) return;
-            charge = false; dessiner(true);
-        }
-    }
-
-    function dessiner(panne) {
-        $('.resa-nav h3').textContent = maj(new Intl.DateTimeFormat('fr-CH', { month: 'long', year: 'numeric' }).format(new Date(vue.a, vue.m, 1)));
-        $('[data-mois="-1"]').disabled = ecart() <= 0;
-        $('[data-mois="1"]').disabled = ecart() >= 6;
-        const vide = (new Date(vue.a, vue.m, 1).getDay() + 6) % 7, n = new Date(vue.a, vue.m + 1, 0).getDate();
-        const ceJour = cle(auj[0], auj[1] - 1, auj[2]);
-        // Sur téléphone, les semaines déjà passées sont repliées : les créneaux arrivent plus vite.
-        const passees = ecart() === 0 ? Math.floor((vide + auj[2] - 1) / 7) * 7 : 0;
-        const plie = (c) => (c < passees ? ' class="passe"' : '');
-        let h = '';
-        for (let i = 0; i < vide; i++) h += '<span' + plie(i) + '></span>';
-        for (let j = 1; j <= n; j++) {
-            const k = cle(vue.a, vue.m, j), libre = !!dispo[k];
-            h += '<button type="button"' + plie(vide + j - 1) + ' data-jour="' + k + '"' + (libre ? '' : ' disabled') + ' tabindex="' + (k === jour ? 0 : -1) + '" aria-pressed="' + (k === jour) + '"' +
-                (k === ceJour ? ' aria-current="date"' : '') + ' aria-label="' + jourLong(k) + (libre ? '' : ', indisponible') + '">' + j + '</button>';
-        }
-        jours.innerHTML = h;
-        jours.classList.toggle('charge', charge);
-        jours.classList.remove('entre'); void jours.offsetWidth; jours.classList.add('entre');
-        dessinerHeures(panne);
-    }
-    function dessinerHeures(panne) {
-        $('.resa-heures h3').textContent = jour ? maj(jourLong(jour)) : charge ? 'Lecture de l\'agenda' : 'Horaires';
-        if (panne) {
-            creneauxEl.innerHTML = '<div class="resa-vide"><p>L\'agenda ne répond pas pour le moment.</p><button type="button" class="lien" data-relire>Réessayer</button><a class="lien" href="mailto:' + CALENDRIER.email + '">Nous écrire</a></div>';
-        } else if (charge) {
-            creneauxEl.innerHTML = '<i></i>'.repeat(8);
-        } else if (!jour) {
-            creneauxEl.innerHTML = '<div class="resa-vide"><p>Aucun créneau ce mois-ci.</p><button type="button" class="lien" data-mois="1">Voir le mois suivant</button></div>';
-        } else {
-            creneauxEl.innerHTML = dispo[jour].map((iso, i) => '<button type="button" data-slot="' + iso + '" aria-pressed="' + (iso === slot) + '" style="--i:' + Math.min(i, 12) + '">' + heure(iso) + '</button>').join('');
-        }
-        creneauxEl.scrollTop = 0;
-        pied();
-    }
-    const resume = () => maj(jourLong(cleDe(new Date(slot), fuseau))) + ' à\u00a0' + heure(slot);
-
-    function pied() {
-        $('.resa-pied').hidden = etape === 3;
-        choix.innerHTML = slot && etape === 1 ? '<strong>' + resume() + '</strong><span>Visio de ' + CALENDRIER.duree + ' minutes</span>'
-            : etape === 1 ? '<span>Choisissez un jour, puis une heure</span>' : '';
-        bouton.innerHTML = etape === 1 ? 'Continuer' + icone('fleche') : envoi ? 'Un instant' : relie ? 'Confirmer la visio' : 'Demander ce créneau';
-        bouton.disabled = envoi || !slot;
-    }
-    function aller(n) {
-        etape = n;
-        carte.querySelectorAll('.resa-etape').forEach((s) => { s.hidden = Number(s.dataset.etape) !== n; });
-        carte.dataset.etape = n;
-        retour.hidden = n !== 2;
-        $('.panneau-corps').scrollTop = 0;
-        if (n === 2) $('.resa-recap p').innerHTML = '<strong>' + resume() + '</strong><span>' + CALENDRIER.duree + ' minutes, en visio</span>';
-        pied();
-        const t = carte.querySelector('[data-etape="' + n + '"] h2');
-        if (t && n > 1) t.focus({ preventScroll: true });
-    }
-
-    // ── Gestes ──
-    carte.addEventListener('click', (e) => {
-        const b = e.target.closest('button');
-        if (!b) return;
-        if (b.dataset.mois) montrerMois(Number(b.dataset.mois));
-        else if (b.dataset.jour) { choisirJour(b.dataset.jour); }
-        else if (b.dataset.slot) {
-            slot = b.dataset.slot;
-            creneauxEl.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-            pied();
-        } else if ('relire' in b.dataset) montrerMois(0);
-        else if (b === retour) { aller(1); }
-        else if (b.closest('.resa-service')) { definirService(null); $('#f-msg').focus(); }
-    });
-    function choisirJour(k) {
-        if (k === jour) return;
-        jour = k; slot = null;
-        jours.querySelectorAll('button').forEach((x) => { const oui = x.dataset.jour === k; x.setAttribute('aria-pressed', String(oui)); x.tabIndex = oui ? 0 : -1; });
-        dessinerHeures();
-    }
-    jours.addEventListener('keydown', (e) => {
-        const pas = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
-        if (e.key === 'PageUp' || e.key === 'PageDown') {
-            e.preventDefault();
-            const s = e.key === 'PageUp' ? -1 : 1;
-            if (!$('[data-mois="' + s + '"]').disabled) montrerMois(s, true);
-        } else if (pas) {
-            e.preventDefault();
-            const l = [...jours.querySelectorAll('button')];
-            for (let i = l.indexOf(document.activeElement) + pas; l[i]; i += pas) if (!l[i].disabled) { l[i].focus(); choisirJour(l[i].dataset.jour); break; }
-        }
-    });
-
-    // ── Envoi ──
-    const verifier = () => {
-        let premier = null;
-        [['#f-name', (v) => v.trim() ? '' : 'Indiquez votre nom ou votre enseigne.'],
-         ['#f-email', (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Indiquez une adresse e-mail valide, par exemple nom@marque.ch.']].forEach(([s, f]) => {
-            const el = $(s), m = f(el.value);
-            el.setAttribute('aria-invalid', String(!!m));
-            el.parentNode.querySelector('.resa-err').textContent = m;
-            if (m && !premier) premier = el;
-        });
-        if (premier) premier.focus();
-        return !premier;
-    };
-    const alerte = (t) => { const a = $('.resa-alerte'); a.hidden = !t; a.textContent = t || ''; };
-
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!slot || envoi) return;
-        if (etape === 1) return aller(2);
-        if (!verifier()) return;
-        const nom = $('#f-name').value.trim(), email = $('#f-email').value.trim(), projet = $('#f-msg').value.trim();
-        const notes = [projet, service ? 'Service : ' + SERVICES[service] : ''].filter(Boolean).join('\n\n');
-        alerte('');
-        if (!relie) {
-            const lien = 'mailto:' + CALENDRIER.email + '?subject=' + encodeURIComponent('Demande de visio : ' + resume()) +
-                '&body=' + encodeURIComponent('Bonjour,\n\nJe souhaite une visio de ' + CALENDRIER.duree + ' minutes.\nCréneau : ' + resume() + ' (' + fuseau + ')\n\n' + (notes ? 'Mon projet : ' + notes + '\n\n' : '') + nom + '\n' + email);
-            fin('Votre demande est prête', 'Envoyez l\'e-mail qui vient de s\'ouvrir. Nous confirmons ensuite le créneau et le lien de la visio.', lien);
-            location.href = lien;
-            return;
-        }
-        envoi = true; pied();
-        try {
-            const r = await fetch(API + 'bookings', {
-                method: 'POST', headers: { 'Content-Type': 'application/json', 'cal-api-version': '2026-02-25' },
-                body: JSON.stringify({
-                    start: new Date(slot).toISOString().replace('.000Z', 'Z'), username: CALENDRIER.utilisateur, eventTypeSlug: CALENDRIER.evenement,
-                    attendee: { name: nom, email: email, timeZone: fuseau, language: 'fr' },
-                    bookingFieldsResponses: notes ? { notes: notes } : {},
-                    metadata: { origine: 'site', service: service || 'non précisé' }
-                })
-            });
-            const rep = await r.json().catch(() => ({}));
-            if (!r.ok) throw new Error((rep.error && rep.error.message) || 'erreur ' + r.status);
-            Object.keys(cache).forEach((k) => delete cache[k]);
-            const attente = rep.data && rep.data.status === 'pending';
-            fin(attente ? 'Demande envoyée' : 'Votre visio est réservée',
-                (attente ? 'Vous recevrez la confirmation et le lien à ' : 'L\'invitation et le lien de la visio partent à ') + email + '.');
-        } catch (err) {
-            Object.keys(cache).forEach((k) => delete cache[k]);
-            if (/available|slot|booked/i.test(err.message)) {
-                aller(1); await montrerMois(0);
-                choix.innerHTML = '<strong>Ce créneau vient d\'être pris</strong><span>Choisissez-en un autre</span>';
-            } else alerte('La réservation n\'a pas abouti. Réessayez, ou écrivez-nous à ' + CALENDRIER.email + '.');
-        } finally { envoi = false; if (etape === 2) pied(); }
-    });
-
-    function fin(titre, texte, lien) {
-        const s = $('[data-etape="3"]');
-        s.innerHTML = '<span class="resa-ok">' + icone(lien ? 'email' : 'valide') + '</span><h2 tabindex="-1"></h2><p class="resa-fin-t"></p>' +
-            '<div class="resa-recap">' + icone('calendrier') + '<p><strong>' + resume() + '</strong><span>' + CALENDRIER.duree + ' minutes, en visio</span></p></div>' +
-            (lien ? '<a class="pilule"></a><p class="resa-note">Rien ne s\'ouvre ? Écrivez-nous à <a class="lien" href="mailto:' + CALENDRIER.email + '">' + CALENDRIER.email + '</a></p>'
-                  : '<button type="button" class="pilule" onclick="toggleDrawer(false)">Terminer</button>');
-        s.querySelector('h2').textContent = titre;
-        s.querySelector('.resa-fin-t').textContent = texte;
-        if (lien) { const a = s.querySelector('a.pilule'); a.href = lien; a.textContent = 'Ouvrir l\'e-mail'; }
-        aller(3);
-    }
-    function reinit() { slot = null; form.reset(); alerte(''); aller(1); montrerMois(0); }
-
-    // ── Service présélectionné (?service=… et fiches) : une étiquette sous le texte ──
+    // ── Service présélectionné (?service=… et fiches) ──
+    let service = null;
     function definirService(id) {
         service = SERVICES[id] ? id : null;
-        const p = $('.resa-service');
-        p.hidden = !service;
-        p.querySelector('span').textContent = service ? SERVICES[service] : '';
     }
 
-    return {
-        panneau, service: definirService,
-        ouvrir(e) {
-            if (etape === 3) reinit(); else if (!lecture) montrerMois(0);
-            panneau.ouvrir(e);
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const tel = $('#c-tel'), mail = $('#c-mail'), msg = $('#c-msg');
+        const telOk = /^[+0-9][0-9 ().-]{7,19}$/.test(tel.value.trim());
+        const mailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail.value.trim());
+        const msgOk = msg.value.trim().length >= 3;
+        marquer(tel, !telOk); marquer(mail, !mailOk); marquer(msg, !msgOk);
+        if (!telOk) { tel.focus(); return; }
+        if (!mailOk) { mail.focus(); return; }
+        if (!msgOk) { msg.focus(); return; }
+
+        const configure = CONTACT_WA.apikey && CONTACT_WA.apikey.indexOf('REMPLACEZ') !== 0 && CONTACT_WA.telephone.indexOf('33600000000') === -1;
+        if (configure) {
+            const texte = 'Nouveau message — ANIMA Studio\n\nTéléphone : ' + tel.value.trim() +
+                '\nE-mail : ' + mail.value.trim() +
+                (service ? '\nService : ' + SERVICES[service] : '') +
+                '\n\n' + msg.value.trim();
+            envoyerWhatsApp(texte); // départ en coulisses ; on confirme sans attendre
         }
-    };
+        carte.innerHTML =
+            '<div class="contact-fin">' +
+                '<span class="contact-ok">' + icone('valide') + '</span>' +
+                '<h2 tabindex="-1">Message envoyé</h2>' +
+                '<p>Merci ! Nous revenons vers vous <strong>sous 24&nbsp;heures</strong>, au numéro et à l\'adresse indiqués.</p>' +
+                '<button type="button" class="contact-terminer" onclick="toggleDrawer(false)">Terminer</button>' +
+            '</div>';
+        const h = carte.querySelector('h2');
+        if (h) h.focus();
+    });
+
+    return { panneau, service: definirService, ouvrir(e) { panneau.ouvrir(e); } };
 })();
 
 function drawerIsOpen() { return Reservation.panneau.ouvert(); }

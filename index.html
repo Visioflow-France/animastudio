@@ -211,25 +211,25 @@
             .hero-body { padding: 0 8vw; }
             .hero-title {
                 font-family: 'Instrument Sans', sans-serif; font-weight: 500;
-                font-size: clamp(32px, 9.4vw, 52px);
-                line-height: 1.18; letter-spacing: -0.06em;
+                font-size: clamp(28px, 8vw, 44px);
+                line-height: 1.2; letter-spacing: -0.06em;
             }
             .hero-sub {
                 margin-top: clamp(4px, 1.85vw, 10px);
                 font-family: 'Instrument Sans', sans-serif; font-weight: 500;
-                font-size: clamp(14px, 4vw, 22px);
-                line-height: 1.3; letter-spacing: -0.05em;
+                font-size: clamp(13px, 3.5vw, 19px);
+                line-height: 1.32; letter-spacing: -0.05em;
             }
-            .hero-cta { margin-top: clamp(32px, 7svh, 67px); }
+            .hero-cta { margin-top: clamp(26px, 5.4svh, 48px); }
             .hero-cta-link { display: none; }
             .hero-cta-drawer {
                 display: inline-flex;
-                padding: clamp(8px, 3vw, 16px) clamp(22px, 6.7vw, 36px);
+                padding: clamp(7px, 2.6vw, 14px) clamp(19px, 5.8vw, 30px);
                 font-family: 'Instrument Sans', sans-serif; font-weight: 500;
-                font-size: clamp(15px, 4.44vw, 24px);
+                font-size: clamp(14px, 3.9vw, 21px);
                 letter-spacing: -0.08em;
             }
-            .hero-visual { display: block; margin-top: clamp(28px, 4.9svh, 47px); padding-bottom: 0; }
+            .hero-visual { display: block; margin-top: clamp(22px, 4svh, 38px); padding-bottom: 0; }
             .hero-camera {
                 height: auto;
                 width: 123.6%; margin-left: -13.9%;
@@ -263,7 +263,7 @@
             display: flex; align-items: center; justify-content: center;
             height: 110px; padding: 0 24px;
             background: #FFFFFF;
-            margin-top: clamp(24px, 3vw, 44px); /* air avec la hero */
+            margin: clamp(30px, 3.4vw, 52px) 0; /* à égal distance de la hero et de la section suivante */
         }
         .logos.flip { flex-direction: row-reverse; }
         .logos-cellule { flex: 0 1 380px; display: flex; justify-content: center; }
@@ -1294,7 +1294,7 @@
         <section id="expertises" class="exp-section">
             <div class="exp-pin">
                 <h2 class="exp-title">Quatre expertises</h2>
-                <p class="exp-sub">Une seule exigence, <em>la perfection</em></p>
+                <p class="exp-sub">Une seule exigence, <em>votre satisfaction</em></p>
                 <h2 class="exp-sectitle" id="exp-sectitle"><span class="st-light">Des services pensés</span> <span class="st-strong">pour votre image</span></h2>
 
                 <!-- Mot géant d'arrière-plan, synchronisé avec la capsule (décoratif) -->
@@ -1333,7 +1333,7 @@
             <div class="exp-mobile">
                 <h2 class="exp-title reveal">Quatre expertises</h2>
                 <h2 class="exp-sectitle reveal">Des services pensés <strong>pour votre image</strong></h2>
-                <p class="exp-sub reveal" style="transition-delay:.08s">Une seule exigence, <em>la perfection</em></p>
+                <p class="exp-sub reveal" style="transition-delay:.08s">Une seule exigence, <em>votre satisfaction</em></p>
                 <div id="exp-strip" class="exp-strip reveal" style="transition-delay:.16s" role="list">
                     <div class="exp-item" role="listitem">
                         <p class="exp-label">Création<br>de contenu</p>
@@ -1992,8 +1992,11 @@
 
                     // description : bascule quand on franchit le milieu d'un glissement
                     const ni = clampNum(Math.round(p), 0, COUNT - 1);
+                    const LIENS = ['/services/?service=creation', '/services/?service=evenementiel', '/services/?service=photoshoots', '/services/?service=reseaux'];
                     if (ni !== index && descText) {
                         index = ni;
+                        const ctaLien = ctaEl && ctaEl.querySelector('a');
+                        if (ctaLien) ctaLien.setAttribute('href', LIENS[index]);
                         descText.classList.add('swap');
                         clearTimeout(swapTimer);
                         swapTimer = setTimeout(() => {
@@ -2662,7 +2665,7 @@
             if (reduce) { seal(); return; }
 
             const NORM = 'Une seule exigence, ';
-            const ITAL = 'la perfection';
+            const ITAL = 'votre satisfaction';
             const TYPE_MS = 36;
 
 
