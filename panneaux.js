@@ -121,7 +121,7 @@ menuOverlay.querySelector('[data-reserver]').addEventListener('click', (e) => { 
    « I allow callmebot to send me messages » au +34 644 51 95 23 (numéro
    officiel de CallMeBot). Vous recevez une clé d'API : reportez-la ci-dessous,
    avec votre numéro au format international. */
-const CONTACT_WA = { telephone: '+33600000000', apikey: 'REMPLACEZ_PAR_VOTRE_CLE' };
+const CONTACT_WA = { telephone: '+41787317305', apikey: '5150066' };
 
 const Reservation = (function () {
     const SERVICES = {
